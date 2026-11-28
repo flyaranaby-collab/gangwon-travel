@@ -101,6 +101,7 @@ var LB_IMP = new Set();
 function lbSponsorsHtml(){
   if (isPro()) return `<p class="meta proadfree">PRO · 추천 가게 광고를 숨겼어요.</p>`;
   var ads = SPONSORED.map(function(x){ return Object.assign({}, x, { p:byId(x.id) }); }).filter(function(x){ return x.p && inRegion(x.p); });
+  if (!ads.length && !state.isOps) return "";   // 빈 광고 자리 안내는 여행객 화면을 길게만 만든다 → 운영자에게만
   ads.forEach(function(x){ var k = x.id + "|" + state.region; if (!LB_IMP.has(k)){ LB_IMP.add(k); trackEvent("sponsor_impression", { targetId:x.id, region:x.p.region, slot:"C4" }); } });
   var card = function(x){ var ph = null; try { ph = photoFor(x.p); } catch(_) {}
     return `<article class="adcard"><span class="adthumb">${ph ? `<img src="${esc(ph.url)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<i aria-hidden="true">${catEmoji(x.p.cat)}</i></span>

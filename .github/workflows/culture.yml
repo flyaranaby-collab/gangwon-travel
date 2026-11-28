@@ -1,0 +1,53 @@
+name: 공연·전시 업데이트
+# 한국문화정보원 '한눈에보는문화정보 조회서비스'로 강원 공연·전시·행사를 받아 web/culture.json 에 저장한다.
+# 저장소 비밀값 KCISA_KEY(문화공공데이터광장 '문화예술공연(통합)' 키) 또는 KTO_KEY(공공데이터포털 일반 인증키) 중 하나는 있어야 한다.
+# 선택: 비밀값 KOPIS_KEY(공연예술통합전산망 오픈API 키)가 있으면 KOPIS 공연도 합친다.
+# 받기가 실패하면 기존 culture.json 은 그대로 두고 작업만 실패로 표시된다.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 20 * * *'   # 매일 05:20(한국)
+permissions:
+  contents: write
+concurrency:
+  group: culture
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 인증키 확인
+        env: { KTO_KEY: "${{ secrets.KTO_KEY }}", KCISA_KEY: "${{ secrets.KCISA_KEY }}" }
+        run: |
+          if [ -z "$KTO_KEY" ] && [ -z "$KCISA_KEY" ]; then echo "::error::저장소 비밀값 KCISA_KEY 또는 KTO_KEY가 없습니다. Settings → Secrets and variables → Actions 에 넣어 주세요."; exit 1; fi
+      - name: 공연·전시 받기
+        env:
+          KTO_KEY: "${{ secrets.KTO_KEY }}"
+          KCISA_KEY: "${{ secrets.KCISA_KEY }}"
+          KOPIS_KEY: "${{ secrets.KOPIS_KEY }}"
+        run: python3 tools/culture_sync.py --out web/culture.json
+      - name: 저장소에 올리기
+        run: |
+          git config user.name "gangwon-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add web/culture.json
+          git diff --cached --quiet && echo "바뀐 내용 없음" && exit 0
+          git commit -m "공연·전시 업데이트 (자동)"
+          # 최신 remote를 받아 culture.json만 우리 버전으로 덮어쓰고 push
+          for i in 1 2 3 4 5; do
+            git fetch origin main -q
+            git rebase origin/main || {
+              # rebase 충돌 시: culture.json은 항상 우리(작업) 버전 사용
+              git checkout --theirs web/culture.json 2>/dev/null || true
+              git add web/culture.json
+              git rebase --continue -q || git rebase --skip -q || true
+            }
+            git push && exit 0
+            echo "올리기 재시도 $i"
+            sleep $((i*10))
+          done
+          exit 1

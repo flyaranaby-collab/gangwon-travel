@@ -1,0 +1,684 @@
+/* 지역 집중(Region Focus) — 지역 고르기 첫 화면 + 지역 홈(빠른 메뉴 · 축제·행사 · 지역 소식 · 테마 코스)
+ * main.js 다음에 읽는 classic script. main.js 의 전역(state, REGIONS, REG, PLACES, FESTIVALS, GH, store, save, render,
+ * photoFor, esc, safeUrl, httpsUrl, naver, festIcon, TEMPLATES, WX ...)을 그대로 쓴다.
+ * main.js 쪽 연결 고리: renderTop() 끝의 rhTop(), renderPlaces() 맨 위의 rhHomeHtml().
+ * 바깥(인터넷)에서 온 글자는 모두 esc(), 링크는 rhHref()(http/https 만)로 거른다.
+ * 데이터 형식: docs/region-focus-contract.md (web/festival.json, news.json, culture.json, tourinfo.json, owner.json notices·monthPicks)
+ */
+// 지역별 공식 관광 사이트·대표 전화 [표시 이름, 주소/번호] — 운영 책임자가 확인한 것만 넣는다.
+// 비어 있으면 사이트는 네이버 검색 "<지역> 관광 공식" 으로 대신 연결하고, 전화는 1330 만 보여 준다.
+// 확인: 2026-11-29 공식 사이트 직접 접속
+const OFFICIAL_SITES = {
+  gangneung:[["강릉","https://www.visitgangneung.net"]],
+  sokcho:[["속초","https://www.sokcho.go.kr/ct/tour"],["고성","https://www.gwgs.go.kr/tour/"]],
+  yangyang:[["양양","https://tour.yangyang.go.kr"]],
+  donghae:[["동해","https://www.dh.go.kr/tour/index.do"],["삼척","https://www.samcheok.go.kr/tour.web"]],
+  pyeongchang:[["평창","https://tour.pc.go.kr"]],
+  jeongseon:[["정선","https://www.jeongseon.go.kr/tour"],["영월","https://www.yw.go.kr/tour/index.do"]],
+  chuncheon:[["춘천","https://www.chuncheon.go.kr/tour/"]],
+  wonju:[["원주","https://www.wonju.go.kr/tour/index.do"]],
+  inje:[["인제","https://tour.inje.go.kr"]],
+  hongcheon:[["홍천","https://www.hongcheon.go.kr/tour/index.do"]],
+  hwacheon:[["화천","https://tour.ihc.go.kr/tour"]]
+};
+// 확인: 2026-11-29 공식 사이트 직접 접속
+const OFFICIAL_TEL = {
+  gangneung:[["강릉 관광 대표전화","033-660-2018"]],
+  sokcho:[["속초 관광 대표전화","033-639-2369"],["고성군청 대표","033-680-3114"]],
+  yangyang:[["양양군청 대표","033-670-2114"]],
+  donghae:[],
+  pyeongchang:[["평창군청 대표","033-330-2000"]],
+  jeongseon:[["정선군 콜센터","1544-9053"],["영월군 관광안내","1577-0545"]],
+  chuncheon:[["춘천시청 대표","033-250-3114"]],
+  wonju:[["원주 관광안내 콜센터(09~18시)","033-742-2111"]],
+  inje:[],
+  hongcheon:[["홍천관광안내소","033-433-1259"]],
+  hwacheon:[["화천군청 대표","033-442-1211"]]
+};
+const NATIONAL_TEL = ["1330 관광통역안내(24시간·외국어)", "1330"];
+(function(){
+  // ───────── 다국어: data/i18n.js 의 I18N_DICT 에 [en, zh, ja] 를 더한다(기존 번역은 덮어쓰지 않음) ─────────
+  var D = {
+    "어디로 떠나세요?":["Where are you headed?","您要去哪里？","どこへ行きますか？"],
+    "지역을 고르면 그 지역의 가볼 곳·축제·소식만 모아 보여 드려요.":["Pick a region and we'll show only its places, festivals and news.","选择地区后，只为您展示该地区的景点、节庆和资讯。","地域を選ぶと、その地域のスポット・祭り・ニュースだけをまとめて表示します。"],
+    "다음":["Next","下一步","次へ"],
+    "지역을 골라 주세요":["Choose a region","请选择地区","地域を選んでください"],
+    "강원 전체 둘러보기":["Browse all of Gangwon","浏览江原道全部","江原道全体を見る"],
+    "지역 변경":["Change region","切换地区","地域を変更"],
+    "지역 선택":["Choose region","选择地区","地域選択"],
+    "닫기":["Close","关闭","閉じる"],
+    "강원 여행 수첩":["Gangwon Travel Note","江原旅行手册","江原旅行手帳"],
+    "지금 열리는 축제·행사":["Festivals & events now","正在举办的节庆·活动","開催中・予定の祭り・イベント"],
+    "소식":["News","资讯","ニュース"],
+    "테마 코스":["Themed routes","主题路线","テーマコース"],
+    "누르면 내 일정에 담겨요":["Tap to load it into your plan","点击即可加入我的行程","タップで日程に追加"],
+    "해마다":["Yearly","每年","毎年"],
+    "은 지금":[" now","现况","の今"],
+    "는 지금":[" now","现况","の今"],
+    "축제·행사":["Festivals","节庆·活动","祭り・行事"],
+    "공연·전시":["Shows & exhibits","演出·展览","公演・展示"],
+    "공연":["Show","演出","公演"],
+    "전시":["Exhibit","展览","展示"],
+    "행사":["Event","活动","イベント"],
+    "예정된 공연·전시가 없어요.":["No upcoming shows or exhibitions.","暂无即将举行的演出·展览。","予定されている公演・展示はありません。"],
+    "공연·전시 정보를 불러오지 못했어요.":["Couldn't load shows & exhibitions.","无法加载演出·展览信息。","公演・展示情報を読み込めませんでした。"],
+    "공식 관광 사이트에서 보기":["See the official tourism site","查看官方旅游网站","公式観光サイトで見る"],
+    "공식 관광 사이트":["Official tourism site","官方旅游网站","公式観光サイト"],
+    "공식 관광 사이트 찾기":["Find the official tourism site","查找官方旅游网站","公式観光サイトを探す"],
+    "이달의 추천":["Picks of the month","本月推荐","今月のおすすめ"],
+    "운영자 추천":["Editor's pick","运营者推荐","運営者おすすめ"],
+    "여행 정보":["Travel info","旅行信息","旅行情報"],
+    "테마 코스":["Theme courses","主题路线","テーマコース"],
+    "스탬프 투어":["Stamp tour","集章之旅","スタンプツアー"],
+    "지금 영업 중":["Open now","正在营业","営業中"],
+    "영업 중":["Open","营业中","営業中"],
+    "오늘 휴무":["Closed today","今日休息","本日休業"],
+    "영업 끝":["Closed now","已打烊","営業終了"],
+    "바꾸기 ▾":["Change ▾","修改 ▾","変更 ▾"],
+    "접기 ▴":["Close ▴","收起 ▴","閉じる ▴"],
+    "이 지역 테마 코스를 준비 중이에요.":["Theme courses for this area are coming soon.","该地区主题路线准备中。","このエリアのテーマコースは準備中です。"],
+    "ℹ️ 여행 정보·관광안내소":["ℹ️ Travel info · visitor centers","ℹ️ 旅行信息·游客中心","ℹ️ 旅行情報・観光案内所"],
+    "정보":["Info","信息","情報"],
+    "이번 달 추천을 준비 중이에요.":["Picks for this month are coming soon.","本月推荐准备中。","今月のおすすめは準備中です。"],
+    "관광안내소":["Tourist information centers","旅游咨询处","観光案内所"],
+    "등록된 관광안내소 정보가 없어요.":["No tourist information centers listed.","暂无旅游咨询处信息。","観光案内所の情報がありません。"],
+    "전화":["Call","电话","電話"],
+    "지도":["Map","地图","地図"],
+    "시티투어":["City tour","城市观光巴士","シティツアー"],
+    "안내":["Info","通知","お知らせ"],
+    "이벤트":["Event","活动","イベント"],
+    "통제·안전":["Closure·Safety","管制·安全","規制・安全"],
+    "자세히 보기":["Details","查看详情","詳しく見る"],
+    "1330 관광통역안내(24시간·외국어)":["1330 Korea Travel Hotline (24h, multilingual)","1330 旅游翻译咨询（24小时·外语）","1330 観光通訳案内（24時間・外国語）"],
+    "진행 중":["Now on","进行中","開催中"],
+    "업데이트":["Updated","更新","更新"],
+    "출처":["Source","来源","出典"],
+    "한국관광공사":["Korea Tourism Organization","韩国观光公社","韓国観光公社"],
+    "앱 내장 일정":["built-in schedule","内置日程","アプリ内蔵の日程"],
+    "정보가 오래됐어요. 출발 전 공식 일정을 꼭 확인하세요.":["This info may be outdated. Check the official schedule before you go.","信息可能已过时，出发前请务必确认官方日程。","情報が古い可能性があります。出発前に公式日程を必ずご確認ください。"],
+    "소식이 오래됐어요. 최신 기사는 언론사에서 확인하세요.":["News may be outdated. Check the press for the latest.","资讯可能已过时，请到媒体网站查看最新报道。","ニュースが古い可能性があります。最新記事は各報道機関でご確認ください。"],
+    "실시간 정보를 불러오지 못해 앱에 저장된 축제 일정을 보여 드려요. 날짜는 해마다 바뀌니 출발 전 확인하세요.":["Couldn't load live data, so we're showing the built-in festival schedule. Dates change every year — check before you go.","无法加载实时信息，现显示应用内置的节庆日程。日期每年不同，出发前请确认。","リアルタイム情報を取得できなかったため、アプリ内蔵の日程を表示しています。日程は毎年変わるので出発前にご確認ください。"],
+    "예정된 축제·행사가 없어요.":["No upcoming festivals or events.","暂无即将举办的节庆·活动。","予定されている祭り・イベントはありません。"],
+    "계절별 축제 모두 보기":["See all seasonal festivals","查看全部季节节庆","季節の祭りをすべて見る"],
+    "불러오는 중…":["Loading…","加载中…","読み込み中…"],
+    "최근 소식이 없어요":["No recent news","暂无最新资讯","最近のニュースはありません"],
+    "소식을 불러오지 못했어요. 인터넷 연결을 확인하거나 잠시 후 다시 열어 주세요.":["Couldn't load news. Check your connection or try again shortly.","无法加载资讯。请检查网络或稍后再试。","ニュースを読み込めませんでした。接続を確認するか、しばらくしてからお試しください。"],
+    "네이버 뉴스에서 찾아보기":["Search on Naver News","在 Naver 新闻中搜索","NAVERニュースで探す"],
+    "기사 제목과 요약만 보여 드려요. 누르면 언론사 기사로 이동해요.":["Only headlines and summaries are shown. Tap to read the article on the publisher's site.","仅显示标题和摘要，点击前往媒体原文。","見出しと要約のみ表示します。タップで記事元へ移動します。"],
+    "스탬프":["Stamps","印章","スタンプ"],
+    "날씨":["Weather","天气","天気"],
+    "오늘":["Today","今天","今日"],
+    "내일":["Tomorrow","明天","明日"],
+    // 지역 한 줄 소개
+    "커피거리와 경포·정동진, 바다와 솔숲의 도시":["Coffee street, Gyeongpo & Jeongdongjin — sea and pine forests","咖啡街、镜浦与正东津，大海与松林之城","コーヒー通りと鏡浦・正東津、海と松林の街"],
+    "설악산과 동해, 아바이마을·중앙시장":["Seoraksan, the East Sea, Abai Village & Jungang Market","雪岳山与东海、阿爸村·中央市场","雪嶽山と東海、アバイ村・中央市場"],
+    "서핑 해변과 낙산사 일출":["Surf beaches and sunrise at Naksansa","冲浪海滩与洛山寺日出","サーフビーチと洛山寺の日の出"],
+    "촛대바위 일출과 무릉계곡, 동해안 드라이브":["Chotdae Rock sunrise, Mureung Valley & coastal drives","烛台岩日出、武陵溪谷与东海岸兜风","ろうそく岩の日の出、武陵渓谷と海岸ドライブ"],
+    "대관령 목장과 월정사 전나무숲":["Daegwallyeong farms and Woljeongsa fir forest","大关岭牧场与月精寺冷杉林","大関嶺の牧場と月精寺のモミの森"],
+    "정선5일장·한반도지형, 첩첩 산골 풍경":["Jeongseon 5-day market, Hanbando landform & deep valleys","旌善五日集、朝鲜半岛地形与重峦叠嶂","旌善五日市・韓半島地形、山あいの風景"],
+    "닭갈비·막국수, 남이섬과 호수의 도시":["Dakgalbi, makguksu, Nami Island — a city of lakes","辣炒鸡排·荞麦冷面、南怡岛与湖畔之城","タッカルビ・マッククス、南怡島と湖の街"],
+    "뮤지엄산과 소금산 출렁다리":["Museum SAN and the Sogeumsan suspension bridge","SAN 博物馆与小金山吊桥","ミュージアムSANと小金山の吊り橋"],
+    "백담사·자작나무숲, 내린천 레포츠":["Baekdamsa, birch forest & Naerincheon river sports","百潭寺·白桦林、内麟川户外运动","百潭寺・白樺の森、内麟川のレジャー"],
+    "홍천강 물놀이와 산속 휴양":["Hongcheongang river fun and mountain retreats","洪川江戏水与山中休闲","洪川江の水遊びと山のリゾート"],
+    "산천어축제와 북한강 물길":["Sancheoneo Ice Festival and the Bukhangang river","山鳟鱼节与北汉江水路","ヤマメ祭りと北漢江の流れ"],
+    "산과 동해, 강원 곳곳을 한눈에":["Mountains, the East Sea and all of Gangwon at a glance","山与东海，江原各地一览无余","山と東海、江原道のすべてをひと目で"]
+  };
+  for (var k in D) if (!Object.prototype.hasOwnProperty.call(I18N_DICT, k)) I18N_DICT[k] = D[k];
+  for (var r in I18N_RE) delete I18N_RE[r];
+})();
+
+// ───────── 지역 정보 ─────────
+const RH_TAG = {
+  gangneung:"커피거리와 경포·정동진, 바다와 솔숲의 도시", sokcho:"설악산과 동해, 아바이마을·중앙시장", yangyang:"서핑 해변과 낙산사 일출",
+  donghae:"촛대바위 일출과 무릉계곡, 동해안 드라이브", pyeongchang:"대관령 목장과 월정사 전나무숲", jeongseon:"정선5일장·한반도지형, 첩첩 산골 풍경",
+  chuncheon:"닭갈비·막국수, 남이섬과 호수의 도시", wonju:"뮤지엄산과 소금산 출렁다리", inje:"백담사·자작나무숲, 내린천 레포츠",
+  hongcheon:"홍천강 물놀이와 산속 휴양", hwacheon:"산천어축제와 북한강 물길", all:"산과 동해, 강원 곳곳을 한눈에"
+};
+// 대표 사진 후보(앞에서부터 사진이 있는 곳) — 없으면 그 지역에서 사진 있는 자연·볼거리 장소를 자동으로 고른다
+const RH_PHOTO_PREF = {
+  gangneung:["gyeongpo-beach","gyeongpodae","jeongdongjin","anmok"], sokcho:["seorak","yeonggeumjeong","sokcho-beach"], yangyang:["hajodae","naksansa"],
+  donghae:["chuam","mureung","mangsang"], pyeongchang:["samyang","woljeongsa","yangtte"], jeongseon:["hanbando","manhangjae"],
+  chuncheon:["nami","samak-cable"], wonju:["museumsan"], inje:["baekdamsa"], hongcheon:[], hwacheon:["sancheoneo"]
+};
+const RH_PICKED_KEY = "regionPicked";   // localStorage gn_regionPicked
+const rhPicked = () => !!store.get(RH_PICKED_KEY, false) && (state.region==="all" || !!REG[state.region]);
+const rhName = id => id==="all" ? "강원 전체" : (REG[id] ? REG[id].name : "강원");
+const rhCount = id => id==="all" ? PLACES.length : PLACES.filter(p=>p.region===id).length;
+const RH_PHCACHE = {};
+function rhPhoto(id){
+  if (id in RH_PHCACHE) return RH_PHCACHE[id];
+  const ok = p => { if (!p || HIDDEN.has(p.id)) return null; const ph = photoFor(p); return ph && ph.url && !ph.example ? ph.url : null; };
+  let url = null;
+  for (const pid of (RH_PHOTO_PREF[id] || [])){ url = ok(byId(pid)); if (url) break; }
+  if (!url){
+    const scenic = p => !["맛집","카페","숙소","소품샵"].includes(p.cat);
+    const list = PLACES.filter(p=>(id==="all" || p.region===id) && scenic(p));
+    for (const p of list){ url = ok(p); if (url) break; }
+  }
+  return (RH_PHCACHE[id] = url ? httpsUrl(url) : null);
+}
+// 바깥 링크는 http/https 만
+// (빈 값·상대 주소는 safeUrl 이 현재 페이지 주소로 풀어 버리므로, 처음부터 http(s):// 로 시작하는 것만 받는다)
+const rhHref = u => { const t = String(u == null ? "" : u).trim(); if (!/^https?:\/\//i.test(t)) return ""; const s = safeUrl(t, ""); return /^https?:/i.test(s) ? s : ""; };
+// 앱에 든 사진(…/assets/photos/파일)은 상대 경로 photos/파일 로 — APK(appassets)와 브라우저 모두에서 같은 파일을 읽는다
+const rhLocalPhoto = u => { const m = String(u||"").match(/\/(?:assets|android_asset)\/photos\/([\w.-]+)$/); return m ? "photos/" + m[1] : u; };
+const rhImg = (u, alt, cls) => { const s = rhHref(httpsUrl(rhLocalPhoto(u))); return s ? `<img${cls?` class="${cls}"`:""} src="${esc(s)}" alt="${esc(alt||"")}" loading="lazy" onerror="this.remove()">` : ""; };
+
+// ───────── 시간 표시 ─────────
+const rhLocale = () => LANG==="zh" ? "zh-CN" : (LANG || "ko");
+function rhAgo(ms){
+  if (!isFinite(ms)) return "";
+  const diff = ms - Date.now(), a = Math.abs(diff);
+  let rtf; try { rtf = new Intl.RelativeTimeFormat(rhLocale(), { numeric:"auto" }); } catch(_) { return ""; }
+  if (a < 60e3) return rtf.format(0, "second");
+  if (a < 3600e3) return rtf.format(Math.round(diff/60e3), "minute");
+  if (a < 86400e3) return rtf.format(Math.round(diff/3600e3), "hour");
+  return rtf.format(Math.round(diff/86400e3), "day");
+}
+const rhStamp = ms => { const d = new Date(ms); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+const rhParseT = s => { const t = Date.parse(String(s||"")); return isFinite(t) ? t : NaN; };
+const RH_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const rhDay0 = iso => new Date(iso + "T00:00:00");
+const rhMD = iso => { const d = rhDay0(iso); return `${d.getMonth()+1}/${d.getDate()}`; };
+
+// ───────── 실시간 데이터(web/festival.json, web/news.json) — 마지막으로 받은 것을 저장해 바로 보여 주고 뒤에서 새로 받는다 ─────────
+const RH = {
+  fest:{ file:"festival.json", key:"rhFest", staleH:24, data:store.get("rhFest", null), failed:false, loading:false, at:0 },
+  news:{ file:"news.json", key:"rhNews", staleH:12, data:store.get("rhNews", null), failed:false, loading:false, at:0 },
+  cult:{ file:"culture.json", key:"rhCult", staleH:24, data:store.get("rhCult", null), failed:false, loading:false, at:0 },
+  info:{ file:"tourinfo.json", key:"rhInfo", staleH:24*8, data:store.get("rhInfo", null), failed:false, loading:false, at:0 }
+};
+const rhValid = {
+  fest: j => j && typeof j==="object" && Array.isArray(j.items),
+  news: j => j && typeof j==="object" && j.regions && typeof j.regions==="object",
+  cult: j => j && typeof j==="object" && Array.isArray(j.items),
+  info: j => j && typeof j==="object" && j.regions && typeof j.regions==="object"
+};
+async function rhLoad(kind){
+  const S = RH[kind]; if (S.loading) return; S.loading = true; S.at = Date.now();
+  try {
+    const r = await fetch(GH.raw + S.file + "?t=" + Date.now(), { cache:"no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    if (!rhValid[kind](j)) throw new Error("bad shape");
+    // 저장본보다 오래된 파일(캐시된 CDN 등)은 무시
+    const nu = rhParseT(j.updated), ou = S.data ? rhParseT(S.data.updated) : NaN;
+    if (!(isFinite(ou) && isFinite(nu) && nu < ou)){ S.data = j; store.set(S.key, j); }
+    S.failed = false;
+  } catch(_) { S.failed = true; }
+  S.loading = false;
+  rhLiveRefresh();
+}
+function rhLoadAll(force){ Object.keys(RH).forEach(k=>{ if (force || Date.now() - RH[k].at > 10*60e3) rhLoad(k); }); }
+document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible" && rhPicked()) rhLoadAll(false); });
+
+// 업데이트 · 출처 줄 + 오래됨 경고
+function rhMeta(S, srcName){
+  const u = S.data ? rhParseT(S.data.updated) : NaN;
+  const stale = isFinite(u) && Date.now() - u > S.staleH * 36e5;
+  const time = isFinite(u) ? `<span data-noi18n>${esc(rhStamp(u))} (${esc(rhAgo(u))})</span>` : "";
+  return `<p class="rh-meta">${S.loading && !S.data ? `<span>불러오는 중…</span>` : ""}${time ? `<span>업데이트</span>: ${time} · ` : ""}<span>출처</span>: ${esc(srcName)}</p>
+    ${stale ? `<p class="rh-stale" role="status">⚠️ <span>${S===RH.news ? "소식이 오래됐어요. 최신 기사는 언론사에서 확인하세요." : "정보가 오래됐어요. 출발 전 공식 일정을 꼭 확인하세요."}</span></p>` : ""}`;
+}
+
+// ───────── 축제·행사 ─────────
+const rhToday = () => isoLocal(new Date());
+// 앱 내장 FESTIVALS 의 when("10월 (2026년 10/9~10/12)")에서 날짜를 꺼낸다
+function rhBuiltinDates(f){
+  const m = String(f.when||"").match(/(\d{4})년\s*(\d{1,2})\/(\d{1,2})(?:\s*~\s*(\d{1,2})\/(\d{1,2}))?/);
+  if (!m) return null;
+  const y = +m[1], p2 = n => String(n).padStart(2,"0");
+  const start = `${y}-${p2(m[2])}-${p2(m[3])}`;
+  let end = start; if (m[4]){ const ey = +m[4] < +m[2] ? y+1 : y; end = `${ey}-${p2(m[4])}-${p2(m[5])}`; }
+  return { start, end };
+}
+function rhFestItems(){
+  const today = rhToday(), rid = state.region, S = RH.fest;
+  const fit = x => rid==="all" || x.region===rid;
+  const order = (a,b) => (a.on===b.on ? 0 : a.on ? -1 : 1) || (a.on ? a.end.localeCompare(b.end) : a.start.localeCompare(b.start));
+  if (S.data && Array.isArray(S.data.items)){
+    const items = S.data.items.filter(x=>x && typeof x==="object" && fit(x) && typeof x.name==="string" && RH_ISO.test(x.start||""))
+      .map(x=>{ const end = RH_ISO.test(x.end||"") ? x.end : x.start; return { live:true, name:x.name, start:x.start, end, place:String(x.place||""), img:x.img||"", homepage:x.homepage||"", region:x.region, on:x.start<=today && end>=today }; })
+      .filter(x=>x.end >= today).sort(order);
+    return { live:true, items };
+  }
+  // 대체: 앱 내장 일정. 날짜가 적힌 것 중 아직 안 끝난 것 → 그다음엔 해마다 열리는 축제를 가까운 달 순서로(날짜 대신 when 문구)
+  const m = new Date().getMonth()+1, mdist = f => Math.min(...(f.months||[13]).map(x=>(x - m + 12) % 12));
+  const dated = [], yearly = [];
+  FESTIVALS.filter(fit).forEach(f=>{ const d = rhBuiltinDates(f);
+    if (d && d.end >= today) dated.push({ live:false, f, name:f.name, start:d.start, end:d.end, place:"", img:f.img||"", region:f.region, on:d.start<=today });
+    else yearly.push({ live:false, f, name:f.name, undated:true, place:"", img:f.img||"", region:f.region, on:false, md:mdist(f) }); });
+  yearly.sort((a,b)=>a.md-b.md);
+  return { live:false, items:[...dated.sort(order), ...yearly] };
+}
+function rhFestCard(x){
+  let badge, dates;
+  if (x.undated){ badge = `<em class="rh-badge">해마다</em>`; dates = String(x.f.when||"").replace(/\s*\(.*\)\s*$/, ""); }
+  else {
+    const dd = Math.round((rhDay0(x.start) - rhDay0(rhToday())) / 864e5);
+    badge = x.on ? `<em class="rh-badge on">진행 중</em>` : `<em class="rh-badge" data-noi18n>${dd===0 ? "D-DAY" : "D-" + dd}</em>`;
+    dates = x.start===x.end ? rhMD(x.start) : `${rhMD(x.start)}~${rhMD(x.end)}`;
+  }
+  const img = rhImg(x.img, x.name);
+  const icon = `<i aria-hidden="true">${typeof festIcon==="function" ? festIcon({ name:x.name }) : "🎉"}</i>`;
+  const body = `<span class="rh-fph">${icon}${img}${badge}</span><span class="rh-ftx"><b>${esc(x.name)}</b><small${x.undated ? "" : " data-noi18n"}>${esc(dates)}</small>${x.place ? `<small>${esc(x.place)}</small>` : (state.region==="all" && REG[x.region] ? `<small>${esc(REG[x.region].name)}</small>` : "")}</span>`;
+  if (!x.live) return `<button type="button" class="rh-fest" data-detail="f:${esc(x.f.id)}">${body}</button>`;
+  const href = rhHref(x.homepage) || naver(x.name + " 일정");
+  return `<a class="rh-fest" href="${esc(href)}" target="_blank" rel="noopener">${body}</a>`;
+}
+function rhFestHtml(){
+  const S = RH.fest, { live, items } = rhFestItems();
+  const src = live ? (/관광공사|TourAPI/i.test(String(S.data.source||"")) ? "한국관광공사" : String(S.data.source||"")) : "한국관광공사 · 앱 내장 일정";
+  const list = items.slice(0, 10);
+  return `${list.length ? `<div class="rh-fests">${list.map(rhFestCard).join("")}</div>` : `<div class="rh-empty">예정된 축제·행사가 없어요.</div>`}
+    ${!live && !S.loading ? `<p class="rh-stale">ℹ️ <span>실시간 정보를 불러오지 못해 앱에 저장된 축제 일정을 보여 드려요. 날짜는 해마다 바뀌니 출발 전 확인하세요.</span></p>` : ""}
+    ${live ? rhMeta(S, src) : `<p class="rh-meta"><span>출처</span>: ${esc(src)}</p>`}
+    <p class="rh-more"><button type="button" class="linkbtn" data-tab="season">계절별 축제 모두 보기 ›</button></p>`;
+}
+
+// ───────── 지역 소식 ─────────
+function rhNewsItems(){
+  const S = RH.news; if (!S.data || !S.data.regions) return null;
+  const regs = state.region==="all" ? Object.keys(REG) : [state.region];
+  const seen = new Set(), out = [];
+  regs.forEach(id=>{ const arr = S.data.regions[id]; if (!Array.isArray(arr)) return;
+    arr.forEach(n=>{ if (!n || typeof n.title!=="string" || !n.title.trim()) return; const href = rhHref(n.link); if (!href) return;
+      const key = n.title.trim(); if (seen.has(key)) return; seen.add(key);
+      out.push({ title:key, href, press:String(n.press||""), t:rhParseT(n.pubDate), desc:String(n.desc||"") }); }); });
+  return out.sort((a,b)=>(isFinite(b.t)?b.t:0) - (isFinite(a.t)?a.t:0)).slice(0, state.region==="all" ? 12 : 10);
+}
+function rhNewsHtml(){
+  const S = RH.news, items = rhNewsItems(), name = rhName(state.region);
+  const q = state.region==="all" ? "강원" : (REG[state.region].q || REG[state.region].name);
+  const search = `<a class="linkbtn" href="${esc(safeUrl("https://search.naver.com/search.naver?where=news&query=" + encodeURIComponent(q + " 여행")))}" target="_blank" rel="noopener">네이버 뉴스에서 찾아보기 ↗</a>`;
+  let body;
+  if (items && items.length){
+    body = `<ul class="rh-news">${items.map(n=>`<li><a href="${esc(n.href)}" target="_blank" rel="noopener"><b>${esc(n.title)}</b>${n.desc ? `<span class="rh-ndesc">${esc(n.desc)}</span>` : ""}<small>${n.press ? `${esc(n.press)} · ` : ""}<span data-noi18n>${isFinite(n.t) ? esc(rhAgo(n.t)) : ""}</span></small></a></li>`).join("")}</ul>
+      <p class="rh-meta">기사 제목과 요약만 보여 드려요. 누르면 언론사 기사로 이동해요.</p>`;
+  } else if (items){
+    body = `<div class="rh-empty"><b><span>${esc(name)}</span> · <span>최근 소식이 없어요</span></b><br>${search}</div>`;
+  } else if (S.loading || !S.at){
+    body = `<div class="rh-empty">불러오는 중…</div>`;
+  } else {
+    body = `<div class="rh-empty">소식을 불러오지 못했어요. 인터넷 연결을 확인하거나 잠시 후 다시 열어 주세요.<br>${search}</div>`;
+  }
+  return `${body}${S.data ? rhMeta(S, String(S.data.source || "")) : ""}`;
+}
+// ───────── 공식 관광 사이트 ─────────
+// [{ label, href, official }] — 확인된 사이트가 없으면 네이버 검색 한 개
+function rhOfficial(id){
+  const list = (OFFICIAL_SITES[id] || []).map(([label, u])=>({ label, href:rhHref(u), official:true })).filter(x=>x.href);
+  return list.length ? list : [{ label:"", href:naver((id==="all" ? "강원" : rhName(id)) + " 관광 공식"), official:false }];
+}
+const rhOfficialLink = id => rhOfficial(id).map(o=>`<a class="linkbtn" href="${esc(o.href)}" target="_blank" rel="noopener">${o.official ? `${o.label ? `<span>${esc(o.label)}</span> ` : ""}<span>공식 관광 사이트에서 보기</span>` : "공식 관광 사이트 찾기"} ↗</a>`).join(" · ");
+const rhTelHref = t => { const d = String(t||"").replace(/[^\d+-]/g, ""); return d.replace(/\D/g,"").length >= 4 ? safeUrl("tel:" + d, "") : ""; };
+
+// ───────── 공연·전시(web/culture.json) ─────────
+function rhCultHtml(){
+  const S = RH.cult, today = rhToday(), rid = state.region;
+  if (!S.data || !Array.isArray(S.data.items)){
+    return S.loading || !S.at ? `<div class="rh-empty">불러오는 중…</div>`
+      : `<div class="rh-empty">공연·전시 정보를 불러오지 못했어요.<br>${rhOfficialLink(rid)}</div>`;
+  }
+  const items = S.data.items.filter(x=>x && typeof x==="object" && (rid==="all" || x.region===rid) && typeof x.title==="string" && x.title.trim() && RH_ISO.test(x.start||""))
+    .map(x=>{ const end = RH_ISO.test(x.end||"") ? x.end : x.start; return { ...x, end, on:x.start<=today && end>=today }; })
+    .filter(x=>x.end >= today)
+    .sort((a,b)=>(a.on===b.on ? 0 : a.on ? -1 : 1) || (a.on ? a.end.localeCompare(b.end) : a.start.localeCompare(b.start))).slice(0, 12);
+  const KIND = { 공연:"🎭", 전시:"🖼️", 행사:"🎪" };
+  const list = items.length ? `<ul class="rh-cult">${items.map(x=>{
+      const kind = KIND[x.kind] ? x.kind : "행사", dd = Math.round((rhDay0(x.start) - rhDay0(today)) / 864e5);
+      const badge = x.on ? `<em class="rh-badge on">진행 중</em>` : `<em class="rh-badge" data-noi18n>${dd===0 ? "D-DAY" : "D-" + dd}</em>`;
+      const dates = x.start===x.end ? rhMD(x.start) : `${rhMD(x.start)}~${rhMD(x.end)}`;
+      const href = rhHref(x.link) || naver(String(x.title) + " " + String(x.place||""));
+      return `<li><a href="${esc(href)}" target="_blank" rel="noopener"><span class="rh-cph2">${rhImg(x.img, x.title)}<i aria-hidden="true">${KIND[kind]}</i></span>
+        <span class="rh-ctx"><span class="rh-crow"><em class="rh-kind k-${kind==="공연"?"show":kind==="전시"?"exh":"evt"}">${kind}</em>${badge}</span><b>${esc(x.title)}</b>
+        <small><span data-noi18n>${esc(dates)}</span>${x.place ? ` · ${esc(x.place)}` : ""}${x.price ? ` · ${esc(x.price)}` : ""}</small></span></a></li>`; }).join("")}</ul>`
+    : `<div class="rh-empty">예정된 공연·전시가 없어요.<br>${rhOfficialLink(rid)}</div>`;
+  return list + rhMeta(S, String(S.data.source || ""));
+}
+
+// ───────── "<지역>은 지금" 허브: 축제·행사 | 공연·전시 | 소식 ─────────
+const RH_HUB_TABS = [["fest","축제·행사"], ["cult","공연·전시"], ["news","소식"]];
+let RH_HUB = (()=>{ try { const v = sessionStorage.getItem("gw_rhhub"); return RH_HUB_TABS.some(t=>t[0]===v) ? v : "fest"; } catch(_) { return "fest"; } })();
+// 받침이 있으면 '은', 없으면 '는'
+const rhJosa = name => { const c = String(name).charCodeAt(String(name).length-1); return c>=0xAC00 && c<=0xD7A3 && (c-0xAC00)%28 ? "은" : "는"; };
+function rhHubBody(){ return RH_HUB==="cult" ? rhCultHtml() : RH_HUB==="news" ? rhNewsHtml() : rhFestHtml(); }
+function rhHubHtml(){
+  const name = rhName(state.region);
+  return `<div class="rh-sec-h"><h3><span>${esc(name)}</span><span>${rhJosa(name)} 지금</span></h3></div>
+    <div class="rh-seg" role="tablist" aria-label="지역 정보">${RH_HUB_TABS.map(([k,l])=>`<button type="button" role="tab" data-rhhub="${k}" aria-selected="${k===RH_HUB}">${l}</button>`).join("")}</div>
+    <div class="rh-hubbody" role="tabpanel">${rhHubBody()}</div>`;
+}
+
+// ───────── 공지·안전 알림(OWNER.notices) ─────────
+const RH_LEVEL = { warn:["⚠️","통제·안전"], event:["🎉","이벤트"], info:["📢","안내"] };
+function rhNotices(){
+  const today = rhToday(), rid = state.region, L = { warn:0, event:1, info:2 };
+  return (Array.isArray(OWNER.notices) ? OWNER.notices : []).filter(n=>n && typeof n.title==="string" && n.title.trim()
+      && (n.region==="all" || n.region===rid || rid==="all")
+      && (!RH_ISO.test(n.start||"") || n.start<=today) && (!RH_ISO.test(n.end||"") || n.end>=today))
+    .sort((a,b)=>(L[a.level]??2) - (L[b.level]??2));
+}
+function rhNoticeHtml(){
+  const list = rhNotices(); if (!list.length) return "";
+  return `<div class="rh-notices" role="region" aria-label="공지">${list.map(n=>{ const lv = RH_LEVEL[n.level] ? n.level : "info", [ic, lbl] = RH_LEVEL[lv], href = rhHref(n.link);
+    const body = String(n.body||"").trim();
+    return `<details class="rh-notice lv-${lv}"><summary><span aria-hidden="true">${ic}</span><em>${lbl}</em><b>${esc(n.title)}</b></summary>
+      ${body || href ? `<div class="rh-nbody">${body ? `<p>${esc(body)}</p>` : ""}${href ? `<a class="linkbtn" href="${esc(href)}" target="_blank" rel="noopener">자세히 보기 ↗</a>` : ""}${RH_ISO.test(n.end||"") ? `<small data-noi18n>~${esc(rhMD(n.end))}</small>` : ""}</div>` : ""}</details>`; }).join("")}</div>`;
+}
+
+// ───────── 이달의 추천 ─────────
+// 운영자가 정한 OWNER.monthPicks[지역][월] → 없으면 계절 추천(SEASONS)에서 이번 달에 맞는 곳 → 그 계절에만 좋은 곳 → 동행 추천순
+function rhMonthFits(when, m){
+  const t = String(when||"");
+  const r = t.match(/(\d{1,2})\s*~\s*(\d{1,2})월/); if (r){ const a = +r[1], b = +r[2]; return a<=b ? m>=a && m<=b : m>=a || m<=b; }
+  const ms = [...t.matchAll(/(\d{1,2})월/g)].map(x=>+x[1]); return ms.length ? ms.includes(m) : true;
+}
+function rhMonthPicks(){
+  const m = new Date().getMonth()+1, rid = state.region, out = [], why = {};
+  const ok = p => p && !HIDDEN.has(p.id) && (rid==="all" || inRegion(p)) && !out.includes(p);
+  const add = (p, w) => { if (out.length < 4 && ok(p)){ out.push(p); if (w) why[p.id] = w; } };
+  const mp = OWNER.monthPicks && OWNER.monthPicks[rid] && OWNER.monthPicks[rid][String(m)];
+  if (Array.isArray(mp)) mp.forEach(id=>add(byId(id), "운영자 추천"));
+  const sk = seasonOf(m), ss = SEASONS[sk];
+  // 계절 추천 중 시기 문구가 이번 달을 가리키는 곳(모든 계절에서) → 이번 계절 추천 → 이 계절에만 좋은 곳 → 볼거리 위주 동행 추천순
+  Object.values(SEASONS).forEach(S=>S.picks.forEach(x=>{ if (/\d/.test(x[1]) && rhMonthFits(x[1], m)) add(byId(x[0]), x[2]); }));
+  if (ss) ss.picks.forEach(x=>add(byId(x[0]), x[2]));
+  regionPlaces().filter(p=>Array.isArray(p.seasons) && p.seasons.length===1 && p.seasons[0]===sk).forEach(p=>add(p, "#" + sk));
+  try { const hot = autoHot(), scenic = p => !["맛집","카페","숙소","소품샵"].includes(p.cat);
+    hot.filter(scenic).forEach(p=>add(p, "")); hot.forEach(p=>add(p, "")); } catch(_) {}
+  return out.map(p=>({ p, why:why[p.id] || "" }));
+}
+function rhMonthHtml(){
+  const list = rhMonthPicks(); if (!list.length) return "";
+  const m = new Date().getMonth()+1;
+  return `<div class="rh-sec-h"><h3>이달의 추천</h3><span class="rh-sub">${m}월</span></div>
+    <div class="rh-courses rh-month">${list.map(({p, why})=>{ const ph = photoFor(p);
+      return `<button type="button" class="rh-course" data-detail="p:${esc(p.id)}"><span class="rh-cph">${ph && !ph.example ? rhImg(ph.url, "") : ""}<i aria-hidden="true">${catEmoji(p.cat)}</i>${why==="운영자 추천" ? `<em class="rh-badge on">운영자 추천</em>` : ""}</span><b>${esc(shortName(p))}</b><small>${esc(why && why!=="운영자 추천" ? why : (p.area || p.cat || ""))}</small></button>`; }).join("")}</div>`;
+}
+
+// ───────── 여행 정보(관광안내소 · 공식 사이트 · 교통) ─────────
+function rhInfoHtml(){
+  const S = RH.info, rid = state.region;
+  const regs = rid==="all" ? Object.keys(REG) : [rid];
+  const centers = S.data && S.data.regions ? regs.flatMap(id=>Array.isArray(S.data.regions[id]) ? S.data.regions[id] : []).filter(c=>c && typeof c.name==="string" && c.name.trim()).slice(0, 8) : null;
+  const tel = t => { const d = String(t||"").replace(/[^\d+-]/g, ""); return d.replace(/\D/g,"").length >= 7 ? d : ""; };
+  const map = c => { const lat = +c.lat, lng = +c.lng;
+    return safeUrl(isFinite(lat) && isFinite(lng) && lat && lng ? `https://map.kakao.com/link/map/${encodeURIComponent(c.name)},${lat},${lng}` : "https://map.kakao.com/link/search/" + encodeURIComponent(String(c.addr || c.name))); };
+  const list = centers == null ? (S.loading || !S.at ? `<div class="rh-empty">불러오는 중…</div>` : "")
+    : centers.length ? `<ul class="rh-info">${centers.map(c=>{ const t = tel(c.tel);
+        return `<li><div class="rh-itx"><b>${esc(c.name)}</b><small>${c.hours ? `🕘 ${esc(c.hours)}` : ""}${c.lang ? ` · 🌐 ${esc(c.lang)}` : ""}</small>${c.addr ? `<small>${esc(c.addr)}</small>` : ""}</div>
+          <div class="rh-iact">${t ? `<a class="chipbtn" href="${esc(safeUrl("tel:" + t))}">📞 <span>전화</span></a>` : ""}<a class="chipbtn" href="${esc(map(c))}" target="_blank" rel="noopener">🗺️ <span>지도</span></a></div></li>`; }).join("")}</ul>`
+    : `<div class="rh-empty">등록된 관광안내소 정보가 없어요.</div>`;
+  const sites = rhOfficial(rid), tels = [...(OFFICIAL_TEL[rid] || []), NATIONAL_TEL];
+  return `<div class="rh-sec-h"><h3>여행 정보</h3></div>
+    <div class="rh-ishort">
+      ${sites.map(o=>`<a class="rh-ibtn" href="${esc(o.href)}" target="_blank" rel="noopener"><span aria-hidden="true">🏛️</span><span>${o.official ? `${o.label ? `<span>${esc(o.label)}</span> ` : ""}<span>공식 관광 사이트</span>` : "공식 관광 사이트 찾기"}</span></a>`).join("")}
+      <button type="button" class="rh-ibtn" data-tab="transit"><span aria-hidden="true">🚄</span><span>교통</span></button>
+      <button type="button" class="rh-ibtn" data-tab="transit" data-rhscroll="D4"><span aria-hidden="true">🚌</span><span>시티투어</span></button>
+    </div>
+    <ul class="rh-tels">${tels.map(([label, num])=>{ const h = rhTelHref(num);
+      return `<li><span${num===NATIONAL_TEL[1] ? "" : " data-noi18n"}>${esc(label)}</span>${h ? `<a class="chipbtn" href="${esc(h)}">📞 <span data-noi18n>${esc(num)}</span></a>` : ""}</li>`; }).join("")}</ul>
+    <h4 class="rh-h4">관광안내소</h4>${list}${S.data ? rhMeta(S, String(S.data.source || "")) : ""}`;
+}
+
+function rhLiveRefresh(){
+  const h = document.querySelector("#rhHub .rh-hubbody"); if (h) h.innerHTML = rhHubBody();
+  const i = document.getElementById("rhInfo"); if (i) i.innerHTML = rhInfoHtml();
+}
+
+// ───────── 지역 홈(가볼 곳 탭 맨 위) ─────────
+function rhQuickHtml(){
+  const here = regionPlaces(), sn = here.filter(p=>state.stamps[p.id]).length;
+  const Q = [
+    ["📡",`${rhShort(state.region)}${rhJosa(rhShort(state.region))} 지금`,`data-rhsub="now"`],
+    ["🌟","이달의 추천",`data-rhsub="month"`],
+    ["🗺️","테마 코스",`data-rhsub="course"`],
+    ["🏅","스탬프 투어",`data-tab="journal"`, sn ? `${sn}` : ""],
+    ["🍽️","맛집",`data-cat="맛집" data-rhscroll="C5"`],
+    ["☕","카페",`data-cat="카페" data-rhscroll="C5"`],
+    ["🛏️","숙소",`data-cat="숙소" data-rhscroll="C5"`],
+    ["🕘","영업 중",`data-rhopen="1" data-rhscroll="C5"`]
+  ];
+  return `<nav class="rh-quick" aria-label="빠른 메뉴">${Q.map(([ic,l,a,b])=>`<button type="button" ${a}><span class="rh-qi" aria-hidden="true">${ic}</span><span class="rh-ql">${l}</span>${b ? `<em class="rh-qb" data-noi18n>${esc(b)}</em>` : ""}</button>`).join("")}</nav>`;
+}
+function rhCourseHtml(){
+  const list = TEMPLATES.map((t,i)=>({ t, i })).filter(x=>inRegion(x.t)).slice(0, 8);
+  if (!list.length) return "";
+  return `<div class="rh-sec-h"><h3>테마 코스</h3><span class="rh-sub">누르면 내 일정에 담겨요</span></div>
+    <div class="rh-courses">${list.map(({t,i})=>{
+      const ps = t.ids.map(byId).filter(Boolean), cover = ps.map(p=>{ const ph = photoFor(p); return ph && !ph.example ? ph.url : null; }).find(Boolean);
+      return `<button type="button" class="rh-course" data-tpl="${i}" data-rhgo="course"><span class="rh-cph">${cover ? rhImg(cover, "") : ""}<i aria-hidden="true">🗺️</i>${t.carfree ? `<em class="rh-badge on">뚜벅이</em>` : ""}</span><b>${esc(t.name)}</b><small>${esc(ps.slice(0,4).map(shortName).join(" → "))}</small></button>`; }).join("")}</div>`;
+}
+function rhHomeHtml(){
+  if (!rhPicked()) return "";
+  return `<section class="rh-home" aria-label="지역 홈">
+    ${rhNoticeHtml()}
+    ${rhQuickHtml()}
+  </section>`;
+}
+
+// ───────── 서브 화면: '<지역>은 지금' · '이달의 추천'(빠른 메뉴) · '여행 정보'(오른쪽 슬라이드 메뉴) ─────────
+const rhShort = id => REG[id] ? REG[id].q : "강원";
+function rhOpenSub(kind){
+  const name = rhName(state.region);
+  let title, html;
+  if (kind==="now"){ title = `${name}${rhJosa(name)} 지금`; html = `<div class="rh-card rh-hub rh-insub" id="rhHub">${rhHubHtml()}</div>`; }
+  else if (kind==="month"){ title = `이달의 추천 · ${new Date().getMonth()+1}월`; const m = rhMonthHtml(); html = `<div class="rh-card rh-insub">${m || `<div class="rh-empty">이번 달 추천을 준비 중이에요.</div>`}</div>`; }
+  else if (kind==="course"){ title = `${name} 테마 코스`; const c = rhCourseHtml(); html = `<div class="rh-card rh-insub rh-vlist">${c || `<div class="rh-empty">이 지역 테마 코스를 준비 중이에요.</div>`}</div>`; }
+  else if (kind==="info"){ title = `${name} 여행 정보`; html = `<div class="rh-card rh-insub" id="rhInfo">${rhInfoHtml()}</div>`; }
+  else return;
+  openSub(title, html, null);
+  try { history.pushState({ gw:"rhsub", tab:state.tab }, "", "#" + state.tab); } catch(_) {}   // 안드로이드 뒤로 가기 = 닫기
+  rhLoadAll(false);
+}
+
+// ───────── 상단(히어로) — renderTop() 끝에서 불린다 ─────────
+function rhWxHtml(){
+  const r = typeof wxRegion==="function" ? wxRegion() : null; if (!r || !(r.days||[]).length) return "";
+  const T = WX_T[LANG] || WX_T.ko, todayK = isoLocal(new Date());
+  const days = r.days.filter(x=>x.d >= todayK).slice(0, 3); if (!days.length) return "";
+  const lbl = (x, i) => x.d===todayK ? T.today : i===1 ? ({ ko:"내일", en:"Tomorrow", zh:"明天", ja:"明日" })[LANG] || "내일" : (()=>{ const dt = new Date(x.d+"T12:00:00"); return `${dt.getMonth()+1}/${dt.getDate()}`; })();
+  return `<button type="button" class="rh-wx" data-detail="wx:1" data-noi18n aria-label="${esc(T.title)}">${days.map((x,i)=>{ const [ico, key] = wxSym(x.s);
+    return `<span><small>${esc(lbl(x,i))}</small><i title="${esc(T.s[key])}">${ico}</i><b>${wxDeg(x.lo)}/${wxDeg(x.hi)}</b></span>`; }).join("")}<em>›</em></button>`;
+}
+function rhTop(){
+  const on = rhPicked();
+  document.body.classList.toggle("rh-on", on);
+  // 처음 켰거나 지역을 아직 안 골랐으면 고르기 화면
+  if (!on && !document.getElementById("rhPick")) rhOpenPick(false);
+  // 탭 줄·페이지 줄의 '지역 변경' 단추
+  const pillHtml = `<span class="rh-pin" aria-hidden="true">📍</span><b>${esc(rhName(state.region))}</b><span class="rh-chg">지역 변경</span>`;
+  [[".tabbar .inner", ".searchbtn"], ["#pageBar", null]].forEach(([sel, before])=>{
+    const host = document.querySelector(sel); if (!host) return;
+    let b = host.querySelector(":scope > .rh-pill");
+    if (!on){ if (b) b.remove(); return; }
+    if (!b){ b = document.createElement("button"); b.type = "button"; b.className = "rh-pill"; b.setAttribute("data-rhpick", "1");
+      const ref = before && host.querySelector(before); ref ? host.insertBefore(b, ref) : host.appendChild(b); }
+    if (b.dataset.k !== state.region){ b.dataset.k = state.region; b.innerHTML = pillHtml; b.setAttribute("aria-label", rhName(state.region) + " · 지역 변경"); }
+  });
+  // 일정·찜 등 하단 메뉴 화면: 페이지 줄 아래에도 공지 띠
+  { const pb = document.getElementById("pageBar"); let ns = document.getElementById("rhNoticeTop");
+    if (pb){ if (!ns){ ns = document.createElement("div"); ns.id = "rhNoticeTop"; ns.className = "rh-ntop"; pb.insertAdjacentElement("afterend", ns); }
+      const html = on && document.body.classList.contains("compact") ? rhNoticeHtml() : "";
+      if (ns.dataset.h !== html){ ns.dataset.h = html; ns.innerHTML = html; } } }
+  // 히어로 그림 자리에 지역 사진 + 큰 지역 이름
+  const art = document.querySelector(".hero-art"), inner = document.querySelector(".hero .inner");
+  let a = document.getElementById("rhArt"), bar = document.getElementById("rhBar");
+  if (!on){ if (a) a.remove(); if (bar) bar.remove(); return; }
+  if (art && (!a || a.dataset.k !== state.region)){
+    if (!a){ a = document.createElement("div"); a.id = "rhArt"; a.className = "rh-art"; art.appendChild(a); }
+    a.dataset.k = state.region;
+    const ph = rhPhoto(state.region);
+    a.innerHTML = `${ph ? rhImg(ph, "", "rh-art-img") : ""}<div class="rh-art-tx"><span class="rh-kick">강원 여행 수첩</span><h2 class="rh-title">${esc(rhName(state.region))}</h2></div>`;
+  }
+  if (inner && !bar){ bar = document.createElement("div"); bar.id = "rhBar"; bar.className = "rh-bar"; inner.insertBefore(bar, inner.querySelector('[data-pos="A2"]') || inner.firstChild); }
+  if (bar){
+    const k = state.region + "|" + LANG + "|" + (WX.data ? WX.data.rev : "") + "|" + rhCondKey();
+    if (bar.dataset.k !== k){ bar.dataset.k = k;
+      bar.innerHTML = `<p class="rh-tag">${esc(RH_TAG[state.region] || "")}</p><div class="rh-barrow">${rhWxHtml()}<button type="button" class="rh-change" data-rhpick="1">📍 <span>지역 변경</span></button></div>${rhCondHtml()}`; }
+  }
+}
+// 날씨가 새로 도착하거나 언어가 바뀌면(setLang → wxRefresh) 지역 화면도 다시 그린다
+if (typeof wxRefresh==="function"){
+  const _wxRefresh = wxRefresh;
+  wxRefresh = function(){ _wxRefresh(); const b = document.getElementById("rhBar"); if (b) b.dataset.k = ""; if (rhPicked()){ rhTop(); rhLiveRefresh(); } };
+}
+
+function rhCondKey(){ const ds = tripDays(); return ds.length + "|" + isoLocal(ds[0]) + "|" + state.who + "|" + state.course.length; }
+function rhCondHtml(){
+  const ds = tripDays(), f = d => `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
+  const when = ds.length > 1 ? `${f(ds[0])}~${f(ds[ds.length-1])}` : `${f(ds[0])} · 당일`;
+  return `<button type="button" class="rh-cond" data-rhcond aria-expanded="false"><span>📅</span><span class="rh-cw" data-noi18n>${esc(when)}</span><span class="rh-cwho">· ${esc(state.who)}</span><span class="rh-cedit">바꾸기 ▾</span></button>`;
+}
+
+// ───────── 지역 고르기 화면 ─────────
+let RH_SEL = null;
+function rhPickHtml(closable){
+  const sel = RH_SEL;
+  return `<div class="rh-pick-in">
+    <div class="rh-pick-top"><span class="rh-kick">강원 여행 수첩</span>
+      <div class="seg rh-lang" role="group" aria-label="Language" data-noi18n>${Object.entries({ ko:"한국어", en:"EN", zh:"中文", ja:"日本語" }).map(([k,v])=>`<button type="button" data-lang="${k}" aria-pressed="${k===LANG}">${v}</button>`).join("")}</div>
+      ${closable ? `<button type="button" class="rh-x" data-rhclose aria-label="닫기">×</button>` : ""}</div>
+    <h2 id="rhPickT">어디로 떠나세요?</h2>
+    <p class="rh-pick-sub">지역을 고르면 그 지역의 가볼 곳·축제·소식만 모아 보여 드려요.</p>
+    <div class="rh-grid" role="radiogroup" aria-labelledby="rhPickT">${REGIONS.map(r=>{ const ph = rhPhoto(r.id), on = r.id===sel;
+      return `<button type="button" class="rh-rc${on?" on":""}" role="radio" aria-checked="${on}" data-rhsel="${esc(r.id)}">
+        <span class="rh-rph">${ph ? rhImg(ph, "") : ""}<span class="rh-check" aria-hidden="true">✓</span></span>
+        <span class="rh-rtx"><b>${esc(r.name)}</b><small class="rh-cnt">${rhCount(r.id)}곳</small><span class="rh-rtag">${esc(RH_TAG[r.id] || "")}</span></span></button>`; }).join("")}</div>
+    <button type="button" class="rh-all" data-rhall>강원 전체 둘러보기 ›</button>
+  </div>
+  <div class="rh-foot"><button type="button" class="rh-next" data-rhnext ${sel ? "" : "disabled"}>${sel ? `<span>${esc(rhName(sel))}</span> · <span>다음</span> →` : `<span>지역을 골라 주세요</span>`}</button></div>`;
+}
+function rhOpenPick(closable){
+  RH_SEL = state.region!=="all" && REG[state.region] ? state.region : null;   // 기존 사용자는 쓰던 지역이 미리 골라져 있게
+  let ov = document.getElementById("rhPick");
+  if (!ov){ ov = document.createElement("div"); ov.id = "rhPick"; ov.className = "rh-pick"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-labelledby","rhPickT"); document.body.appendChild(ov); }
+  ov.dataset.closable = closable ? "1" : "";
+  ov.innerHTML = rhPickHtml(closable);
+  document.body.classList.add("rh-picking");
+  ov.scrollTop = 0;
+  if (closable){ const s = ov.querySelector(".rh-rc.on"); if (s) s.scrollIntoView({ block:"center" });
+    try { history.pushState({ gw:"rhpick", tab:state.tab }, "", location.hash || "#"+state.tab); } catch(_) {} }   // 안드로이드 뒤로 가기 = 닫기
+}
+window.addEventListener("popstate", ()=>{ const ov = document.getElementById("rhPick"); if (ov && ov.dataset.closable==="1") rhClosePick(); });
+function rhClosePick(){ const ov = document.getElementById("rhPick"); if (ov) ov.remove(); document.body.classList.remove("rh-picking"); }
+function rhEnter(id){
+  if (id!=="all" && !REG[id]) return;
+  state.region = id;
+  const s0 = STARTS.find(s=>s.region===id);   // main.js 의 지역 칩과 같은 규칙: 코스가 비어 있으면 출발지를 그 지역으로
+  if (id!=="all" && s0 && startPt().region!==id && !state.course.length) state.start = s0.id;
+  state.cat = "전체"; state.tab = "places";
+  store.set(RH_PICKED_KEY, true); save();
+  rhClosePick();
+  try { closeSub(); closeSearch(); navPush(false); } catch(_) {}
+  render(); window.scrollTo({ top:0, behavior:"instant" });
+  rhLoadAll(false);
+  try { if (typeof trackEvent==="function") trackEvent("region_pick", { region:id }); } catch(_) {}
+}
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-rhsel],[data-rhnext],[data-rhall],[data-rhclose],[data-rhpick],[data-lang],[data-rhscroll],[data-rhgo],[data-rhhub],[data-rhsub],[data-rhcond],[data-rhopen]"); if (!t) return;
+  if (t.dataset.rhopen){ state.openNow = true; state.cat = "전체"; renderPlaces(); }
+  if (t.hasAttribute("data-rhcond")){ const o = document.body.classList.toggle("rh-cond-open"); t.setAttribute("aria-expanded", o); const e2 = t.querySelector(".rh-cedit"); if (e2) e2.textContent = o ? "접기 ▴" : "바꾸기 ▾"; return; }
+  if (t.dataset.rhsub){ const dock = document.getElementById("sideDock"); if (dock){ dock.classList.remove("open"); document.getElementById("sdHandle")?.setAttribute("aria-expanded", false); } rhOpenSub(t.dataset.rhsub); return; }
+  if (t.dataset.rhhub){ RH_HUB = t.dataset.rhhub; try { sessionStorage.setItem("gw_rhhub", RH_HUB); } catch(_) {}
+    const hub = document.getElementById("rhHub"); if (hub){ hub.innerHTML = rhHubHtml(); hub.querySelector(`[data-rhhub="${RH_HUB}"]`)?.focus({ preventScroll:true }); }
+    if (Date.now() - (RH[RH_HUB] ? RH[RH_HUB].at : 0) > 10*60e3) rhLoad(RH_HUB); return; }
+  if (t.dataset.rhsel){ RH_SEL = t.dataset.rhsel; const ov = document.getElementById("rhPick"), y = ov.scrollTop; ov.innerHTML = rhPickHtml(ov.dataset.closable==="1"); ov.scrollTop = y; ov.querySelector("[data-rhnext]")?.focus({ preventScroll:true }); return; }
+  if (t.hasAttribute("data-rhnext")){ if (RH_SEL) rhEnter(RH_SEL); return; }
+  if (t.hasAttribute("data-rhall")){ rhEnter("all"); return; }
+  if (t.hasAttribute("data-rhclose")){ rhClosePick(); return; }
+  if (t.dataset.rhpick){ rhOpenPick(true); return; }
+  if (t.dataset.lang && document.getElementById("rhPick")){ const ov = document.getElementById("rhPick"), y = ov.scrollTop; ov.innerHTML = rhPickHtml(ov.dataset.closable==="1"); ov.scrollTop = y; return; }
+  // 빠른 메뉴(맛집·카페·숙소 …): main.js 가 분류를 바꿔 다시 그린 뒤, 목록 위치로 내려 준다
+  if (t.dataset.rhscroll){ const pos = t.dataset.rhscroll; requestAnimationFrame(()=>{ const el = document.querySelector(`main .panel:not([hidden]) [data-pos="${pos}"]`), bar = document.querySelector(".tabbar");
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8, behavior:"smooth" }); }); return; }
+  // 테마 코스: main.js 가 일정에 담은 뒤 일정 화면으로
+  if (t.dataset.rhgo==="course"){ setTimeout(()=>document.querySelector('.bnav [data-tab="course"]')?.click(), 0); return; }
+});
+document.addEventListener("keydown", e=>{ if (e.key==="Escape" && document.getElementById("rhPick")?.dataset.closable==="1") rhClosePick(); });
+
+// ───────── 운영 탭: 공지 관리 · 이달의 추천 지정 (main.js renderOps() 가 placeManager() 다음에 부른다) ─────────
+// 저장은 장소 관리와 같은 길(pmChanged → pmSave → owner.json 공개)을 쓴다.
+const NM = { msg:"", err:"", mpRegion:null, mpMonth:null };
+function noticeManager(){
+  const today = rhToday(), plus7 = isoLocal(new Date(Date.now() + 7*864e5));
+  const regOpt = (cur, withAll) => [...(withAll ? [["all","강원 전체"]] : []), ...REGIONS.map(r=>[r.id, r.name])].map(([v,t])=>`<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(t)}</option>`).join("");
+  const lvOpt = [["info","안내"],["event","이벤트"],["warn","통제·안전"]].map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  const list = (OWNER.notices||[]).slice().sort((a,b)=>String(b.start||"").localeCompare(String(a.start||"")));
+  const state0 = n => { const live = (!n.start || n.start<=today) && (!n.end || n.end>=today); return live ? "게시 중" : (n.end && n.end<today ? "종료" : "예정"); };
+  const mr = NM.mpRegion || (state.region!=="all" && REG[state.region] ? state.region : "gangneung"), mm = NM.mpMonth || String(new Date().getMonth()+1);
+  const cur = ((OWNER.monthPicks||{})[mr] || {})[mm] || [];
+  return `<section class="revbox pm rh-nm" aria-label="공지 관리" id="nmBox">
+    <h2>공지 관리</h2>
+    <p>지역 홈 맨 위에 보이는 공지·안전 알림이에요. <b>통제·안전</b>은 빨간 띠로 가장 위에 나와요. 게시 기간(시작~끝) 동안만 보여요. 추가·삭제하면 바로 저장하고 공개돼요.</p>
+    <ul class="rh-nmlist">${list.map(n=>`<li><span class="rh-nmt"><b>${esc((RH_LEVEL[n.level]||RH_LEVEL.info)[0])} ${esc(n.title)}</b><small>${esc(n.region==="all" ? "강원 전체" : rhName(n.region))} · ${esc(n.start||"")} ~ ${esc(n.end||"")} · ${state0(n)}</small></span>
+      <button type="button" class="btn ghost" data-nmdel="${esc(n.id)}">삭제</button></li>`).join("") || `<li class="meta">등록된 공지가 없어요.</li>`}</ul>
+    <form class="revform pmform" id="nmForm" autocomplete="off">
+      <h3>새 공지</h3>
+      <div class="formgrid">
+        <label>지역<select id="nmRegion">${regOpt(state.region==="all" ? "all" : state.region, true)}</select></label>
+        <label>종류<select id="nmLevel">${lvOpt}</select></label>
+        <label>제목<input id="nmTitle" maxlength="80" required placeholder="예: 경포해변 주차장 공사로 12/1~12/5 이용 제한"></label>
+        <label>내용(선택)<textarea id="nmBody" maxlength="400" rows="3"></textarea></label>
+        <label>링크(선택, https)<input id="nmLink" type="url" placeholder="https://"></label>
+        <label>시작<input id="nmStart" type="date" value="${today}"></label>
+        <label>끝<input id="nmEnd" type="date" value="${plus7}"></label>
+      </div>
+      <div class="row"><button class="btn" type="submit">공지 추가하고 공개</button></div>
+    </form>
+    <h3 style="margin-top:18px">이달의 추천 지정</h3>
+    <p class="meta">비워 두면 계절 추천과 동행 추천순으로 자동으로 골라요. 장소 이름이나 id를 쉼표로 4곳까지 적어 주세요.</p>
+    <div class="filters"><select id="mpRegion" aria-label="지역">${regOpt(mr, false)}</select>
+      <select id="mpMonth" aria-label="월">${Array.from({length:12},(_,i)=>String(i+1)).map(m=>`<option value="${m}" ${m===mm?"selected":""}>${m}월</option>`).join("")}</select></div>
+    <p class="meta">지금: ${cur.length ? cur.map(id=>esc((byId(id)||{}).name || id)).join(", ") : "자동"}</p>
+    <div class="row"><input id="mpIds" style="flex:1;min-width:0" placeholder="예: 안반데기, 정동진" value="${esc(cur.map(id=>(byId(id)||{}).name || id).join(", "))}">
+      <button type="button" class="btn" data-mpsave>지정하고 공개</button>${cur.length ? `<button type="button" class="btn ghost" data-mpclear>자동으로</button>` : ""}</div>
+    ${NM.err ? `<p class="errline">${esc(NM.err)}</p>` : ""}${NM.msg && !(PM.err && NM.msg) ? `<p class="okline">${esc(NM.msg)}</p>` : ""}
+    ${PM.busy ? `<p class="meta">공개하는 중…</p>` : PM.err ? `<p class="errline">공개하지 못했어요: ${esc(PM.err)}</p>` : ""}
+  </section>`;
+}
+function nmPublish(msg){
+  NM.msg = msg; NM.err = "";
+  if (typeof pmChanged==="function") pmChanged();
+  if (typeof pmSave==="function") pmSave();   // 장소 관리와 같은 공개 경로(owner.json)
+  renderOps(); if (state.tab!=="ops") render();
+}
+document.addEventListener("submit", e=>{
+  if (e.target.id!=="nmForm") return; e.preventDefault();
+  const v = id => (document.getElementById(id)?.value || "").trim();
+  const region = v("nmRegion"), level = v("nmLevel"), title = v("nmTitle").slice(0, 80), body = v("nmBody").slice(0, 400), link = v("nmLink"), start = v("nmStart"), end = v("nmEnd");
+  if (!title){ NM.err = "제목을 적어 주세요."; renderOps(); return; }
+  if (region!=="all" && !REG[region]){ NM.err = "지역을 골라 주세요."; renderOps(); return; }
+  if (!RH_ISO.test(start) || !RH_ISO.test(end) || end < start){ NM.err = "게시 기간(시작~끝)을 확인해 주세요."; renderOps(); return; }
+  if (link && !rhHref(link)){ NM.err = "링크는 https:// 로 시작하는 주소만 넣을 수 있어요."; renderOps(); return; }
+  OWNER.notices = [...(OWNER.notices||[]), { id:"n-" + Date.now(), region, level: RH_LEVEL[level] ? level : "info", title, body, link: link ? rhHref(link) : "", start, end }];
+  nmPublish("공지를 추가했어요. 공개까지 길게는 5분 걸려요.");
+});
+document.addEventListener("change", e=>{
+  if (e.target.id==="mpRegion"){ NM.mpRegion = e.target.value; renderOps(); }
+  else if (e.target.id==="mpMonth"){ NM.mpMonth = e.target.value; renderOps(); }
+});
+document.addEventListener("click", e=>{
+  const d = e.target.closest("[data-nmdel]");
+  if (d){ const n = (OWNER.notices||[]).find(x=>x.id===d.dataset.nmdel); if (!n || !confirm(`‘${n.title}’ 공지를 지울까요?`)) return;
+    OWNER.notices = OWNER.notices.filter(x=>x.id!==n.id); nmPublish("공지를 지웠어요."); return; }
+  const s = e.target.closest("[data-mpsave],[data-mpclear]"); if (!s) return;
+  const r = document.getElementById("mpRegion")?.value, m = document.getElementById("mpMonth")?.value;
+  if (!REG[r] || !/^(1[0-2]|[1-9])$/.test(m||"")) return;
+  OWNER.monthPicks = OWNER.monthPicks || {};
+  if (s.hasAttribute("data-mpclear")){ if (OWNER.monthPicks[r]) delete OWNER.monthPicks[r][m]; nmPublish(`${rhName(r)} ${m}월 추천을 자동으로 바꿨어요.`); return; }
+  const words = (document.getElementById("mpIds")?.value || "").split(/[,，]/).map(x=>x.trim()).filter(Boolean).slice(0, 4);
+  const ids = [], miss = [];
+  words.forEach(w=>{ const p = byId(w) || PLACES.find(x=>x.region===r && (x.name===w || shortName(x)===w)); if (p && p.region===r) ids.push(p.id); else miss.push(w); });
+  if (miss.length || !ids.length){ NM.err = miss.length ? `${rhName(r)}에서 찾지 못한 장소: ${miss.join(", ")}` : "장소를 적어 주세요."; NM.msg = ""; renderOps(); return; }
+  OWNER.monthPicks[r] = { ...(OWNER.monthPicks[r]||{}), [m]: ids };
+  nmPublish(`${rhName(r)} ${m}월 추천을 지정했어요.`);
+});
+
+// ───────── 시작 ─────────
+(function rhInit(){
+  try { render(); } catch(_) {}   // main.js 가 처음 그릴 땐 이 파일이 아직 없었으니 한 번 더
+  if (rhPicked()) rhLoadAll(true);
+  else rhLoadAll(true);   // 고르는 동안 미리 받아 둔다
+})();

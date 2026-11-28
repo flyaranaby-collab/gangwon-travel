@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="claude:viewport-fit-sides" content="cover"><title>강원 여행 수첩</title><link rel="stylesheet" href="css/base.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Serif+KR:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/p0.css"><script defer src="js/config.js"></script></head><body>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="claude:viewport-fit-sides" content="cover"><title>강원 여행 수첩</title><link rel="stylesheet" href="css/base.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Serif+KR:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/p0.css"><link rel="stylesheet" href="css/region.css"><script defer src="js/config.js"></script></head><body>
 
 <header class="hero">
   <div class="hero-art" role="img" aria-label="비행기와 기차, 산과 바다, 해안도로를 달리는 자동차를 색연필로 그린 강원 여행 그림">
@@ -69,8 +69,9 @@
   <button data-tab="more" data-pos="E5"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg><span>더보기</span></button>
 </nav>
 <div class="sidedock" id="sideDock" data-pos="F1" aria-label="빠른 메뉴">
-  <button class="sdhandle" id="sdHandle" type="button" aria-expanded="false" aria-label="내 주변·야간 병원·화장실·주차장 메뉴 열기"><span class="sdgrip"></span><i>📍</i>주변<i>🌙</i>병원<span class="sdgrip"></span></button>
+  <button class="sdhandle" id="sdHandle" type="button" aria-expanded="false" aria-label="여행 정보·내 주변·야간 병원·화장실·주차장 메뉴 열기"><span class="sdgrip"></span><i>ℹ️</i>정보<i>📍</i>주변<i>🌙</i>병원<span class="sdgrip"></span></button>
   <div class="sdpanel">
+    <button class="chipbtn sdinfo" data-rhsub="info">ℹ️ 여행 정보·관광안내소</button>
     <b>📍 내 주변</b>
     <div class="sdrow"><button class="chipbtn" data-near="1">1km</button><button class="chipbtn" data-near="4">4km</button><button class="chipbtn" data-near="10">10km</button></div>
     <button class="chipbtn medchip" data-openmed="1">🌙 야간 병원·약국</button>
@@ -102,5 +103,6 @@
 <script defer src="js/halfprice.js"></script>
 <script defer src="js/kpi.js"></script>
 <script defer src="js/main.js"></script>
+<script defer src="js/region-home.js"></script>
 
 </body></html>

@@ -3298,6 +3298,9 @@ OWNER.places = Array.isArray(OWNER.places) ? OWNER.places : [];
 OWNER.hidden = Array.isArray(OWNER.hidden) ? OWNER.hidden : [];
 OWNER.order = Array.isArray(OWNER.order) ? OWNER.order : [];
 OWNER.deleted = Array.isArray(OWNER.deleted) ? OWNER.deleted.filter(x=>x && x.id) : [];   // 운영자가 지운 장소: [{id,name,region}]
+// 지역 홈 공지·안전 알림과 이달의 추천(js/region-home.js 가 보여 주고, 운영 탭 '공지 관리'에서 고친다)
+OWNER.notices = Array.isArray(OWNER.notices) ? OWNER.notices.filter(n=>n && typeof n==="object" && typeof n.title==="string" && n.title.trim()).slice(0, 100) : [];
+OWNER.monthPicks = OWNER.monthPicks && typeof OWNER.monthPicks==="object" && !Array.isArray(OWNER.monthPicks) ? OWNER.monthPicks : {};
 function normPlace(p){
   const r = REG[p.region] ? p.region : "gangneung";
   return { id:p.id, region:r, name:String(p.name||"").trim(), cat:p.cat||"맛집", area:p.area||REG[r].name,
@@ -3406,7 +3409,7 @@ function placeManager(){
     </details>
   </section>`;
 }
-const ownerJson = () => JSON.stringify({ v:1, rev:OWNER.rev||0, places:ALL_PLACES.filter(p=>p.custom).map(({custom, ...rest})=>rest), hidden:[...HIDDEN], deleted:OWNER.deleted, order:OWNER.order, photos:OWNER.photos, edits:OWNER.edits, picks:OWNER.picks, biz:OWNER.biz, auth:OWNER.auth||null });
+const ownerJson = () => JSON.stringify({ v:1, rev:OWNER.rev||0, places:ALL_PLACES.filter(p=>p.custom).map(({custom, ...rest})=>rest), hidden:[...HIDDEN], deleted:OWNER.deleted, order:OWNER.order, photos:OWNER.photos, edits:OWNER.edits, picks:OWNER.picks, biz:OWNER.biz, notices:OWNER.notices, monthPicks:OWNER.monthPicks, auth:OWNER.auth||null });
 // 장소 삭제: 직접 추가한 장소는 목록에서 아예 지우고, 기본·관광공사 장소는 ‘삭제 목록’에 올려 업데이트 때도 다시 나오지 않게 한다
 function pmDelete(id){
   const t = ALL_PLACES.find(p=>p.id===id) || PLACES.find(p=>p.id===id) || (typeof LODGING!=="undefined" && LODGING.find(p=>p.id===id));
@@ -4491,6 +4494,24 @@ function status(p){
   if (p.closedNote) return { cls:"check", label:"방문 전 확인" };
   return { cls:"ok", label:"운영" };
 }
+// 지금 영업 중인지(한국 시간 · 오늘 기준). 영업시간을 읽을 수 없으면 null(모름) → '지금 영업 중' 필터에서는 뺀다.
+// 예: "10:00~21:00", "대략 09~22시", "상시 개방". 자정 넘는 영업(18:00~02:00)도 처리.
+function openNow(p, now = new Date()){
+  const k = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);   // 한국 시간
+  if (p.closed && p.closed.includes(k.getDay())) return { open:false, label:"오늘 휴무" };
+  const h = String(p.hours || "");
+  if (/^상시/.test(h)) return { open:true, always:true };
+  let m = h.match(/(\d{1,2}):(\d{2})\s*[~\-–]\s*(\d{1,2}):(\d{2})/), a, b;
+  if (m) { a = +m[1]*60 + +m[2]; b = +m[3]*60 + +m[4]; }
+  else if ((m = h.match(/(\d{1,2})\s*[~\-–]\s*(\d{1,2})\s*시/))) { a = +m[1]*60; b = +m[2]*60; }
+  else return null;
+  if (b <= a) b += 24*60;
+  let t = k.getHours()*60 + k.getMinutes(); if (t < a && t + 24*60 < b) t += 24*60;
+  const hm = x => `${String(Math.floor(x/60)%24).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`;
+  if (t >= a && t < b) return b - t <= 60 ? { open:true, soon:true, label:`곧 마감 ${hm(b)}` } : { open:true, label:"영업 중" };
+  return { open:false, label: t < a ? `${hm(a)} 오픈` : "영업 끝" };
+}
+const isToday = () => { const d = tripDay(), n = new Date(); return d.getFullYear()===n.getFullYear() && d.getMonth()===n.getMonth() && d.getDate()===n.getDate(); };
 
 // ───────── 거리 계산 ─────────
 // 화면에 보여 주는 직선거리(보정 없음)
@@ -4621,6 +4642,7 @@ function renderTop(){
 
   document.getElementById("opsTab").hidden = !state.isOps;
   document.body.classList.toggle("hide-rev", !state.showRev);
+  if (typeof rhTop === "function") rhTop();   // 지역 집중: js/region-home.js (지역 고르기 화면·지역 이름 히어로·지역 변경 단추)
 }
 
 // ───────── 렌더: 가볼 곳 ─────────
@@ -4674,6 +4696,7 @@ document.addEventListener("click", e=>{
 function renderPlaces(){
   const hot = hotList();
   document.getElementById("tab-places").innerHTML = `
+    ${typeof rhHomeHtml === "function" ? rhHomeHtml() : ""}
     <div data-pos="C1">${hpBannerHtml()}${promoHtml()}</div>
     ${state.isOps ? `<div class="addplacebar"><button class="btn" data-addplace>＋ 장소 추가하기</button><span class="meta">이름·분류·주소·사진을 적어 직접 추가해요</span></div>` : ""}
     <p class="notice" data-pos="C2">운영시간·요금·휴무는 대략적인 정보예요. 공휴일·명절·기상 상황에 따라 바뀔 수 있으니 출발 전 한 번 더 확인하세요.</p>
@@ -4689,7 +4712,7 @@ function renderPlaces(){
       const cat = c => `<button class="chipbtn" data-cat="${c}" aria-pressed="${c===state.cat && !state.pick}">${ic(IC[c])}${c}</button>`;
       const tg = (id, on, label, e) => `<button class="chipbtn" id="${id}" aria-pressed="${on}">${ic(e)}${label}</button>`;
       const has = c => PLACES.some(p=>p.cat===c);
-      const top = [cat("전체"), cat("맛집"), cat("숙소"), tg("pickBtn", state.pick, "로컬 엄선 맛집", "🏅"), `<button class="chipbtn lunchchip" data-detail="lunch:1">${ic("🍱")}오늘 점심</button>`, cat("소품샵"), cat("카페"), tg("breadBtn", state.bread, "빵지순례", "🥐"), tg("photoBtn", state.photo, "포토존", "📸")];
+      const top = [cat("전체"), tg("openBtn", state.openNow, "지금 영업 중", "🕘"), cat("맛집"), cat("숙소"), tg("pickBtn", state.pick, "로컬 엄선 맛집", "🏅"), `<button class="chipbtn lunchchip" data-detail="lunch:1">${ic("🍱")}오늘 점심</button>`, cat("소품샵"), cat("카페"), tg("breadBtn", state.bread, "빵지순례", "🥐"), tg("photoBtn", state.photo, "포토존", "📸")];
       const rest = ["바다","산","계곡","호수·강","숲·꽃","고원","자연","체험","역사","관광지"].filter(c=>CATS.includes(c) || has(c)).map(cat);
       const more = [tg("trendBtn", state.trend, "요즘 뜨는 곳", "🔥"), tg("reviewBtn", state.review, "리뷰 많은 곳", "⭐"), tg("kidsBtn", state.kids, "아이와 함께", "👶"), tg("dealBtn", state.dealOnly, "할인 있는 곳", "🏷️"), tg("summerBtn", state.summer, "여름 피서", "🏖️"), tg("rainBtn", state.rain, "비 오는 날", "☔"), tg("carfreeBtn", !!state.carfree, "뚜벅이 추천", "🚌")];
       return top.join("") + `<span class="sep"></span>` + rest.join("") + `<span class="sep"></span>` + more.join("");
@@ -4719,7 +4742,8 @@ function passToggles(p){
     && (!state.kids || isKid(p))
     && (!state.bread || p.tags.includes("빵지순례"))
     && (!state.pick || !!CURATED[p.id] || (p.tags.includes("현지인맛집") && !p.tags.includes("빵지순례")))
-    && (!state.carfree || isCarFree(p));
+    && (!state.carfree || isCarFree(p))
+    && (!state.openNow || (()=>{ const o = openNow(p); return !!(o && o.open); })());   // 영업시간을 모르는 곳은 '영업 중'으로 단정하지 않는다
 }
 function renderGrid(){
   const q = state.q.trim().toLowerCase();
@@ -4743,7 +4767,7 @@ function renderGrid(){
     findPosForSort();
   } else if (nnote) nnote.textContent = "";
   // 휴대폰이 느려지지 않게 처음엔 24곳만 그리고 ‘더 보기’로 늘린다(조건이 바뀌면 다시 24곳부터)
-  const sig = [NEAR_SORT ? "near" : "rec", state.region, state.cat, q, state.rain, state.dealOnly, state.trend, state.photo, state.summer, state.review, state.local, state.kids, state.bread, state.pick, state.who, FSUB, !!state.carfree].join("|");
+  const sig = [NEAR_SORT ? "near" : "rec", state.openNow ? "open"+Math.floor(Date.now()/600000) : "", state.region, state.cat, q, state.rain, state.dealOnly, state.trend, state.photo, state.summer, state.review, state.local, state.kids, state.bread, state.pick, state.who, FSUB, !!state.carfree].join("|");
   if (GRID.sig !== sig){ GRID.sig = sig; GRID.n = GRID_STEP; }
   const shown = list.slice(0, GRID.n), left = list.length - shown.length;
   const pg = document.getElementById("placeGrid"); pg.classList.add("tiles");   // 운영자도 사진 카드 · 수정 버튼은 자세한 페이지에
@@ -4847,7 +4871,7 @@ function tile(p){
   return `<article class="tile" id="card-${esc(p.id)}">
     <button type="button" class="tmain" data-detail="p:${esc(p.id)}" aria-label="${esc(p.name)} 자세히 보기">
       <span class="tph"><span class="te" aria-hidden="true">${catEmoji(p.cat)}</span>${ph ? `<img src="${esc(ph.url)}" alt="" loading="lazy" onerror="this.nextElementSibling&&this.nextElementSibling.remove();this.remove()"><small class="tcr">${esc(credit)}</small>` : `<small class="tnone">사진 준비 중</small>`}</span>
-      <span class="tt"><span class="tnr"><b>${esc(p.name)}</b>${curMark(p)}${cfMark(p)}${(MYPOS && p.lat) ? `<span class="tdist">${medKm(kmLine(MYPOS, p))}</span>` : ""}</span>${p.addr ? `<span class="taddr">${esc(String(p.addr).replace(/^강원(특별자치)?도\s*/,""))}</span>` : ""}<span class="tm"><span class="pill ${s.cls}">${esc(s.label)}</span><span class="ta">${esc(p.area||"")}</span></span></span>
+      <span class="tt"><span class="tnr"><b>${esc(p.name)}</b>${curMark(p)}${cfMark(p)}${(MYPOS && p.lat) ? `<span class="tdist">${medKm(kmLine(MYPOS, p))}</span>` : ""}</span>${p.addr ? `<span class="taddr">${esc(String(p.addr).replace(/^강원(특별자치)?도\s*/,""))}</span>` : ""}<span class="tm">${(()=>{ const o = s.cls==="ok" && isToday() ? openNow(p) : null; return o && !o.always ? `<span class="pill ${o.open ? (o.soon ? "check" : "ok") : "closed"}">${esc(o.label)}</span>` : `<span class="pill ${s.cls}">${esc(s.label)}</span>`; })()}<span class="ta">${esc(p.area||"")}</span></span></span>
     </button>
     <span class="tov">
       <button type="button" class="${fav?"on ":""}tfav" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav?"찜 해제":"찜하기"}">${fav?ICO.heartOn:ICO.heart}</button>
@@ -5681,7 +5705,7 @@ function renderOps(){
       ${kpiBoxHtml()}
       ${updateBox()}
       ${accountBox()}
-      ${placeManager()}
+      ${placeManager()}${typeof noticeManager === "function" ? noticeManager() : ""}
       ${bizManager()}`;
     return;
   }
@@ -5715,7 +5739,7 @@ function renderOps(){
   ];
   el.innerHTML = `${memoBox()}
     ${kpiBoxHtml()}
-    ${placeManager()}
+    ${placeManager()}${typeof noticeManager === "function" ? noticeManager() : ""}
     ${bizManager()}
     ${ghLinkBox()}
     ${updateBox()}
@@ -5837,6 +5861,7 @@ document.addEventListener("click", e=>{
   if (t.dataset.wxrain){ state.rain=!state.rain; renderPlaces(); const g = document.getElementById("placeGrid"); if (state.rain && g) g.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
   if (t.id==="rainBtn"){ state.rain=!state.rain; renderPlaces(); return; }
   if (t.id==="dealBtn"){ state.dealOnly=!state.dealOnly; renderPlaces(); return; }
+  if (t.id==="openBtn"){ state.openNow=!state.openNow; renderPlaces(); return; }
   if (t.id==="trendBtn"){ state.trend=!state.trend; renderPlaces(); return; }
   if (t.id==="photoBtn"){ state.photo=!state.photo; renderPlaces(); return; }
   if (t.id==="summerBtn"){ state.summer=!state.summer; renderPlaces(); return; }
@@ -5863,7 +5888,7 @@ document.addEventListener("click", e=>{
   if (t.dataset.season){ state.season = t.dataset.season===seasonOf(tripDay().getMonth()+1) ? null : t.dataset.season; renderSeasonTab(); return; }
   if (t.dataset.mapfit){ state.mapFit = t.dataset.mapfit; save(); renderCourse(); return; }
   if (t.dataset.mode){ state.mode=t.dataset.mode; save(); renderCourse(); return; }
-  if (t.dataset.tpl){ const tp=TEMPLATES[+t.dataset.tpl]; state.course=[...tp.ids]; state.start=tp.start; if (tp.carfree) state.mode="bus"; if (state.region!=="all") state.region=tp.region; save(); render(); return; }
+  if (t.dataset.tpl){ const tp=TEMPLATES[+t.dataset.tpl]; if (state.course.length && state.course.join()!==tp.ids.join() && !confirm(`지금 일정(${state.course.length}곳)을 ‘${tp.name}’ 코스로 바꿀까요?`)) { e.stopImmediatePropagation(); return; } state.course=[...tp.ids]; state.start=tp.start; if (tp.carfree) state.mode="bus"; if (state.region!=="all") state.region=tp.region; save(); render(); return; }
   if (t.id==="copyBtn"){
     const txt = courseText(), out = document.getElementById("copyOut");
     const fallback = ()=>{ out.hidden=false; out.value=txt; out.focus(); out.select(); t.textContent="아래 글을 복사하세요"; };
