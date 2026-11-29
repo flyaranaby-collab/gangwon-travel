@@ -1,1 +1,73 @@
-/* 상단 A1~A5 기본 배치 (ARTBOT 담당) */
+/* 상단 A1~A5 기본 배치 (ARTBOT 담당)
+ * 2줄 격자:  [A3 지역 이름 ··········· A1 언어]
+ *            [A4 지역 변경 · A5 일정 ··· A2 날씨]
+ * #rhArt(A3)는 두 줄에 걸치고 subgrid 로 바깥 줄 높이를 같이 쓴다 → 이름은 언어와, 단추는 날씨와 세로 가운데가 맞는다.
+ * A1~A5 에는 transform 을 쓰지 않는다(js/layout-edit.js 가 끌어 옮길 때 translate 를 쓴다).
+ */
+body.rh-on .hero .hero-art {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto;
+  column-gap: 10px; row-gap: 8px; align-items: center; align-content: center;
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+}
+
+/* A3 지역 이름 + 단추 묶음 */
+body.rh-on .hero .hero-art #rhArt {
+  grid-column: 1; grid-row: 1 / span 2; min-width: 0; margin: 0;
+  display: grid; grid-template-rows: auto auto; grid-template-rows: subgrid; row-gap: 8px; align-items: center; justify-items: start;
+}
+body.rh-on .hero .hero-art #rhArt .rh-title {
+  grid-row: 1; max-width: 100%; margin: 0; font-size: clamp(22px, 7.2vw, 34px); line-height: 1.1;
+  color: var(--hero-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.02em;
+}
+body.rh-on .hero .hero-art #rhArt .rh-headbtns { grid-row: 2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }   /* 칸이 좁으면(영어 등) A5 가 다음 줄로 — 날씨와 겹치지 않게 */
+
+/* A4·A5 단추: 높이 32px 로 맞춤 */
+body.rh-on .hero .hero-art #rhArt .rh-change,
+body.rh-on .hero .hero-art #rhArt .rh-date {
+  box-sizing: border-box; height: 32px; min-height: 32px; margin: 0; padding: 0 11px;
+  display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; line-height: 1; border-radius: 999px; white-space: nowrap;
+}
+
+/* A1 언어: 오른쪽 위, 줄여서 32px */
+body.rh-on .hero .hero-art #langSeg {
+  grid-column: 2; grid-row: 1; justify-self: end; position: relative; top: auto; right: auto; margin: 0;
+  box-sizing: border-box; height: 32px; display: inline-flex; align-items: stretch; flex-wrap: nowrap;
+  background: var(--surface); border: 1px solid rgba(31,53,80,.18); box-shadow: none; backdrop-filter: none;
+}
+body.rh-on .hero .hero-art #langSeg button { flex: 0 0 auto; display: inline-flex; align-items: center; padding: 0 9px; font-size: 12px; line-height: 1; white-space: nowrap; }
+
+/* A2 날씨: 오른쪽 아래, 날마다 두 줄(날짜+아이콘 / 기온) */
+body.rh-on .hero .hero-art #rhWx { grid-column: 1 / span 2; grid-row: 2; justify-self: end; position: relative; top: auto; bottom: auto; right: auto; margin: 0; }
+body.rh-on .hero .hero-art #rhWx .rh-wx {
+  box-sizing: border-box; min-height: 32px; margin: 0; padding: 3px 8px; gap: 8px; border-radius: 12px;
+  background: var(--surface); border: 1px solid rgba(31,53,80,.18); box-shadow: none; backdrop-filter: none;
+}
+body.rh-on .hero .hero-art #rhWx .rh-wx span { display: block; text-align: center; line-height: 1.15; white-space: nowrap; }
+body.rh-on .hero .hero-art #rhWx .rh-wx small { font-size: 10.5px; }
+body.rh-on .hero .hero-art #rhWx .rh-wx i { font-size: 12px; margin-left: 2px; }
+body.rh-on .hero .hero-art #rhWx .rh-wx b { display: block; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+body.rh-on .hero .hero-art #rhWx .rh-wx em { margin-left: -3px; }
+
+/* 좁은 화면(≤360px): 단추의 그림 글자를 빼고 간격을 줄여 한 줄에 */
+@media (max-width: 360px) {
+  body.rh-on .hero .hero-art { column-gap: 8px; }
+  body.rh-on .hero .hero-art #rhArt .rh-change,
+  body.rh-on .hero .hero-art #rhArt .rh-date { font-size: 0; padding: 0 10px; }
+  body.rh-on .hero .hero-art #rhArt .rh-change span,
+  body.rh-on .hero .hero-art #rhArt .rh-date span { font-size: 12px; }
+  body.rh-on .hero .hero-art #langSeg button { padding: 0 7px; font-size: 11.5px; }
+  body.rh-on .hero .hero-art #rhWx .rh-wx { padding: 3px 7px; gap: 6px; }
+  body.rh-on .hero .hero-art #rhWx .rh-wx em { display: none; }
+}
+
+/* 영어 이름이 긴 지역(Jeongseon·Yeongwol 등): 남는 칸 너비(화면 폭 − 언어 단추 − 여백)를 글자 폭(em)으로 나눠 한 줄에 맞춘다 */
+body.rh-on .hero .hero-art #rhArt[data-k$="|en"] .rh-title { --w: calc(100vw - 224px); font-size: clamp(14px, min(6vw, calc(var(--w) / 6)), 30px); }
+body.rh-on .hero .hero-art #rhArt[data-k^="pyeongchang|"][data-k$="|en"] .rh-title { font-size: clamp(11px, calc(var(--w) / 6.7), 30px); }
+body.rh-on .hero .hero-art #rhArt[data-k^="sokcho|"][data-k$="|en"] .rh-title { font-size: clamp(11px, calc(var(--w) / 8.2), 30px); }
+body.rh-on .hero .hero-art #rhArt:is([data-k^="donghae|"], [data-k^="jeongseon|"])[data-k$="|en"] .rh-title { font-size: clamp(11px, calc(var(--w) / 10.3), 30px); }
+@media (max-width: 360px) { body.rh-on .hero .hero-art #rhArt[data-k$="|en"] .rh-title { --w: calc(100vw - 201px); } }
+/* 아주 좁은 화면(≤340px): 언어 단추를 더 줄여 이름 칸을 넓힌다 */
+@media (max-width: 340px) {
+  body.rh-on .hero .hero-art #langSeg button { padding: 0 5px; font-size: 11px; }
+  body.rh-on .hero .hero-art #rhArt[data-k$="|en"] .rh-title { --w: calc(100vw - 181px); }
+}

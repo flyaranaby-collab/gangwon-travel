@@ -3312,6 +3312,11 @@ OWNER.deleted = Array.isArray(OWNER.deleted) ? OWNER.deleted.filter(x=>x && x.id
 // 지역 홈 공지·안전 알림과 이달의 추천(js/region-home.js 가 보여 주고, 운영 탭 '공지 관리'에서 고친다)
 OWNER.notices = Array.isArray(OWNER.notices) ? OWNER.notices.filter(n=>n && typeof n==="object" && typeof n.title==="string" && n.title.trim()).slice(0, 100) : [];
 OWNER.monthPicks = OWNER.monthPicks && typeof OWNER.monthPicks==="object" && !Array.isArray(OWNER.monthPicks) ? OWNER.monthPicks : {};
+// 상단 A1~A5 배치(js/layout-edit.js 가 쓰고 운영자가 '모두에게 적용'으로 공개): { v:1, items:{A1:{x,y},…}, h }
+OWNER.layout = (l=>{ if (!l || typeof l!=="object" || Array.isArray(l) || !l.items || typeof l.items!=="object") return null;
+  const ok = (v, lo, hi) => typeof v==="number" && Number.isFinite(v) && v>=lo && v<=hi, items = {};   // 숫자가 아니거나 범위 밖이면 그 값은 버린다
+  ["A1","A2","A3","A4","A5"].forEach(k=>{ const q = l.items[k]; if (q && typeof q==="object" && ok(q.x,-1,1) && ok(q.y,-320,320)) items[k] = { x:q.x, y:q.y }; });
+  return ok(l.h,80,320) ? { v:1, items, h:l.h } : { v:1, items }; })(OWNER.layout);
 function normPlace(p){
   const r = REG[p.region] ? p.region : "gangneung";
   return { id:p.id, region:r, name:String(p.name||"").trim(), cat:p.cat||"맛집", area:p.area||REG[r].name,
@@ -3420,7 +3425,7 @@ function placeManager(){
     </details>
   </section>`;
 }
-const ownerJson = () => JSON.stringify({ v:1, rev:OWNER.rev||0, places:ALL_PLACES.filter(p=>p.custom).map(({custom, ...rest})=>rest), hidden:[...HIDDEN], deleted:OWNER.deleted, order:OWNER.order, photos:OWNER.photos, edits:OWNER.edits, picks:OWNER.picks, biz:OWNER.biz, notices:OWNER.notices, monthPicks:OWNER.monthPicks, auth:OWNER.auth||null });
+const ownerJson = () => JSON.stringify({ v:1, rev:OWNER.rev||0, places:ALL_PLACES.filter(p=>p.custom).map(({custom, ...rest})=>rest), hidden:[...HIDDEN], deleted:OWNER.deleted, order:OWNER.order, photos:OWNER.photos, edits:OWNER.edits, picks:OWNER.picks, biz:OWNER.biz, notices:OWNER.notices, monthPicks:OWNER.monthPicks, layout:OWNER.layout||null, auth:OWNER.auth||null });
 // 장소 삭제: 직접 추가한 장소는 목록에서 아예 지우고, 기본·관광공사 장소는 ‘삭제 목록’에 올려 업데이트 때도 다시 나오지 않게 한다
 function pmDelete(id){
   const t = ALL_PLACES.find(p=>p.id===id) || PLACES.find(p=>p.id===id) || (typeof LODGING!=="undefined" && LODGING.find(p=>p.id===id));
