@@ -41,6 +41,9 @@ def parse(text):
         raise ApiError(f"{h.get('errMsg', '')} {h.get('returnAuthMsg', '')} (코드 {h.get('returnReasonCode', '?')}) "
                        "— 공공데이터포털 활용신청·인증키를 확인하세요")
     r = j.get("response") or {}
+    if not r:   # 예상과 다른 응답(인증 오류 등): 원문 앞부분을 그대로 남겨 원인을 알 수 있게
+        top = j.get("header") or j
+        raise ApiError(f"예상과 다른 응답 {str(top.get('resultCode') or top.get('code') or '')} {text.strip()[:200]}")
     code = str((r.get("header") or {}).get("resultCode", ""))
     if code == "03": return [], 0  # NODATA_ERROR
     if code not in ("00", "0", "0000"):
