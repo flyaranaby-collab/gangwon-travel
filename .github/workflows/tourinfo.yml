@@ -1,0 +1,50 @@
+name: 관광안내소 업데이트
+# 전국관광안내소표준데이터(공공데이터포털)로 강원 관광안내소를 받아 web/tourinfo.json 에 저장한다.
+# 저장소 비밀값 KTO_KEY(공공데이터포털 일반 인증키)로 '전국관광안내소표준데이터' Open API 를 활용신청해 두어야 한다.
+# 받기가 실패하면 기존 tourinfo.json 은 그대로 두고 작업만 실패로 표시된다.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 20 * * 0'   # 매주 월요일 05:40(한국)
+permissions:
+  contents: write
+concurrency:
+  group: tourinfo
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 인증키 확인
+        env: { KTO_KEY: "${{ secrets.KTO_KEY }}" }
+        run: |
+          if [ -z "$KTO_KEY" ]; then echo "::error::저장소 비밀값 KTO_KEY가 없습니다. Settings → Secrets and variables → Actions 에 넣어 주세요."; exit 1; fi
+      - name: 관광안내소 받기
+        env:
+          KTO_KEY: "${{ secrets.KTO_KEY }}"
+        run: python3 tools/tourinfo_sync.py --out web/tourinfo.json
+      - name: 저장소에 올리기
+        run: |
+          git config user.name "gangwon-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add web/tourinfo.json
+          git diff --cached --quiet && echo "바뀐 내용 없음" && exit 0
+          git commit -m "관광안내소 업데이트 (자동)"
+          # 최신 remote를 받아 tourinfo.json만 우리 버전으로 덮어쓰고 push
+          for i in 1 2 3 4 5; do
+            git fetch origin main -q
+            git rebase origin/main || {
+              # rebase 충돌 시: tourinfo.json은 항상 우리(작업) 버전 사용
+              git checkout --theirs web/tourinfo.json 2>/dev/null || true
+              git add web/tourinfo.json
+              git rebase --continue -q || git rebase --skip -q || true
+            }
+            git push && exit 0
+            echo "올리기 재시도 $i"
+            sleep $((i*10))
+          done
+          exit 1
