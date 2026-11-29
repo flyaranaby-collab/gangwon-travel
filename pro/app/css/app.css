@@ -150,12 +150,12 @@ section.panel { display: grid; gap: 24px; }
 .chipbtn:hover { color: var(--ink); border-color: var(--muted); }
 .chipbtn[aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: var(--surface); }
 .filters .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
-[data-pos="C6"] .cic { font-size: 15px; margin-right: 4px; line-height: 1; }
-[data-pos="C6"] .chipbtn { padding-left: 11px; padding-right: 11px; }
+[data-pos="C9"] .cic { font-size: 15px; margin-right: 4px; line-height: 1; }
+[data-pos="C9"] .chipbtn { padding-left: 11px; padding-right: 11px; }
 .subfilters .chipbtn.zero { opacity: .5; }
 .subfilters .chipbtn.zero[aria-pressed="true"] { opacity: 1; }
-[data-pos="C6"] .cic { margin-right: 3px; }
-[data-pos="C6"] .sep { flex-basis: 100%; width: auto; height: 0; margin: 2px 0; background: none; }
+[data-pos="C9"] .cic { margin-right: 3px; }
+[data-pos="C9"] .sep { flex-basis: 100%; width: auto; height: 0; margin: 2px 0; background: none; }
 #dealBtn[aria-pressed=true] { background: var(--brass); border-color: var(--brass); color: var(--surface); }
 .search { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 10px 2px; font-size: 16px; }
 .search:focus { outline: none; border-bottom-color: var(--brass); }
@@ -669,7 +669,7 @@ body.showpos .tabbar[data-pos] { position: sticky; }
 nav.tabs button { padding: 9px 11px 7px; }
 main.inner { padding-top: 12px; }
 section.panel { gap: 16px; }
-[data-pos="C1"]:empty, #heroPhotos:empty { display: none; }
+[data-pos="C4"]:empty, #heroPhotos:empty { display: none; }
 .promo { margin-bottom: 0; }
 @media (max-width: 640px) {
   .hero .inner { padding-block: 24px 12px; gap: 10px; }

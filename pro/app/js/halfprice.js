@@ -53,7 +53,7 @@ function hpCardHtml(){
 // 가볼 곳 지역 칩(A7)에서 평창·정선/영월을 고르면 위에 띄우는 안내 배너
 function hpBannerHtml(){
   if (["pyeongchang", "jeongseon"].indexOf(state.region) < 0) return "";
-  return `<div class="hpbanner" data-pos="C0"><span>💸 ${esc(regionLabel())} 반값여행 시범 지역 · 경비 50% 지역화폐 환급</span><button class="btn ghost" type="button" data-hpopen="1">환급액 계산하기</button></div>`;
+  return `<div class="hpbanner" data-pos="C3"><span>💸 ${esc(regionLabel())} 반값여행 시범 지역 · 경비 50% 지역화폐 환급</span><button class="btn ghost" type="button" data-hpopen="1">환급액 계산하기</button></div>`;
 }
 function hpRead(){
   var v = function(id){ var el = document.getElementById(id); return el ? el.value : ""; };

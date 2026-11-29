@@ -69,6 +69,22 @@ const NATIONAL_TEL = ["1330 관광통역안내(24시간·외국어)", "1330"];
     "운영자 추천":["Editor's pick","运营者推荐","運営者おすすめ"],
     "여행 정보":["Travel info","旅行信息","旅行情報"],
     "테마 코스":["Theme courses","主题路线","テーマコース"],
+    "가성비 숙소 고르는 법":["How to pick a budget stay","性价比住宿挑选法","コスパ宿の選び方"],
+    "싸게 묵는 다섯 가지":["5 ways to stay for less","省钱住宿五招","安く泊まる5つのコツ"],
+    "일~목요일에 묵기":["Stay Sun–Thu","周日至周四入住","日〜木曜に泊まる"],
+    "주말보다 훨씬 싸요":["Much cheaper than weekends","比周末便宜很多","週末よりずっと安い"],
+    "7일 전에 예약":["Book 7 days ahead","提前7天预订","7日前に予約"],
+    "최저가를 잡기 쉬워요":["Easier to get the lowest price","更容易抢到最低价","最安値を取りやすい"],
+    "역·터미널 근처":["Near the station or terminal","住在车站·客运站附近","駅・ターミナルの近く"],
+    "KTX·버스 여행이면 비즈니스호텔이 이동비까지 아껴 줘요":["Coming by KTX or bus? A business hotel there also saves on transport","乘KTX·大巴出行，商务酒店还能省交通费","KTX・バス旅ならビジネスホテルで移動費も節約"],
+    "혼자면 도미토리":["Solo? Try a dorm","独自出行选多人间","一人ならドミトリー"],
+    "게스트하우스 다인실이 가장 저렴해요":["Guesthouse dorm beds are the cheapest","民宿多人间最便宜","ゲストハウスの相部屋が最安"],
+    "숙박 할인 쿠폰":["Lodging discount coupons","住宿优惠券","宿泊割引クーポン"],
+    "숙박세일페스타 같은 할인 행사를 확인하세요":["Check promotions like the Korea Stay Sale Festa","留意“住宿特卖节”等优惠活动","宿泊セールフェスタなどの割引を確認"],
+    "시장투어":["Market tour","市场之旅","市場めぐり"],
+    "일출·야경":["Sunrise & night views","日出·夜景","日の出・夜景"],
+    "오늘 장날":["Market day today","今天赶集","本日市の日"],
+    "스탬프":["Stamps","集章","スタンプ"],
     "스탬프 투어":["Stamp tour","集章之旅","スタンプツアー"],
     "지금 영업 중":["Open now","正在营业","営業中"],
     "영업 중":["Open","营业中","営業中"],
@@ -145,8 +161,10 @@ const rhPicked = () => !!store.get(RH_PICKED_KEY, false) && (state.region==="all
 const rhName = id => id==="all" ? "강원 전체" : (REG[id] ? REG[id].name : "강원");
 const rhCount = id => id==="all" ? PLACES.length : PLACES.filter(p=>p.region===id).length;
 const RH_PHCACHE = {};
+// 앱 안에 대표 사진이 없는 지역(출처: 한국관광공사 · 비발디파크)
+const RH_PHOTO_FIXED = { hongcheon: "photos/r-hongcheon.jpg" };
 function rhPhoto(id){
-  if (id in RH_PHCACHE) return RH_PHCACHE[id];
+  if (RH_PHCACHE[id]) return RH_PHCACHE[id];
   const ok = p => { if (!p || HIDDEN.has(p.id)) return null; const ph = photoFor(p); return ph && ph.url && !ph.example ? ph.url : null; };
   let url = null;
   for (const pid of (RH_PHOTO_PREF[id] || [])){ url = ok(byId(pid)); if (url) break; }
@@ -155,14 +173,16 @@ function rhPhoto(id){
     const list = PLACES.filter(p=>(id==="all" || p.region===id) && scenic(p));
     for (const p of list){ url = ok(p); if (url) break; }
   }
-  return (RH_PHCACHE[id] = url ? httpsUrl(url) : null);
+  if (!url && RH_PHOTO_FIXED[id]) url = RH_PHOTO_FIXED[id];
+  return url ? (RH_PHCACHE[id] = httpsUrl(url)) : null;
 }
 // 바깥 링크는 http/https 만
 // (빈 값·상대 주소는 safeUrl 이 현재 페이지 주소로 풀어 버리므로, 처음부터 http(s):// 로 시작하는 것만 받는다)
 const rhHref = u => { const t = String(u == null ? "" : u).trim(); if (!/^https?:\/\//i.test(t)) return ""; const s = safeUrl(t, ""); return /^https?:/i.test(s) ? s : ""; };
 // 앱에 든 사진(…/assets/photos/파일)은 상대 경로 photos/파일 로 — APK(appassets)와 브라우저 모두에서 같은 파일을 읽는다
 const rhLocalPhoto = u => { const m = String(u||"").match(/\/(?:assets|android_asset)\/photos\/([\w.-]+)$/); return m ? "photos/" + m[1] : u; };
-const rhImg = (u, alt, cls) => { const s = rhHref(httpsUrl(rhLocalPhoto(u))); return s ? `<img${cls?` class="${cls}"`:""} src="${esc(s)}" alt="${esc(alt||"")}" loading="lazy" onerror="this.remove()">` : ""; };
+// 사진: 인터넷 주소(http/https)와 앱 안에 든 사진(photos/파일명.jpg)만 쓴다
+const rhImg = (u, alt, cls) => { const lp = rhLocalPhoto(u), s = /^photos\/[\w.-]+\.(jpe?g|png|webp)$/i.test(String(lp)) ? lp : rhHref(httpsUrl(lp)); return s ? `<img${cls?` class="${cls}"`:""} src="${esc(s)}" alt="${esc(alt||"")}" loading="lazy" onerror="this.remove()">` : ""; };
 
 // ───────── 시간 표시 ─────────
 const rhLocale = () => LANG==="zh" ? "zh-CN" : (LANG || "ko");
@@ -361,7 +381,7 @@ function rhNotices(){
 }
 function rhNoticeHtml(){
   const list = rhNotices(); if (!list.length) return "";
-  return `<div class="rh-notices" role="region" aria-label="공지">${list.map(n=>{ const lv = RH_LEVEL[n.level] ? n.level : "info", [ic, lbl] = RH_LEVEL[lv], href = rhHref(n.link);
+  return `<div class="rh-notices" data-pos="C1" role="region" aria-label="공지">${list.map(n=>{ const lv = RH_LEVEL[n.level] ? n.level : "info", [ic, lbl] = RH_LEVEL[lv], href = rhHref(n.link);
     const body = String(n.body||"").trim();
     return `<details class="rh-notice lv-${lv}"><summary><span aria-hidden="true">${ic}</span><em>${lbl}</em><b>${esc(n.title)}</b></summary>
       ${body || href ? `<div class="rh-nbody">${body ? `<p>${esc(body)}</p>` : ""}${href ? `<a class="linkbtn" href="${esc(href)}" target="_blank" rel="noopener">자세히 보기 ↗</a>` : ""}${RH_ISO.test(n.end||"") ? `<small data-noi18n>~${esc(rhMD(n.end))}</small>` : ""}</div>` : ""}</details>`; }).join("")}</div>`;
@@ -430,17 +450,20 @@ function rhLiveRefresh(){
 // ───────── 지역 홈(가볼 곳 탭 맨 위) ─────────
 function rhQuickHtml(){
   const here = regionPlaces(), sn = here.filter(p=>state.stamps[p.id]).length;
+  // 1줄: 지역 정보·추천(서브 화면) / 2줄: 장소 찾기. 번호는 화면 위치 번호(Q1~Q10)
   const Q = [
     ["📡",`${rhShort(state.region)}${rhJosa(rhShort(state.region))} 지금`,`data-rhsub="now"`],
     ["🌟","이달의 추천",`data-rhsub="month"`],
+    ["🧺","시장투어",`data-rhsub="market"`, rhMarketToday() ? "장날" : ""],
+    ["🌅","일출·야경",`data-rhsub="sun"`],
     ["🗺️","테마 코스",`data-rhsub="course"`],
-    ["🏅","스탬프 투어",`data-tab="journal"`, sn ? `${sn}` : ""],
-    ["🍽️","맛집",`data-cat="맛집" data-rhscroll="C5"`],
-    ["☕","카페",`data-cat="카페" data-rhscroll="C5"`],
-    ["🛏️","숙소",`data-cat="숙소" data-rhscroll="C5"`],
-    ["🕘","영업 중",`data-rhopen="1" data-rhscroll="C5"`]
+    ["🍽️","맛집",`data-cat="맛집" data-rhscroll="C8"`],
+    ["☕","카페",`data-cat="카페" data-rhscroll="C8"`],
+    ["🛏️","숙소",`data-cat="숙소" data-rhscroll="C8"`],
+    ["🕘","영업 중",`data-rhopen="1" data-rhscroll="C8"`],
+    ["🏅","스탬프",`data-tab="journal"`, sn ? `${sn}` : ""]
   ];
-  return `<nav class="rh-quick" aria-label="빠른 메뉴">${Q.map(([ic,l,a,b])=>`<button type="button" ${a}><span class="rh-qi" aria-hidden="true">${ic}</span><span class="rh-ql">${l}</span>${b ? `<em class="rh-qb" data-noi18n>${esc(b)}</em>` : ""}</button>`).join("")}</nav>`;
+  return `<nav class="rh-quick" data-pos="C2" aria-label="빠른 메뉴">${Q.map(([ic,l,a,b], i)=>`<button type="button" data-pos="Q${i+1}" ${a}><span class="rh-qi" aria-hidden="true">${ic}</span><span class="rh-ql">${l}</span>${b ? `<em class="rh-qb" data-noi18n>${esc(b)}</em>` : ""}</button>`).join("")}</nav>`;
 }
 function rhCourseHtml(){
   const list = TEMPLATES.map((t,i)=>({ t, i })).filter(x=>inRegion(x.t)).slice(0, 8);
@@ -458,18 +481,113 @@ function rhHomeHtml(){
   </section>`;
 }
 
+// ───────── 시장투어 ─────────
+// 장날(5일장)은 날짜 끝자리. 예: days:[2,7] → 2·7·12·17·22·27일. 확인 출처는 src 에 남긴다.
+// 출처: 한국관광공사 TourAPI(쇼핑·전통시장) 2026-11 기준, 정선5일장은 정선군청. 장날·주소 미확인인 인제전통시장은 뺐다.
+const MARKETS = [
+  {"id": "gn-jungang", "region": "gangneung", "name": "강릉중앙시장", "type": "상설", "days": [], "addr": "강원특별자치도 강릉시 금성로 21", "lat": 37.753997, "lng": 128.898632, "foods": ["닭강정", "감자전", "수제어묵"], "closed": "점포별 상이"},
+  {"id": "gn-jumunjin", "region": "gangneung", "name": "주문진수산시장", "type": "상설", "days": [], "addr": "강원특별자치도 강릉시 주문진읍 시장길 38", "lat": 37.89137, "lng": 128.827945, "foods": ["오징어", "모둠회", "건어물"], "closed": "연중무휴"},
+  {"id": "sc-susan", "region": "sokcho", "name": "속초관광수산시장", "type": "상설", "days": [], "addr": "강원특별자치도 속초시 중앙로147번길 12", "lat": 38.203936, "lng": 128.590523, "foods": ["닭강정", "오징어순대", "아바이순대"], "closed": "점포별 상이"},
+  {"id": "sc-ganseong", "region": "sokcho", "name": "간성전통시장(고성)", "type": "상설+5일장", "days": [2, 7], "addr": "강원특별자치도 고성군 간성읍 간성시장2길 9-3", "lat": 38.380158, "lng": 128.469695, "foods": ["감자옹심이", "메밀전", "도루묵찌개"], "closed": ""},
+  {"id": "yy-jeontong", "region": "yangyang", "name": "양양전통시장", "type": "상설+5일장", "days": [4, 9], "addr": "강원특별자치도 양양군 양양읍 남문5길 9", "lat": 38.075075, "lng": 128.62331, "foods": ["감자옹심이", "수수부꾸미", "제철 송이·산나물"], "closed": ""},
+  {"id": "dh-bukpyeong", "region": "donghae", "name": "북평민속오일장", "type": "5일장", "days": [3, 8], "addr": "강원특별자치도 동해시 오일장길 32", "lat": 37.482479, "lng": 129.126033, "foods": ["오징어·대게·도루묵", "버섯", "메밀음식·손칼국수"], "closed": ""},
+  {"id": "dh-mukho", "region": "donghae", "name": "묵호시장", "type": "상설", "days": [], "addr": "강원특별자치도 동해시 일출로 67", "lat": 37.552345, "lng": 129.114878, "foods": ["자연산 회", "건어물"], "closed": ""},
+  {"id": "dh-samcheok", "region": "donghae", "name": "삼척중앙시장", "type": "상설+5일장", "days": [2, 7], "addr": "강원특별자치도 삼척시 진주로 12-21", "lat": 37.441805, "lng": 129.165048, "foods": ["생선·건어물", "과채류"], "closed": ""},
+  {"id": "pc-bongpyeong", "region": "pyeongchang", "name": "봉평전통시장(봉평5일장)", "type": "5일장", "days": [2, 7], "addr": "강원특별자치도 평창군 봉평면 창동리 280-6", "lat": 37.615404, "lng": 128.377634, "foods": ["메밀국수", "메밀전", "메밀 닭강정"], "closed": ""},
+  {"id": "pc-jinbu", "region": "pyeongchang", "name": "진부전통시장", "type": "5일장", "days": [3, 8], "addr": "강원특별자치도 평창군 진부면 진부시장안길 23", "lat": 37.637775, "lng": 128.558272, "foods": ["산나물", "농산물"], "closed": ""},
+  {"id": "pc-olympic", "region": "pyeongchang", "name": "평창올림픽시장", "type": "상설+5일장", "days": [5, 0], "addr": "강원특별자치도 평창군 평창읍 평창시장1길 8-1", "lat": 37.36675, "lng": 128.394612, "foods": ["메밀부치기", "메밀전병", "올챙이국수"], "closed": ""},
+  {"id": "js-arirang", "region": "jeongseon", "name": "정선아리랑시장(정선5일장)", "type": "상설+5일장", "days": [2, 7], "addr": "강원특별자치도 정선군 정선읍 봉양7길 39", "lat": 37.380531, "lng": 128.664791, "foods": ["곤드레밥", "수수부꾸미", "콧등치기국수"], "closed": ""},
+  {"id": "yw-seobu", "region": "jeongseon", "name": "영월서부시장", "type": "상설", "days": [], "addr": "강원특별자치도 영월군 영월읍 중앙로 30-1", "lat": 37.183288, "lng": 128.466716, "foods": ["메밀전병", "수수부꾸미", "올챙이국수"], "closed": ""},
+  {"id": "yw-5il", "region": "jeongseon", "name": "영월민속오일장(덕포)", "type": "5일장", "days": [4, 9], "addr": "강원특별자치도 영월군 영월읍 덕포리", "lat": 37.1816, "lng": 128.4764, "foods": ["농산물", "수산물"], "closed": ""},
+  {"id": "cc-pungmul", "region": "chuncheon", "name": "춘천풍물시장", "type": "상설+5일장", "days": [2, 7], "addr": "강원특별자치도 춘천시 영서로 2352-21", "lat": 37.868227, "lng": 127.716955, "foods": ["메밀전병", "장떡", "닭갈비"], "closed": ""},
+  {"id": "cc-jungang", "region": "chuncheon", "name": "춘천중앙시장", "type": "상설", "days": [], "addr": "강원특별자치도 춘천시 명동길 34", "lat": 37.878075, "lng": 127.725553, "foods": ["국수", "순댓국"], "closed": ""},
+  {"id": "wj-pungmul", "region": "wonju", "name": "원주민속풍물시장", "type": "5일장", "days": [2, 7], "addr": "강원특별자치도 원주시 풍물시장길 30", "lat": 37.348987, "lng": 127.954117, "foods": ["봄나물", "약초"], "closed": ""},
+  {"id": "wj-jungang", "region": "wonju", "name": "원주중앙시장(미로예술시장)", "type": "상설", "days": [], "addr": "강원특별자치도 원주시 중앙시장길 2", "lat": 37.350073, "lng": 127.94878, "foods": ["소고기 특수부위", "미로예술시장 먹거리·공방"], "closed": ""},
+  {"id": "ij-wontong", "region": "inje", "name": "원통전통시장(원통장)", "type": "상설+5일장", "days": [2, 7], "addr": "강원특별자치도 인제군 북면 원통리 647-6", "lat": 38.122566, "lng": 128.204435, "foods": ["산나물·더덕", "송이버섯", "약재"], "closed": ""},
+  {"id": "hc-jungang", "region": "hongcheon", "name": "홍천중앙시장", "type": "상설+5일장", "days": [1, 6], "addr": "강원특별자치도 홍천군 홍천읍 홍천로8길 17", "lat": 37.691024, "lng": 127.886107, "foods": ["올챙이국수"], "closed": ""},
+  {"id": "hw-hwacheon", "region": "hwacheon", "name": "화천시장", "type": "상설", "days": [], "addr": "강원특별자치도 화천군 화천읍 중앙로4길 12", "lat": 38.1039, "lng": 127.705235, "foods": ["순대국밥", "만두"], "closed": "연중무휴"}
+];
+const rhMarketDay = (m, d) => m.days && m.days.length && m.days.includes(d.getDate() % 10) && d.getDate() !== 31;
+function rhNextMarket(m, from){ if (!m.days || !m.days.length) return null; const d = new Date(from); d.setHours(0,0,0,0);
+  for (let i = 0; i < 12; i++){ if (rhMarketDay(m, d)) return new Date(d); d.setDate(d.getDate()+1); } return null; }
+const rhMarkets = () => MARKETS.filter(m=>state.region==="all" || m.region===state.region);
+const rhMarketToday = () => { const t = new Date(); return rhMarkets().some(m=>rhMarketDay(m, t)); };
+function rhMarketHtml(){
+  const list = rhMarkets(); if (!list.length) return `<div class="rh-empty">이 지역 시장 정보를 준비 중이에요.</div>`;
+  const today = new Date(), trip = tripDay(), md = d => `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
+  const rows = list.map(m=>{ const on = rhMarketDay(m, today), nx = rhNextMarket(m, trip > today ? trip : today);
+    const dayTxt = m.days && m.days.length ? `${m.days.map(x=>x||10).sort((a,b)=>a-b).join("·")}일장` : "";
+    const badge = on ? `<em class="rh-badge warn">오늘 장날</em>` : (nx ? `<em class="rh-badge">다음 장 ${md(nx)}</em>` : `<em class="rh-badge on">${esc(m.type || "상설")}</em>`);
+    const map = rhHref(isFinite(+m.lat) && +m.lat ? `https://map.kakao.com/link/map/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}` : "https://map.kakao.com/link/search/" + encodeURIComponent(m.addr || m.name));
+    const to = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/to/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : "";
+    return `<li class="rh-mk${on ? " on" : ""}"><button type="button" class="rh-mkopen" data-rhmk="${esc(m.id)}" aria-label="${esc(m.name)} 자세히"></button>${rhMkPhotoHtml(m, "rh-mkth")}<div class="rh-mkh"><b>${esc(m.name)}</b>${badge}</div>
+      <small>${esc([(on || nx) ? m.type : "", dayTxt, m.closed ? `휴무 ${m.closed}` : ""].filter(Boolean).join(" · "))}</small>
+      ${(m.foods||[]).length ? `<div class="rh-mkf">${m.foods.map(f=>`<span>${esc(f)}</span>`).join("")}</div>` : ""}
+      ${m.addr ? `<small class="rh-mka">${esc(m.addr)}</small>` : ""}
+      <div class="rh-iact">${map ? `<a class="chipbtn" href="${esc(map)}" target="_blank" rel="noopener">🗺️ <span>지도</span></a>` : ""}${to ? `<a class="chipbtn" href="${esc(to)}" target="_blank" rel="noopener">🧭 <span>길찾기</span></a>` : ""}</div></li>`; }).join("");
+  return `<p class="rh-sub rh-mkintro">5일장은 날짜 끝자리로 열려요(예: 2·7일장 → 2·7·12·17·22·27일). 명절·날씨에 따라 바뀔 수 있어요.</p><ul class="rh-mks">${rows}</ul><p class="rh-meta">출처: 한국관광공사 · 정선군청 (2026-11 확인). 점포별 휴무가 달라요.</p>`;
+}
+
+// 시장 대표 사진: 시장 이름이 같은 장소 → 300m 안 시장 장소 → 300m 안 볼거리 순으로 사진을 찾는다
+function rhMkNear(m, r){ if (!isFinite(+m.lat) || !+m.lat) return []; const at = { lat:+m.lat, lng:+m.lng };
+  return PLACES.filter(p=>p.lat && p.region===m.region).map(p=>({ p, d:kmLine(at, p) })).filter(x=>x.d <= r).sort((a,b)=>a.d-b.d); }
+function rhMkPhoto(m){
+  const core = m.name.replace(/\(.*?\)/g, "").replace(/전통|민속/g, "").replace(/\s/g, "");
+  const ok = p => { const ph = photoFor(p); return ph && ph.url && !ph.example ? ph.url : null; };
+  const byName = PLACES.find(p=>p.region===m.region && p.name.replace(/\s/g,"").includes(core) && ok(p));
+  if (byName) return ok(byName);
+  const near = rhMkNear(m, 0.3);
+  const x = near.find(({p})=>/시장|장터/.test(p.name) && ok(p)) || near.find(({p})=>p.cat!=="숙소" && ok(p));
+  return x ? ok(x.p) : null;
+}
+const rhMkPhotoHtml = (m, cls) => { const u = rhMkPhoto(m); return u ? `<span class="${cls}">${rhImg(u, m.name)}</span>` : ""; };
+function rhMarketDetail(id){
+  const m = MARKETS.find(x=>x.id===id); if (!m) return "";
+  const today = new Date(), on = rhMarketDay(m, today), nx = rhNextMarket(m, tripDay() > today ? tripDay() : today), md = d => `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
+  const dayTxt = m.days && m.days.length ? `${m.days.map(x=>x||10).sort((a,b)=>a-b).join("·")}일장` : "상설(매일)";
+  const core = m.name.replace(/\(.*?\)/g, "").replace(/\s/g, "");
+  const near = rhMkNear(m, 0.6).filter(({p})=>!p.name.replace(/\s/g, "").startsWith(core) && (["맛집","카페","소품샵"].includes(p.cat) || /시장|장터/.test(p.name))).slice(0, 15);   // 시장 자신은 빼고
+  const map = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/map/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : "";
+  const to = map ? rhHref(`https://map.kakao.com/link/to/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : "";
+  const list = near.length ? `<ul class="rh-mklist">${near.map(({p,d})=>{ const ph = photoFor(p);
+      return `<li><button type="button" data-detail="p:${esc(p.id)}"><span class="rh-mkl-ph">${ph && ph.url && !ph.example ? rhImg(ph.url, "") : `<i aria-hidden="true">${catEmoji(p.cat)}</i>`}</span>
+        <span class="rh-mkl-tx"><b>${esc(shortName(p))}</b><small>${esc(p.cat)}${p.sig ? ` · ${esc(String(p.sig).slice(0, 28))}` : ""}</small></span><em>${d < 1 ? Math.round(d*1000) + "m" : d.toFixed(1) + "km"}</em></button></li>`; }).join("")}</ul>`
+    : `<div class="rh-empty">앱에 등록된 시장 안·주변 가게가 아직 없어요.</div>`;
+  return `<div class="rh-mkd">${rhMkPhotoHtml(m, "rh-mkhero")}
+    <div class="rh-mkh"><b>${esc(m.name)}</b>${on ? `<em class="rh-badge warn">오늘 장날</em>` : nx ? `<em class="rh-badge">다음 장 ${md(nx)}</em>` : `<em class="rh-badge on">${esc(m.type)}</em>`}</div>
+    <dl class="rh-mkdl"><dt>장날</dt><dd>${esc(dayTxt)}</dd>${m.closed ? `<dt>휴무</dt><dd>${esc(m.closed)}</dd>` : ""}<dt>주소</dt><dd>${esc(m.addr)}</dd></dl>
+    ${(m.foods||[]).length ? `<h4 class="rh-h4">대표 먹거리·품목</h4><div class="rh-mkf">${m.foods.map(f=>`<span>${esc(f)}</span>`).join("")}</div>` : ""}
+    <div class="rh-iact">${map ? `<a class="chipbtn" href="${esc(map)}" target="_blank" rel="noopener">🗺️ <span>지도</span></a>` : ""}${to ? `<a class="chipbtn" href="${esc(to)}" target="_blank" rel="noopener">🧭 <span>길찾기</span></a>` : ""}</div>
+    <h4 class="rh-h4">시장 안·주변 가게 <small>(600m 안, 가까운 순)</small></h4>${list}
+    <p class="rh-meta">출처: 한국관광공사 · 정선군청 (2026-11 확인). 점포별 휴무가 달라요.</p></div>`;
+}
+
+// ───────── 일출·야경 ─────────
+function rhSunHtml(){
+  const here = regionPlaces().filter(p=>(p.tags||[]).some(t=>t==="일출" || t==="야경"));
+  const at = REG[state.region] || REG.gangneung, d = tripDay(), t = sunTimes(d, at);
+  const hm = m => `${String(Math.floor(m/60)).padStart(2,"0")}:${String(Math.round(m%60)).padStart(2,"0")}`;
+  const head = `<div class="rh-sunh"><span>🌅 일출 <b data-noi18n>${hm(t.rise)}</b></span><span>🌇 일몰 <b data-noi18n>${hm(t.set)}</b></span><small>${d.getMonth()+1}/${d.getDate()} ${esc(at.name)} 기준</small></div>`;
+  if (!here.length) return head + `<div class="rh-empty">이 지역엔 일출·야경 명소 정보가 아직 없어요.</div>`;
+  const card = p => { const ph = photoFor(p), tg = (p.tags||[]).filter(t=>t==="일출" || t==="야경");
+    return `<button type="button" class="rh-course" data-detail="p:${esc(p.id)}"><span class="rh-cph">${ph && !ph.example ? rhImg(ph.url, "") : ""}<i aria-hidden="true">${tg.includes("일출") ? "🌅" : "🌃"}</i>${tg.slice(0,1).map(x=>`<em class="rh-badge on">${esc(x)}</em>`).join("")}</span><b>${esc(shortName(p))}</b><small>${esc(p.area || p.cat || "")}</small></button>`; };
+  return head + `<div class="rh-vlist"><div class="rh-courses">${here.slice(0, 20).map(card).join("")}</div></div>`;
+}
+
 // ───────── 서브 화면: '<지역>은 지금' · '이달의 추천'(빠른 메뉴) · '여행 정보'(오른쪽 슬라이드 메뉴) ─────────
 const rhShort = id => REG[id] ? REG[id].q : "강원";
-function rhOpenSub(kind){
+function rhOpenSub(kind, noPush){
   const name = rhName(state.region);
   let title, html;
-  if (kind==="now"){ title = `${name}${rhJosa(name)} 지금`; html = `<div class="rh-card rh-hub rh-insub" id="rhHub">${rhHubHtml()}</div>`; }
-  else if (kind==="month"){ title = `이달의 추천 · ${new Date().getMonth()+1}월`; const m = rhMonthHtml(); html = `<div class="rh-card rh-insub">${m || `<div class="rh-empty">이번 달 추천을 준비 중이에요.</div>`}</div>`; }
-  else if (kind==="course"){ title = `${name} 테마 코스`; const c = rhCourseHtml(); html = `<div class="rh-card rh-insub rh-vlist">${c || `<div class="rh-empty">이 지역 테마 코스를 준비 중이에요.</div>`}</div>`; }
-  else if (kind==="info"){ title = `${name} 여행 정보`; html = `<div class="rh-card rh-insub" id="rhInfo">${rhInfoHtml()}</div>`; }
+  if (kind==="now"){ title = `${name}${rhJosa(name)} 지금`; html = `<div class="rh-card rh-hub rh-insub" data-pos="S1" id="rhHub">${rhHubHtml()}</div>`; }
+  else if (kind==="month"){ title = `이달의 추천 · ${new Date().getMonth()+1}월`; const m = rhMonthHtml(); html = `<div class="rh-card rh-insub" data-pos="S2">${m || `<div class="rh-empty">이번 달 추천을 준비 중이에요.</div>`}</div>`; }
+  else if (kind==="course"){ title = `${name} 테마 코스`; const c = rhCourseHtml(); html = `<div class="rh-card rh-insub rh-vlist" data-pos="S5">${c || `<div class="rh-empty">이 지역 테마 코스를 준비 중이에요.</div>`}</div>`; }
+  else if (kind==="market"){ title = `${name} 시장투어`; html = `<div class="rh-card rh-insub" data-pos="S3">${rhMarketHtml()}</div>`; }
+  else if (kind==="sun"){ title = `${name} 일출·야경`; html = `<div class="rh-card rh-insub" data-pos="S4">${rhSunHtml()}</div>`; }
+  else if (kind==="info"){ title = `${name} 여행 정보`; html = `<div class="rh-card rh-insub" data-pos="S6" id="rhInfo">${rhInfoHtml()}</div>`; }
   else return;
   openSub(title, html, null);
-  try { history.pushState({ gw:"rhsub", tab:state.tab }, "", "#" + state.tab); } catch(_) {}   // 안드로이드 뒤로 가기 = 닫기
+  if (!noPush) try { history.pushState({ gw:"rhsub", kind, tab:state.tab }, "", "#" + state.tab); } catch(_) {}   // 안드로이드 뒤로 가기 = 닫기
   rhLoadAll(false);
 }
 
@@ -505,18 +623,22 @@ function rhTop(){
   // 히어로 그림 자리에 지역 사진 + 큰 지역 이름
   const art = document.querySelector(".hero-art"), inner = document.querySelector(".hero .inner");
   let a = document.getElementById("rhArt"), bar = document.getElementById("rhBar");
-  if (!on){ if (a) a.remove(); if (bar) bar.remove(); return; }
+  let wx = document.getElementById("rhWx");
+  if (!on){ if (a) a.remove(); if (bar) bar.remove(); if (wx) wx.remove(); return; }
+  // 날씨: 언어 선택 바로 아래(사진 위 오른쪽)
+  if (art){ if (!wx){ wx = document.createElement("div"); wx.id = "rhWx"; wx.className = "rh-wxpos"; wx.dataset.pos = "A2"; art.appendChild(wx); }
+    const wh = rhWxHtml(); if (wx.dataset.h !== wh){ wx.dataset.h = wh; wx.innerHTML = wh; } }
   if (art && (!a || a.dataset.k !== state.region)){
-    if (!a){ a = document.createElement("div"); a.id = "rhArt"; a.className = "rh-art"; art.appendChild(a); }
+    if (!a){ a = document.createElement("div"); a.id = "rhArt"; a.className = "rh-art"; a.dataset.pos = "A3"; art.appendChild(a); }
     a.dataset.k = state.region;
     const ph = rhPhoto(state.region);
     a.innerHTML = `${ph ? rhImg(ph, "", "rh-art-img") : ""}<div class="rh-art-tx"><span class="rh-kick">강원 여행 수첩</span><h2 class="rh-title">${esc(rhName(state.region))}</h2></div>`;
   }
-  if (inner && !bar){ bar = document.createElement("div"); bar.id = "rhBar"; bar.className = "rh-bar"; inner.insertBefore(bar, inner.querySelector('[data-pos="A2"]') || inner.firstChild); }
+  if (inner && !bar){ bar = document.createElement("div"); bar.id = "rhBar"; bar.className = "rh-bar"; bar.dataset.pos = "A4"; inner.insertBefore(bar, inner.querySelector('[data-pos="A0"]') || inner.firstChild); }
   if (bar){
     const k = state.region + "|" + LANG + "|" + (WX.data ? WX.data.rev : "") + "|" + rhCondKey();
     if (bar.dataset.k !== k){ bar.dataset.k = k;
-      bar.innerHTML = `<p class="rh-tag">${esc(RH_TAG[state.region] || "")}</p><div class="rh-barrow">${rhWxHtml()}<button type="button" class="rh-change" data-rhpick="1">📍 <span>지역 변경</span></button></div>${rhCondHtml()}`; }
+      bar.innerHTML = `<div class="rh-barrow"><p class="rh-tag">${esc(RH_TAG[state.region] || "")}</p><button type="button" class="rh-change" data-rhpick="1">📍 <span>지역 변경</span></button></div>${rhCondHtml()}`; }
   }
 }
 // 날씨가 새로 도착하거나 언어가 바뀌면(setLang → wxRefresh) 지역 화면도 다시 그린다
@@ -529,7 +651,7 @@ function rhCondKey(){ const ds = tripDays(); return ds.length + "|" + isoLocal(d
 function rhCondHtml(){
   const ds = tripDays(), f = d => `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
   const when = ds.length > 1 ? `${f(ds[0])}~${f(ds[ds.length-1])}` : `${f(ds[0])} · 당일`;
-  return `<button type="button" class="rh-cond" data-rhcond aria-expanded="false"><span>📅</span><span class="rh-cw" data-noi18n>${esc(when)}</span><span class="rh-cwho">· ${esc(state.who)}</span><span class="rh-cedit">바꾸기 ▾</span></button>`;
+  return `<button type="button" class="rh-cond" data-pos="A5" data-rhcond aria-expanded="false"><span>📅</span><span class="rh-cw" data-noi18n>${esc(when)}</span><span class="rh-cwho">· ${esc(state.who)}</span><span class="rh-cedit">바꾸기 ▾</span></button>`;
 }
 
 // ───────── 지역 고르기 화면 ─────────
@@ -561,7 +683,8 @@ function rhOpenPick(closable){
   if (closable){ const s = ov.querySelector(".rh-rc.on"); if (s) s.scrollIntoView({ block:"center" });
     try { history.pushState({ gw:"rhpick", tab:state.tab }, "", location.hash || "#"+state.tab); } catch(_) {} }   // 안드로이드 뒤로 가기 = 닫기
 }
-window.addEventListener("popstate", ()=>{ const ov = document.getElementById("rhPick"); if (ov && ov.dataset.closable==="1") rhClosePick(); });
+window.addEventListener("popstate", e=>{ const ov = document.getElementById("rhPick"); if (ov && ov.dataset.closable==="1") rhClosePick();
+  const st = e.state || {}; if (st.gw==="rhsub" && st.kind) rhOpenSub(st.kind, true); });   // 시장 상세에서 뒤로 → 시장 목록
 function rhClosePick(){ const ov = document.getElementById("rhPick"); if (ov) ov.remove(); document.body.classList.remove("rh-picking"); }
 function rhEnter(id){
   if (id!=="all" && !REG[id]) return;
@@ -577,9 +700,12 @@ function rhEnter(id){
   try { if (typeof trackEvent==="function") trackEvent("region_pick", { region:id }); } catch(_) {}
 }
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-rhsel],[data-rhnext],[data-rhall],[data-rhclose],[data-rhpick],[data-lang],[data-rhscroll],[data-rhgo],[data-rhhub],[data-rhsub],[data-rhcond],[data-rhopen]"); if (!t) return;
+  const t = e.target.closest("[data-rhsel],[data-rhnext],[data-rhall],[data-rhclose],[data-rhpick],[data-lang],[data-rhscroll],[data-rhgo],[data-rhhub],[data-rhsub],[data-rhcond],[data-rhopen],[data-rhmk]"); if (!t) return;
   if (t.dataset.rhopen){ state.openNow = true; state.cat = "전체"; renderPlaces(); }
   if (t.hasAttribute("data-rhcond")){ const o = document.body.classList.toggle("rh-cond-open"); t.setAttribute("aria-expanded", o); const e2 = t.querySelector(".rh-cedit"); if (e2) e2.textContent = o ? "접기 ▴" : "바꾸기 ▾"; return; }
+  if (t.dataset.rhmk){ const m = MARKETS.find(x=>x.id===t.dataset.rhmk); if (!m) return;
+    openSub(m.name, `<div class="rh-card rh-insub" data-pos="S3">${rhMarketDetail(m.id)}</div>`, null);
+    try { history.pushState({ gw:"rhmk", tab:state.tab }, "", "#" + state.tab); } catch(_) {} return; }
   if (t.dataset.rhsub){ const dock = document.getElementById("sideDock"); if (dock){ dock.classList.remove("open"); document.getElementById("sdHandle")?.setAttribute("aria-expanded", false); } rhOpenSub(t.dataset.rhsub); return; }
   if (t.dataset.rhhub){ RH_HUB = t.dataset.rhhub; try { sessionStorage.setItem("gw_rhhub", RH_HUB); } catch(_) {}
     const hub = document.getElementById("rhHub"); if (hub){ hub.innerHTML = rhHubHtml(); hub.querySelector(`[data-rhhub="${RH_HUB}"]`)?.focus({ preventScroll:true }); }

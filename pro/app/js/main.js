@@ -4615,7 +4615,7 @@ function renderTop(){
   document.getElementById("tripDate").value = state.date;
   document.getElementById("tripDateEnd").value = state.dateEnd;
   document.getElementById("tripDateEnd").min = state.date;
-  { const one = state.dateEnd === state.date, f = document.querySelector('[data-pos="A3"]');
+  { const one = state.dateEnd === state.date, f = document.querySelector('[data-pos="A6"]');
     f.classList.toggle("oneday", one); document.getElementById("dayTripBtn").setAttribute("aria-pressed", one);
     document.getElementById("dateLbl").textContent = one ? "WHEN · 다녀오는 날" : "WHEN · 가는 날 ~ 오는 날"; }
   const ds = tripDays(), dc = document.getElementById("dayChips");
@@ -4697,15 +4697,14 @@ function renderPlaces(){
   const hot = hotList();
   document.getElementById("tab-places").innerHTML = `
     ${typeof rhHomeHtml === "function" ? rhHomeHtml() : ""}
-    <div data-pos="C1">${hpBannerHtml()}${promoHtml()}</div>
+    <div data-pos="C4">${hpBannerHtml()}${promoHtml()}</div>
     ${state.isOps ? `<div class="addplacebar"><button class="btn" data-addplace>＋ 장소 추가하기</button><span class="meta">이름·분류·주소·사진을 적어 직접 추가해요</span></div>` : ""}
-    <p class="notice" data-pos="C2">운영시간·요금·휴무는 대략적인 정보예요. 공휴일·명절·기상 상황에 따라 바뀔 수 있으니 출발 전 한 번 더 확인하세요.</p>
-    <div class="hot" data-pos="C3"><div class="sec-title"><h2>${regionLabel()}, ${({친구:"친구와",연인:"연인과",가족:"가족과",혼자:"혼자"})[state.who]} 가기 좋은 곳</h2><span class="en">Curated</span></div>
+    <div class="hot" data-pos="C6"><div class="sec-title"><h2>${regionLabel()}, ${({친구:"친구와",연인:"연인과",가족:"가족과",혼자:"혼자"})[state.who]} 가기 좋은 곳</h2><span class="en">Curated</span></div>
       <div class="strip">${hotList(10).map((p,i)=>stripItem(p, "No."+(i+1))).join("")}</div>${hotEditor(hot)}</div>
-    <div data-pos="C4">${renderSponsors()}</div>
-    <div class="sec-title" data-pos="C5"><h2>${state.region==="all"?"강원 모든 장소":REG[state.region].name+" 모든 장소"}</h2><span class="en">${regionPlaces().length} places${KTO_ADDED?` · 관광공사 ${PLACES.filter(p=>p.source==="kto"&&inRegion(p)).length}`:""}</span></div>
+    <div data-pos="C7">${renderSponsors()}</div>
+    <div class="sec-title" data-pos="C8"><h2>${state.region==="all"?"강원 모든 장소":REG[state.region].name+" 모든 장소"}</h2><span class="en">${regionPlaces().length} places${KTO_ADDED?` · 관광공사 ${PLACES.filter(p=>p.source==="kto"&&inRegion(p)).length}`:""}</span></div>
     ${state.cat==="숙소" ? "" : `<div class="sortrow"><div class="seg" role="group" aria-label="정렬"><button data-nsort="1" aria-pressed="${NEAR_SORT}">📍 가까운 순</button><button data-nsort="0" aria-pressed="${!NEAR_SORT}">추천순</button></div><span class="meta" id="nsortNote"></span></div>`}
-    <div class="filters" role="group" aria-label="분류" data-pos="C6">${(()=>{
+    <div class="filters" role="group" aria-label="분류" data-pos="C9">${(()=>{
       // 순서: 자주 쓰는 8개(운영자 지정) → 자연·볼거리 분류 → 상황별 골라 보기
       const IC = {"전체":"🗺️","맛집":"🍽️","숙소":"🛏️","소품샵":"🛍️","카페":"☕","바다":"🌊","산":"⛰️","계곡":"🏞️","호수·강":"🛶","숲·꽃":"🌸","고원":"🐑","체험":"🎯","역사":"📜","관광지":"🎡","자연":"🌿"};
       const ic = e => e ? `<span class="cic" aria-hidden="true">${e}</span>` : "";
@@ -4720,10 +4719,10 @@ function renderPlaces(){
     ${(state.cat==="맛집" || state.pick) ? (()=>{ const all = PLACES.filter(p=>(state.pick ? ["맛집","카페"].includes(p.cat) && passToggles(p) : p.cat==="맛집") && inRegion(p)), fp = all.filter(passToggles); const n = k => fp.filter(p=>foodKind(p)===k).length;
       // 종류 버튼은 그 지역에 있는 종류를 늘 보여 주고(현지인 맛집 등을 켜도 사라지지 않게), 숫자만 켜 둔 조건에 맞춘다. 0곳이면 흐리게.
       const has = new Set(all.map(foodKind));
-      return `<div class="subfilters" role="group" aria-label="맛집 종류" data-pos="C7"><button class="chipbtn" data-fsub="전체" aria-pressed="${FSUB==="전체"}">전체<small>${fp.length}</small></button>${FOOD_SUBS.filter(k=>has.has(k)).map(k=>`<button class="chipbtn${n(k)?"":" zero"}" data-fsub="${k}" aria-pressed="${k===FSUB}">${k}<small>${n(k)}</small></button>`).join("")}${all.some(isBar) ? (()=>{ const nb = fp.filter(isBar).length; return `<button class="chipbtn${nb?"":" zero"}" data-fsub="술집" aria-pressed="${FSUB==="술집"}">🍶 술집<small>${nb}</small></button>`; })() : ""}</div>`; })() : ""}
-    <input type="search" id="q" data-pos="C8" class="search" placeholder="장소·메뉴·태그 검색 (예: 물회, 일출, 아이와)" value="${esc(state.q)}" aria-label="검색">
+      return `<div class="subfilters" role="group" aria-label="맛집 종류" data-pos="C10"><button class="chipbtn" data-fsub="전체" aria-pressed="${FSUB==="전체"}">전체<small>${fp.length}</small></button>${FOOD_SUBS.filter(k=>has.has(k)).map(k=>`<button class="chipbtn${n(k)?"":" zero"}" data-fsub="${k}" aria-pressed="${k===FSUB}">${k}<small>${n(k)}</small></button>`).join("")}${all.some(isBar) ? (()=>{ const nb = fp.filter(isBar).length; return `<button class="chipbtn${nb?"":" zero"}" data-fsub="술집" aria-pressed="${FSUB==="술집"}">🍶 술집<small>${nb}</small></button>`; })() : ""}</div>`; })() : ""}
+    <input type="search" id="q" data-pos="C11" class="search" placeholder="장소·메뉴·태그 검색 (예: 물회, 일출, 아이와)" value="${esc(state.q)}" aria-label="검색">
     <div id="stayExtra"></div>
-    <div class="grid" id="placeGrid" data-pos="C9"></div>
+    <div class="grid" id="placeGrid" data-pos="C12"></div>
     <div id="stayAfter" style="margin-top:22px"></div>`;
   renderGrid();
 }
@@ -5030,7 +5029,7 @@ function mapSvg(stops){
   const ridgeLbl = ridgePts.find(([x,y])=>x>30 && x<W-30 && y>40 && y<H-40);
   // 다른 장소: 작은 속 빈 점
   const onRoute = new Set(real.map(p=>p.id));
-  const dots = base.filter(p=>!onRoute.has(p.id)).map(p=>{ const [x,y]=px(p); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="var(--surface)" stroke="var(--muted)" stroke-width="1" opacity=".55"><title>${esc(p.name)}</title></circle>`; }).join("");
+  const dots = base.filter(p=>!onRoute.has(p.id)).map(p=>{ const [x,y]=px(p); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${CAT_COLOR[p.cat] || "#9aa0a6"}" stroke="#fff" stroke-width="1" opacity=".75"><title>${esc(p.name)}</title></circle>`; }).join("");
   // 지역 이름
   const groups = {};
   base.forEach(p=>{ const k = state.region==="all" ? REG[p.region].name : p.area; (groups[k] ||= []).push(p); });
@@ -5043,30 +5042,29 @@ function mapSvg(stops){
     return Math.hypot(x-x0,y-y0) > 34 ? `<path d="M-4,-3.5 L3,0 L-4,3.5" transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${a.toFixed(0)})" fill="none" stroke="var(--surface)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>` : ""; }).join("");
   // 마커: 물방울 핀 + 번호, 이름표
   const marks = stops.map((p,i)=>{ const [x,y]=pts[i];
-    const fill = i===0 ? "var(--ink)" : (status(p).cls==="closed" ? "var(--bad)" : "var(--sea)");
+    const fill = i===0 ? "#202124" : (status(p).cls==="closed" ? "#d93025" : (CAT_COLOR[p.cat] || "#1a73e8"));
     const right = x < W*0.62, nm = esc(i===0 ? p.name : shortName(p)), lw = Math.min(150, nm.length*10.5+14);
     const lx = right ? x+13 : x-13-lw;
     return `<g class="pin"><path d="M${x.toFixed(1)},${(y+1).toFixed(1)} c-7,-8 -11,-12 -11,-17 a11,11 0 1 1 22,0 c0,5 -4,9 -11,17z" fill="${fill}" stroke="var(--surface)" stroke-width="1.8"/>
       <text x="${x.toFixed(1)}" y="${(y-12).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--surface)">${i===0?"S":i}</text></g>
-      <g><rect x="${lx.toFixed(1)}" y="${(y-27).toFixed(1)}" width="${lw.toFixed(1)}" height="19" rx="9.5" fill="var(--surface)" stroke="var(--line)" opacity=".94"/>
-      <text x="${(lx+lw/2).toFixed(1)}" y="${(y-14).toFixed(1)}" text-anchor="middle" font-size="10.5" fill="var(--ink)">${nm.length>13?nm.slice(0,12)+"…":nm}</text></g>`; }).join("");
+      <g><rect x="${lx.toFixed(1)}" y="${(y-27).toFixed(1)}" width="${lw.toFixed(1)}" height="19" rx="9.5" fill="#fff" stroke="none" filter="url(#mShadow)"/>
+      <text x="${(lx+lw/2).toFixed(1)}" y="${(y-14).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#202124">${nm.length>13?nm.slice(0,12)+"…":nm}</text></g>`; }).join("");
   // 축척 막대(보기 좋은 길이로 반올림)
   const nice = [1,2,5,10,20,50,100].find(v=>v*kmPx >= 50) || 100, sb = nice*kmPx;
   return `<svg class="mapsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${regionLabel()} 코스 지도">
-    <defs>
+    <defs><filter id="mShadow" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-opacity=".25"/></filter>
       <linearGradient id="mLand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--surface)"/><stop offset="1" stop-color="var(--bg)"/></linearGradient>
       <linearGradient id="mSea" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--sea-soft)"/><stop offset="1" stop-color="var(--sea)" stop-opacity=".28"/></linearGradient>
     </defs>
-    <rect width="${W}" height="${H}" fill="url(#mLand)"/>
-    <g stroke="var(--line)" stroke-width=".6" opacity=".7">${grid}</g>
-    ${ridgeVisible?`<path d="${smooth(ridgePts)}" fill="none" stroke="var(--brass)" stroke-width="6" opacity=".10" stroke-linecap="round"/><path d="${smooth(ridgePts)}" fill="none" stroke="var(--brass)" stroke-width="1" stroke-dasharray="1 4" opacity=".55" stroke-linecap="round"/>${ridgeLbl?`<text class="lbl" x="${(ridgeLbl[0]-8).toFixed(1)}" y="${ridgeLbl[1].toFixed(1)}" font-size="10" fill="var(--brass)" text-anchor="end" letter-spacing="2">백두대간</text>`:""}`:""}
-    <path d="${seaD}" fill="url(#mSea)"/>
-    ${depth}
-    <path d="${coastD}" fill="none" stroke="var(--sea)" stroke-width="1.3" opacity=".7"/>
-    ${seaVisible?`<text x="${W-16}" y="${H/2}" font-size="15" fill="var(--sea)" text-anchor="end" font-family="var(--font-display)" letter-spacing="6" opacity=".8">동해</text><text x="${W-16}" y="${H/2+16}" font-size="10" fill="var(--sea)" text-anchor="end" font-family="var(--font-accent)" font-style="italic" opacity=".7">East Sea</text>`:""}
+    <rect width="${W}" height="${H}" fill="var(--map-land)"/>
+    
+    ${ridgeVisible?`<path d="${smooth(ridgePts)}" fill="none" stroke="var(--map-green)" stroke-width="14" opacity=".35" stroke-linecap="round"/><path d="${smooth(ridgePts)}" fill="none" stroke="var(--map-green-ink)" stroke-width="1" stroke-dasharray="1 4" opacity=".5" stroke-linecap="round"/>${ridgeLbl?`<text class="lbl" x="${(ridgeLbl[0]-8).toFixed(1)}" y="${ridgeLbl[1].toFixed(1)}" font-size="10" fill="var(--brass)" text-anchor="end" letter-spacing="2">백두대간</text>`:""}`:""}
+    <path d="${seaD}" fill="var(--map-sea)"/>
+    <path d="${coastD}" fill="none" stroke="var(--map-coast)" stroke-width="1.6"/>
+    ${seaVisible?`<text x="${W-16}" y="${H/2}" font-size="15" fill="var(--map-sea-ink)" text-anchor="end" font-family="var(--font-display)" letter-spacing="6" opacity=".8">동해</text><text x="${W-16}" y="${H/2+16}" font-size="10" fill="var(--map-sea-ink)" text-anchor="end" font-family="var(--font-accent)" font-style="italic" opacity=".7">East Sea</text>`:""}
     ${labels}${dots}
-    ${pts.length>1?`<path d="${routeD}" fill="none" stroke="var(--surface)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
-    <path d="${routeD}" fill="none" stroke="var(--sea)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.length>1?`<path d="${routeD}" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${routeD}" fill="none" stroke="var(--map-route)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
     <path class="route-flow" d="${routeD}" fill="none" stroke="var(--surface)" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>${arrows}`:""}
     ${marks}
     <g transform="translate(${W-30},32)"><circle r="15" fill="var(--surface)" stroke="var(--line)"/><path d="M0,-11 L4,1 L0,-2 L-4,1Z" fill="var(--ink)"/><path d="M0,11 L4,-1 L0,2 L-4,-1Z" fill="var(--muted)" opacity=".5"/><text y="-17" font-size="9" text-anchor="middle" fill="var(--muted)">N</text></g>
@@ -5446,11 +5444,16 @@ function renderStays(q){
   const solo = state.who==="혼자";
   document.getElementById("stayExtra").innerHTML = `
     ${solo?`<p class="notice">혼자 여행이라 후기 좋은 게스트하우스부터 보여드려요. 같은 방을 여럿이 쓰는 도미토리와 1인실은 값이 다르니 예약 앱에서 방 종류를 꼭 확인하세요.</p>`:""}
-    <p class="notice">가격은 비수기 평일 1박 기준 대략값이에요. 주말·성수기엔 1.5~3배까지 오르니, 여행 날짜를 넣고 예약 앱에서 실제 요금을 꼭 비교하세요.</p>
-    <div class="deals" style="margin-bottom:22px">
-      <article class="deal"><span class="kind">${ICON_TAG}가성비 숙소 고르는 법</span><h3>싸게 묵는 다섯 가지</h3>
-        <p class="how">① 일~목요일 숙박이 주말보다 훨씬 싸요. ② 최소 7일 전 예약하면 최저가를 잡기 쉬워요. ③ KTX·버스로 오면 역·터미널 근처 비즈니스호텔이 이동비까지 아껴 줘요. ④ 혼자라면 게스트하우스 도미토리. ⑤ 숙박 할인 쿠폰 행사(숙박세일페스타 등)를 확인하세요.</p></article>
-    </div>
+    <section class="stay5" aria-label="싸게 묵는 다섯 가지">
+      <div class="stay5-h"><span class="stay5-k">가성비 숙소 고르는 법</span><h3>싸게 묵는 다섯 가지</h3></div>
+      <ol class="stay5-g">${[
+        ["📅","일~목요일에 묵기","주말보다 훨씬 싸요","#e8f1ff","#2f6fd6"],
+        ["⏰","7일 전에 예약","최저가를 잡기 쉬워요","#fff2df","#d9822b"],
+        ["🚄","역·터미널 근처","KTX·버스 여행이면 비즈니스호텔이 이동비까지 아껴 줘요","#e7f7ee","#2e9d5b"],
+        ["🛏️","혼자면 도미토리","게스트하우스 다인실이 가장 저렴해요","#f3ecff","#7a52c7"],
+        ["🎟️","숙박 할인 쿠폰","숙박세일페스타 같은 할인 행사를 확인하세요","#ffe9ee","#d2456b"]
+      ].map(([ic, t, d, bg, fg], i)=>`<li style="--b:${bg};--f:${fg}"><span class="stay5-n">${i+1}</span><span class="stay5-i" aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></li>`).join("")}</ol>
+    </section>
     ${stops.length?`<p class="meta" style="margin-bottom:12px">내 코스와 가까운 숙소부터 보여요.</p>`:""}`;
   document.getElementById("placeGrid").innerHTML = list.length ? list.map(({l,d})=>stayCard(l,d)).join("")
     : `<div class="empty">이 지역은 아직 정리한 숙소가 없어요. 위의 고르는 법을 참고해 예약 앱에서 찾아보세요.</div>`;
@@ -6864,11 +6867,11 @@ function detailHtml(k, id){
   if (k==='pk') return pickDetail(id);
   if (k==='s') return souvDetail(id);
   if (k==='slist') return souvAll();
-  if (k==='lunch') return { title:"오늘 점심 뭐 먹지?", html:`<div data-pos="G5" id="lunchBox">${lunchHtml()}</div>` };
-  if (k==='near'){ const d = nearDetail(); return { title:d.title, html:`<div data-pos="G2">${d.html}</div>` }; }
-  if (k==='wx'){ const name = sunAt().name, bar = wxBar(); return { title:`${name} 주간 날씨`, html: /wxbar/.test(bar) ? `<div data-pos="G1">${bar}</div><p class="meta">위 WHERE 에서 지역을 바꾸면 그 지역 날씨가 나와요.</p>` : `<div class="empty">날씨 자료를 아직 받지 못했어요. 인터넷에 연결된 상태로 잠시 뒤 다시 열어 보세요.</div>` }; }
-  if (k==='med'){ const d = medDetail(); return d && { title:d.title, html:`<div data-pos="G3">${d.html}</div>` }; }
-  if (k==='fac'){ const d = facDetail(); return d && { title:d.title, html:`<div data-pos="G4">${d.html}</div>` }; }
+  if (k==='lunch') return { title:"오늘 점심 뭐 먹지?", html:`<div data-pos="S11" id="lunchBox">${lunchHtml()}</div>` };
+  if (k==='near'){ const d = nearDetail(); return { title:d.title, html:`<div data-pos="S8">${d.html}</div>` }; }
+  if (k==='wx'){ const name = sunAt().name, bar = wxBar(); return { title:`${name} 주간 날씨`, html: /wxbar/.test(bar) ? `<div data-pos="S7">${bar}</div><p class="meta">위 WHERE 에서 지역을 바꾸면 그 지역 날씨가 나와요.</p>` : `<div class="empty">날씨 자료를 아직 받지 못했어요. 인터넷에 연결된 상태로 잠시 뒤 다시 열어 보세요.</div>` }; }
+  if (k==='med'){ const d = medDetail(); return d && { title:d.title, html:`<div data-pos="S9">${d.html}</div>` }; }
+  if (k==='fac'){ const d = facDetail(); return d && { title:d.title, html:`<div data-pos="S10">${d.html}</div>` }; }
   if (k==="p"){ const p = byId(id); if (!p) return null;
     const ph = photoFor(p), fs = FESTIVALS.filter(f=>f.place===p.id);
     const near = PLACES.filter(x=>x.id!==p.id && x.region===p.region).map(x=>[km(p,x),x]).sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>x[1]);
