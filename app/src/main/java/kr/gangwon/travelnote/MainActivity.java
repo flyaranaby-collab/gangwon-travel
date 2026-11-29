@@ -38,7 +38,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * 강원 여행 수첩 앱.
+ * 강원, do! 앱.
  * 앱 안에 든 수첩(assets/index.html)을 보여 주고, 켤 때마다 GitHub의 최신 수첩이 있는지 확인해
  * 새 버전이면 내려받아 바꿔 보여 준다.
  *

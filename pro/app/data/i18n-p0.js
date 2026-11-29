@@ -4,7 +4,7 @@
   var D = {
     // 공통 · Pro
     "Pro 전용":["Pro only","Pro 专属","Pro 専用"],
-    "강원 수첩 Pro":["Gangwon Note Pro","江原手册 Pro","江原手帳 Pro"],
+    "강원, do! Pro":["Gangwon, do! Pro","江原, do! Pro","江原, do! Pro"],
     "내 멤버십":["My membership","我的会员","マイメンバーシップ"],
     "멤버십":["Membership","会员","メンバーシップ"],
     "핵심 기능은 계속 무료예요":["Core features stay free","核心功能永久免费","主要機能はずっと無料です"],
@@ -19,7 +19,7 @@
     "여행 수첩을 2개 이상 만들려면 Pro 가 필요해요.":["You need Pro to create more than one trip note.","创建 2 个以上旅行手册需要 Pro。","旅行手帳を2つ以上作るには Pro が必要です。"],
     "경비 엑셀 저장과 분류별 요약 리포트는 Pro 기능이에요. CSV 저장은 무료예요.":["Excel export and the category summary report are Pro features. CSV export is free.","费用 Excel 导出和分类汇总报告是 Pro 功能。CSV 导出免费。","経費の Excel 保存と分類別サマリーは Pro 機能です。CSV 保存は無料です。"],
     "Pro 를 켜면 추천 가게 광고가 숨겨져요.":["Turn on Pro to hide featured-shop ads.","开启 Pro 后将隐藏推荐店铺广告。","Pro にするとおすすめ店舗の広告が非表示になります。"],
-    "강원 수첩 Pro 혜택을 확인해 보세요.":["Check out Gangwon Note Pro benefits.","看看江原手册 Pro 的权益吧。","江原手帳 Pro の特典をご覧ください。"],
+    "강원, do! Pro 혜택을 확인해 보세요.":["Check out Gangwon, do! Pro benefits.","看看江原, do! Pro 的权益吧。","江原, do! Pro の特典をご覧ください。"],
     "기능":["Feature","功能","機能"],
     "장소 탐색·지도·오프라인 열람":["Browse places · map · offline view","地点浏览·地图·离线查看","スポット検索・地図・オフライン閲覧"],
     "여행 수첩(일정)":["Trip notes (plans)","旅行手册（行程）","旅行手帳（日程）"],

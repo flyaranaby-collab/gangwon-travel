@@ -286,3 +286,23 @@ body.rh-on #tab-places .filters .sep { display: none; }
 .rh-bar .rh-tag { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; word-break: keep-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .rh-bar .rh-change { flex: 0 0 auto; margin-left: 0; padding: 6px 11px; font-size: 12.5px; }
 .rh-bar .rh-cond { margin-top: 0; padding: 8px 12px; }
+
+/* ── 로딩화면 ── */
+.splash { position: fixed; inset: 0; z-index: 1000; background: #0a1324; animation: splashOut .5s ease 2.2s forwards; cursor: pointer; }
+.splash img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+@media (min-aspect-ratio: 3/4) { .splash img { object-fit: contain; } }
+@keyframes splashOut { to { opacity: 0; visibility: hidden; } }
+
+/* ── 상단 기본 화면: 움직이는 그림 없이 언어 · 지역 · 날씨 ── */
+.hero .hero-art { height: auto; background-image: none; animation: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); }
+.hero .hero-art::after, .hero .hero-plane { display: none; }
+.hero .hero-art .langbar { position: static; order: 0; margin-left: auto; }
+.rh-head { order: 1; flex: 1 1 130px; min-width: 0; display: grid; gap: 8px; justify-items: start; }
+.rh-head .rh-title { font-size: clamp(26px, 8vw, 40px); color: var(--hero-ink); text-shadow: none; word-break: keep-all; }
+.rh-headbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.rh-head .rh-change, .rh-head .rh-date { margin: 0; padding: 6px 11px; font-size: 12.5px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.rh-date { border: 1.5px solid var(--hero-ink); background: #fff; color: var(--hero-ink); }
+.rh-date[aria-expanded="true"] { background: var(--hero-ink); color: #fff; }
+.hero .rh-wxpos { position: static; order: 2; }
+body.rh-on .hero [data-pos="A10"] { display: none !important; }
+body.rh-on:not(.rh-cond-open) .hero .inner { display: none; }

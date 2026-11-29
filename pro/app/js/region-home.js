@@ -47,7 +47,7 @@ const NATIONAL_TEL = ["1330 관광통역안내(24시간·외국어)", "1330"];
     "지역 변경":["Change region","切换地区","地域を変更"],
     "지역 선택":["Choose region","选择地区","地域選択"],
     "닫기":["Close","关闭","閉じる"],
-    "강원 여행 수첩":["Gangwon Travel Note","江原旅行手册","江原旅行手帳"],
+    "강원, do!":["Gangwon Travel Note","江原, do!","江原旅行手帳"],
     "지금 열리는 축제·행사":["Festivals & events now","正在举办的节庆·活动","開催中・予定の祭り・イベント"],
     "소식":["News","资讯","ニュース"],
     "테마 코스":["Themed routes","主题路线","テーマコース"],
@@ -620,38 +620,24 @@ function rhTop(){
     if (pb){ if (!ns){ ns = document.createElement("div"); ns.id = "rhNoticeTop"; ns.className = "rh-ntop"; pb.insertAdjacentElement("afterend", ns); }
       const html = on && document.body.classList.contains("compact") ? rhNoticeHtml() : "";
       if (ns.dataset.h !== html){ ns.dataset.h = html; ns.innerHTML = html; } } }
-  // 히어로 그림 자리에 지역 사진 + 큰 지역 이름
-  const art = document.querySelector(".hero-art"), inner = document.querySelector(".hero .inner");
-  let a = document.getElementById("rhArt"), bar = document.getElementById("rhBar");
-  let wx = document.getElementById("rhWx");
-  if (!on){ if (a) a.remove(); if (bar) bar.remove(); if (wx) wx.remove(); return; }
-  // 날씨: 언어 선택 바로 아래(사진 위 오른쪽)
-  if (art){ if (!wx){ wx = document.createElement("div"); wx.id = "rhWx"; wx.className = "rh-wxpos"; wx.dataset.pos = "A2"; art.appendChild(wx); }
-    const wh = rhWxHtml(); if (wx.dataset.h !== wh){ wx.dataset.h = wh; wx.innerHTML = wh; } }
-  if (art && (!a || a.dataset.k !== state.region)){
-    if (!a){ a = document.createElement("div"); a.id = "rhArt"; a.className = "rh-art"; a.dataset.pos = "A3"; art.appendChild(a); }
-    a.dataset.k = state.region;
-    const ph = rhPhoto(state.region);
-    a.innerHTML = `${ph ? rhImg(ph, "", "rh-art-img") : ""}<div class="rh-art-tx"><span class="rh-kick">강원 여행 수첩</span><h2 class="rh-title">${esc(rhName(state.region))}</h2></div>`;
-  }
-  if (inner && !bar){ bar = document.createElement("div"); bar.id = "rhBar"; bar.className = "rh-bar"; bar.dataset.pos = "A4"; inner.insertBefore(bar, inner.querySelector('[data-pos="A0"]') || inner.firstChild); }
-  if (bar){
-    const k = state.region + "|" + LANG + "|" + (WX.data ? WX.data.rev : "") + "|" + rhCondKey();
-    if (bar.dataset.k !== k){ bar.dataset.k = k;
-      bar.innerHTML = `<div class="rh-barrow"><p class="rh-tag">${esc(RH_TAG[state.region] || "")}</p><button type="button" class="rh-change" data-rhpick="1">📍 <span>지역 변경</span></button></div>${rhCondHtml()}`; }
-  }
+  // 상단 기본 화면: 언어 선택 · 지역(변경·일정 단추) · 날씨만. 그림은 쓰지 않는다.
+  const art = document.querySelector(".hero-art"), lang = document.getElementById("langSeg");
+  let a = document.getElementById("rhArt"), wx = document.getElementById("rhWx");
+  if (!on || !art) return;
+  art.removeAttribute("role"); art.removeAttribute("aria-label");   // 이제 그림이 아니라 상단 줄이다
+  if (lang && lang.parentElement !== art) art.prepend(lang);
+  if (!a){ a = document.createElement("div"); a.id = "rhArt"; a.className = "rh-head"; a.dataset.pos = "A3"; art.appendChild(a); }
+  if (!wx){ wx = document.createElement("div"); wx.id = "rhWx"; wx.className = "rh-wxpos"; wx.dataset.pos = "A2"; art.appendChild(wx); }
+  const wh = rhWxHtml(); if (wx.dataset.h !== wh){ wx.dataset.h = wh; wx.innerHTML = wh; }
+  const k = state.region + "|" + LANG;
+  if (a.dataset.k !== k){ a.dataset.k = k; const open = document.body.classList.contains("rh-cond-open");
+    a.innerHTML = `<h2 class="rh-title">${esc(rhName(state.region))}</h2>
+      <div class="rh-headbtns"><button type="button" class="rh-change" data-pos="A4" data-rhpick="1">📍 <span>지역 변경</span></button><button type="button" class="rh-date" data-pos="A5" data-rhcond aria-expanded="${open}">📅 <span>일정</span></button></div>`; }
 }
 // 날씨가 새로 도착하거나 언어가 바뀌면(setLang → wxRefresh) 지역 화면도 다시 그린다
 if (typeof wxRefresh==="function"){
   const _wxRefresh = wxRefresh;
-  wxRefresh = function(){ _wxRefresh(); const b = document.getElementById("rhBar"); if (b) b.dataset.k = ""; if (rhPicked()){ rhTop(); rhLiveRefresh(); } };
-}
-
-function rhCondKey(){ const ds = tripDays(); return ds.length + "|" + isoLocal(ds[0]) + "|" + state.who + "|" + state.course.length; }
-function rhCondHtml(){
-  const ds = tripDays(), f = d => `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
-  const when = ds.length > 1 ? `${f(ds[0])}~${f(ds[ds.length-1])}` : `${f(ds[0])} · 당일`;
-  return `<button type="button" class="rh-cond" data-pos="A5" data-rhcond aria-expanded="false"><span>📅</span><span class="rh-cw" data-noi18n>${esc(when)}</span><span class="rh-cwho">· ${esc(state.who)}</span><span class="rh-cedit">바꾸기 ▾</span></button>`;
+  wxRefresh = function(){ _wxRefresh(); if (rhPicked()){ rhTop(); rhLiveRefresh(); } };
 }
 
 // ───────── 지역 고르기 화면 ─────────
@@ -659,7 +645,7 @@ let RH_SEL = null;
 function rhPickHtml(closable){
   const sel = RH_SEL;
   return `<div class="rh-pick-in">
-    <div class="rh-pick-top"><span class="rh-kick">강원 여행 수첩</span>
+    <div class="rh-pick-top"><span class="rh-kick">강원, do!</span>
       <div class="seg rh-lang" role="group" aria-label="Language" data-noi18n>${Object.entries({ ko:"한국어", en:"EN", zh:"中文", ja:"日本語" }).map(([k,v])=>`<button type="button" data-lang="${k}" aria-pressed="${k===LANG}">${v}</button>`).join("")}</div>
       ${closable ? `<button type="button" class="rh-x" data-rhclose aria-label="닫기">×</button>` : ""}</div>
     <h2 id="rhPickT">어디로 떠나세요?</h2>
@@ -702,7 +688,7 @@ function rhEnter(id){
 document.addEventListener("click", e=>{
   const t = e.target.closest("[data-rhsel],[data-rhnext],[data-rhall],[data-rhclose],[data-rhpick],[data-lang],[data-rhscroll],[data-rhgo],[data-rhhub],[data-rhsub],[data-rhcond],[data-rhopen],[data-rhmk]"); if (!t) return;
   if (t.dataset.rhopen){ state.openNow = true; state.cat = "전체"; renderPlaces(); }
-  if (t.hasAttribute("data-rhcond")){ const o = document.body.classList.toggle("rh-cond-open"); t.setAttribute("aria-expanded", o); const e2 = t.querySelector(".rh-cedit"); if (e2) e2.textContent = o ? "접기 ▴" : "바꾸기 ▾"; return; }
+  if (t.hasAttribute("data-rhcond")){ const o = document.body.classList.toggle("rh-cond-open"); t.setAttribute("aria-expanded", o); return; }
   if (t.dataset.rhmk){ const m = MARKETS.find(x=>x.id===t.dataset.rhmk); if (!m) return;
     openSub(m.name, `<div class="rh-card rh-insub" data-pos="S3">${rhMarketDetail(m.id)}</div>`, null);
     try { history.pushState({ gw:"rhmk", tab:state.tab }, "", "#" + state.tab); } catch(_) {} return; }

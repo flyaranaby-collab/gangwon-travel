@@ -1,4 +1,4 @@
-/* P0-2 강원 수첩 Pro: 상태(gn_pro) · Paywall 모달(#proModal) · 멤버십 카드 · QA 구독 토글
+/* P0-2 강원, do! Pro: 상태(gn_pro) · Paywall 모달(#proModal) · 멤버십 카드 · QA 구독 토글
  * 실결제는 없다. '테스트 모드'로 Pro 를 켜고 끄며 잠금/해제 흐름과 전환 퍼널을 검증한다.
  * 무료 유지: 장소 탐색·지도·1개 여행 일정·오프라인 열람·기본 경비 입력(CSV 포함)
  * Pro 전용: ① 여행 수첩 2개 이상 ② 스마트 코스 하루 무료 횟수 초과·다일 일괄 ③ 경비 엑셀(.xlsx)+요약 리포트 ④ 추천 가게 광고 숨김
@@ -39,7 +39,7 @@ var PAYWALL_COPY = {
   smart_course: "오늘 무료 스마트 코스를 모두 썼어요. Pro 는 무제한·다일 일괄 코스를 지원해요.",
   xlsx: "경비 엑셀 저장과 분류별 요약 리포트는 Pro 기능이에요. CSV 저장은 무료예요.",
   ad_free: "Pro 를 켜면 추천 가게 광고가 숨겨져요.",
-  guide: "강원 수첩 Pro 혜택을 확인해 보세요."
+  guide: "강원, do! Pro 혜택을 확인해 보세요."
 };
 var PRO_PLAN_DESC = {
   pass7: { sub:"한 번 여행에 가볍게", tag:"" },
@@ -49,7 +49,7 @@ function paywallHtml(){
   var P = PRO_CFG.plans, on = isPro();
   var row = function(k, free, pro){ return `<tr><td>${esc(k)}</td><td>${free}</td><td>${pro}</td></tr>`; };
   return `<div class="redeem-card procard" role="dialog" aria-modal="true" aria-labelledby="proTitle">
-    <div class="prohead"><span class="probadge big">PRO</span><h2 id="proTitle">강원 수첩 Pro</h2>
+    <div class="prohead"><span class="probadge big">PRO</span><h2 id="proTitle">강원, do! Pro</h2>
       <p class="prolead">${esc(PAYWALL_COPY[PAYWALL.trigger] || PAYWALL_COPY.guide)}</p>
       <p class="meta">기본 탐색·지도·오프라인 열람은 계속 무료예요.</p></div>
     <div class="wrap"><table class="protable"><thead><tr><th>기능</th><th>무료</th><th>Pro</th></tr></thead><tbody>

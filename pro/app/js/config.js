@@ -34,7 +34,7 @@ window.GW_CONFIG.BIZ = {
       ]
     }
   },
-  // P0-2 강원 수첩 Pro (실결제 없음 · 테스트 토글로만 전환)
+  // P0-2 강원, do! Pro (실결제 없음 · 테스트 토글로만 전환)
   PRO: {
     plans: {
       pass7: { name: "7일 패스", price: 2900, days: 7 },

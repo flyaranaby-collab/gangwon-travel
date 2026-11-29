@@ -2901,6 +2901,17 @@ const PLACES = [
     sig:"라면, 김밥", hours:"08:30~20:00 (토 08:30~16:20, 일요일 휴무)", fee:"가격은 방문 전 확인", closed:[0], closedNote:"매주 일요일 휴무",
     tip:"홍천 홍천읍에서 현지인·여행객 평가가 모두 좋은 식당이에요. 리뷰에 ‘라면’, ‘김밥’ 이야기가 가장 많아요.", who:{친구:3,연인:2,가족:3,혼자:2}, tags:["분식"],
     seasons:["봄", "여름", "가을", "겨울"], weather:{ indoor:true, rainOk:true, windSensitive:false }, altIndoorIds:[], verified:{ checkedAt:"2026-11", status:"active" } },
+  // 2026-11-29 시장·신생 맛집(블로그·뉴스 확인, 출처는 docs/places-2026-11-29.md). 영업시간 미확인은 '방문 전 확인'.
+  {"id": "nw-sc-redcrab", "addr": "강원특별자치도 속초시 중앙시장로6길 14-1 (중앙시장 77호)", "_fs": "해산물·회", "region": "sokcho", "name": "속초붉은대게수산", "cat": "맛집", "area": "속초관광수산시장", "lat": 38.20394, "lng": 128.59052, "sig": "홍게·대게", "hours": "방문 전 확인", "fee": "가격은 방문 전 확인", "closed": [], "closedNote": "방문 전 확인", "tip": "시장 안에서 홍게와 대게를 파는 가게예요. 값은 시세에 따라 달라져요. 지도 위치는 대략이에요.", "who": {"친구": 3, "연인": 2, "가족": 3, "혼자": 2}, "tags": ["시장", "대게"], "seasons": ["봄", "여름", "가을", "겨울"], "weather": {"indoor": true, "rainOk": true, "windSensitive": false}, "altIndoorIds": [], "verified": {"checkedAt": "2026-11", "status": "check_hours"}},
+  {"id": "nw-sc-sulppang", "addr": "강원특별자치도 속초시 중앙시장로6길 14 (54호)", "_fs": "분식·치킨", "region": "sokcho", "name": "강원도막걸리술빵", "cat": "맛집", "area": "속초관광수산시장 닭전골목", "lat": 38.20385, "lng": 128.59062, "sig": "막걸리술빵", "hours": "방문 전 확인", "fee": "가격은 방문 전 확인", "closed": [], "closedNote": "방문 전 확인", "tip": "속초관광수산시장 닭전골목에서 막걸리술빵을 파는 가게예요. 지도 위치는 대략이에요.", "who": {"친구": 3, "연인": 2, "가족": 3, "혼자": 2}, "tags": ["시장", "간식"], "seasons": ["봄", "여름", "가을", "겨울"], "weather": {"indoor": true, "rainOk": true, "windSensitive": false}, "altIndoorIds": [], "verified": {"checkedAt": "2026-11", "status": "check_hours"}},
+  {"id": "nw-sc-ojingeo", "addr": "강원특별자치도 속초시 설악금강대교로 228", "_fs": "해산물·회", "region": "sokcho", "name": "동명항 오징어난전", "cat": "맛집", "area": "동명항", "lat": 38.2127, "lng": 128.6019, "sig": "산오징어회", "hours": "방문 전 확인", "fee": "가격은 방문 전 확인", "closed": [], "closedNote": "계절 운영", "tip": "철 따라 여는 난전이에요. 2026년에는 5월 하순 개장이 알려졌고, 조업 상황에 따라 운영이 달라져요. 지도 위치는 대략이에요.", "who": {"친구": 3, "연인": 2, "가족": 3, "혼자": 2}, "tags": ["시장", "회"], "seasons": ["봄", "여름", "가을", "겨울"], "weather": {"indoor": false, "rainOk": false, "windSensitive": true}, "altIndoorIds": [], "verified": {"checkedAt": "2026-11", "status": "check_hours"}},
+  {"id": "nw-sc-udongdang", "addr": "강원특별자치도 속초시 새마을길 60", "_fs": "면요리", "region": "sokcho", "name": "우동당", "cat": "맛집", "area": "속초해수욕장", "lat": 38.18651, "lng": 128.6035, "sig": "해산물 붓가케 우동", "hours": "10:00~20:30", "fee": "가격은 방문 전 확인", "closed": [], "closedNote": "방문 전 확인", "tip": "매일 반죽한 자가제면에 단새우·참문어 등을 올린 붓가케 우동을 내요. 지도 위치는 대략이에요.", "who": {"친구": 3, "연인": 2, "가족": 3, "혼자": 2}, "tags": ["우동"], "seasons": ["봄", "여름", "가을", "겨울"], "weather": {"indoor": true, "rainOk": true, "windSensitive": false}, "altIndoorIds": [], "verified": {"checkedAt": "2026-11", "status": "check_hours"}},
+  {"id": "nw-sc-ongsimi", "addr": "강원특별자치도 속초시 번영로105번길 30", "_fs": "한식", "region": "sokcho", "name": "감자옹심이 (속초 번영로)", "cat": "맛집", "area": "동명동", "lat": 38.21208, "lng": 128.58811, "sig": "감자옹심이·감자전", "hours": "10:00~15:00 (일요일 휴무)", "fee": "가격은 방문 전 확인", "closed": [0], "closedNote": "일요일 휴무", "tip": "생감자로 만든 옹심이와 감자전을 내는 점심 위주 식당이에요. 지도 위치는 대략이에요.", "who": {"친구": 3, "연인": 2, "가족": 3, "혼자": 2}, "tags": ["향토음식"], "seasons": ["봄", "여름", "가을", "겨울"], "weather": {"indoor": true, "rainOk": true, "windSensitive": false}, "altIndoorIds": [], "verified": {"checkedAt": "2026-11", "status": "check_hours"}},
+  {"id": "nw-gn-gyohang", "addr": "강원특별자치도 강릉시 주문진읍 연주로 263", "_fs": "면요리", "region": "gangneung", "name": "교항면옥", "cat": "맛집", "area": "주문진 교항리", "lat": 37.87474, "lng": 128.82977, "sig": "물막국수·비빔막국수", "hours": "방문 전 확인", "fee": "가격은 방문 전 확인", "closed": [], "closedNote": "방문 전 확인", "tip": "물막국수와 비빔막국수를 내는 주문진의 막국숫집이에요. 지도 위치는 대략이에요.", "who": {"친구": 3, "연인": 2, "가족": 3, "혼자": 2}, "tags": ["막국수"], "seasons": ["봄", "여름", "가을", "겨울"], "weather": {"indoor": true, "rainOk": true, "windSensitive": false}, "altIndoorIds": [], "verified": {"checkedAt": "2026-11", "status": "check_hours"}},
+  {"id": "nw-gn-ducasse", "addr": "강원특별자치도 강릉시 구정면 현천길 7", "_fs": "카페·디저트", "region": "gangneung", "name": "알랭 뒤카스 쇼콜라 강릉", "cat": "카페", "area": "구정면", "lat": 37.69616, "lng": 128.89239, "sig": "초콜릿", "hours": "방문 전 확인", "fee": "가격은 방문 전 확인", "closed": [], "closedNote": "방문 전 확인", "tip": "2026년 7월 테라로사 강릉 본점 자리에 문을 열었어요. 초콜릿 만드는 과정을 유리 너머로 볼 수 있어요.", "who": {"친구": 3, "연인": 2, "가족": 3, "혼자": 2}, "tags": ["카페", "디저트", "요즘핫플"], "seasons": ["봄", "여름", "가을", "겨울"], "weather": {"indoor": true, "rainOk": true, "windSensitive": false}, "altIndoorIds": [], "verified": {"checkedAt": "2026-11", "status": "check_hours"}},
+  {"id": "nw-yw-naeseong", "addr": "강원특별자치도 영월군 영월읍 중앙로 30-1", "_fs": "한식", "region": "jeongseon", "name": "내성집", "cat": "맛집", "area": "영월서부시장", "lat": 37.18334, "lng": 128.46695, "sig": "메밀전병·메밀부침개", "hours": "방문 전 확인", "fee": "가격은 방문 전 확인", "closed": [], "closedNote": "방문 전 확인", "tip": "영월서부시장 안에서 김치소를 넣은 메밀전병과 메밀부침개를 파는 집이에요.", "who": {"친구": 3, "연인": 2, "가족": 3, "혼자": 2}, "tags": ["시장", "향토음식"], "seasons": ["봄", "여름", "가을", "겨울"], "weather": {"indoor": true, "rainOk": true, "windSensitive": false}, "altIndoorIds": [], "verified": {"checkedAt": "2026-11", "status": "check_hours"}},
+  {"id": "nw-yw-kkothalmae", "addr": "강원특별자치도 영월군 영월읍 청령포로 126-3", "_fs": "한식", "region": "jeongseon", "name": "화이통 꽃할매", "cat": "맛집", "area": "영월 청령포로", "lat": 37.17956, "lng": 128.44639, "sig": "꽃밥 솥밥정식, 두부전골", "hours": "방문 전 확인", "fee": "가격은 방문 전 확인", "closed": [], "closedNote": "방문 전 확인", "tip": "솥밥정식과 두부전골을 내는 식당으로 2026년 영월 맛집 기사에 소개됐어요. 지도 위치는 대략이에요.", "who": {"친구": 3, "연인": 2, "가족": 3, "혼자": 2}, "tags": ["한식"], "seasons": ["봄", "여름", "가을", "겨울"], "weather": {"indoor": true, "rainOk": true, "windSensitive": false}, "altIndoorIds": [], "verified": {"checkedAt": "2026-11", "status": "check_hours"}},
+  {"id": "nw-yw-daseulgi", "addr": "강원특별자치도 영월군 영월읍 영월로 2105", "_fs": "한식", "region": "jeongseon", "name": "동강다슬기", "cat": "맛집", "area": "영월읍", "lat": 37.18254, "lng": 128.48004, "sig": "다슬기해장국·비빔밥", "hours": "방문 전 확인", "fee": "가격은 방문 전 확인", "closed": [], "closedNote": "방문 전 확인", "tip": "다슬기해장국과 다슬기비빔밥 등 다슬기 요리를 내는 식당이에요. 지도 위치는 대략이에요.", "who": {"친구": 3, "연인": 2, "가족": 3, "혼자": 2}, "tags": ["향토음식", "아침"], "seasons": ["봄", "여름", "가을", "겨울"], "weather": {"indoor": true, "rainOk": true, "windSensitive": false}, "altIndoorIds": [], "verified": {"checkedAt": "2026-11", "status": "check_hours"}},
 ];
 PLACES.forEach(p=>{ if (!p.region) p.region = "gangneung"; });
 function enrichWeatherPlaces(list){
@@ -3590,7 +3601,7 @@ document.addEventListener("click", async e=>{
   const url = placeUrl(b.dataset.sharelink), t0 = b.textContent;
   const done = msg => { b.textContent = msg; setTimeout(()=>{ b.textContent = t0; }, 2200); };
   try {
-    if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent) && !window.APK_BUILD){ await navigator.share({ title:"강원 여행 수첩", url }); return; }
+    if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent) && !window.APK_BUILD){ await navigator.share({ title:"강원, do!", url }); return; }
     await navigator.clipboard.writeText(url); done("복사했어요 ✓");
   } catch(_) { try { const ta = document.createElement("textarea"); ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done("복사했어요 ✓"); } catch(__) { prompt("이 주소를 복사하세요", url); } }
 });
@@ -4147,7 +4158,7 @@ function contactBtns(topic){
   const c = OWNER.biz.contact, out = [];
   if (/^https:\/\//.test(c.kakao||"")) out.push(`<a class="btn" href="${esc(c.kakao)}" target="_blank" rel="noopener" data-rev="contact:kakao">카카오톡 문의</a>`);
   if (c.phone) out.push(`<a class="btn ghost" href="tel:${esc(String(c.phone).replace(/[^0-9+]/g,""))}" data-rev="contact:phone">전화 문의</a>`);
-  if (c.email) out.push(`<a class="btn ghost" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("[강원 여행 수첩] "+topic)}" data-rev="contact:email">이메일 문의</a>`);
+  if (c.email) out.push(`<a class="btn ghost" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("[강원, do!] "+topic)}" data-rev="contact:email">이메일 문의</a>`);
   return out.length ? `<div class="contactrow">${out.join("")}</div>` : "";
 }
 // 자사 홍보 배너(예: 아라나비). 운영자가 켜야 보인다.
@@ -4891,10 +4902,10 @@ function card(p, opt = {}){
     <dl class="kv">
       <dt>시그니처</dt><dd>${esc(p.sig)}</dd>
       <dt>운영</dt><dd>${esc(p.hours)}</dd>
-      <dt>휴무</dt><dd>${(p.closed||[]).length?p.closed.map(d=>WD[d]).join("·")+"요일":"연중무휴"}${p.closedNote?` <span class="meta">(${esc(p.closedNote)})</span>`:""}</dd>
+      <dt>휴무</dt><dd>${(p.closed||[]).length ? p.closed.map(d=>WD[d]).join("·")+"요일" + (p.closedNote?` <span class="meta">(${esc(p.closedNote)})</span>`:"") : (p.closedNote ? esc(p.closedNote) : "연중무휴")}</dd>
       <dt>요금</dt><dd>${esc(p.fee)}</dd>
       ${p.addr?`<dt>주소</dt><dd>${esc(p.addr)}</dd>`:""}
-      <dt>머무름</dt><dd>약 ${(META[p.id]||{}).stay||60}분 · 1인 약 ${won((META[p.id]||{}).cost||0)}</dd>
+      <dt>머무름</dt><dd>약 ${(META[p.id]||{}).stay||60}분${(META[p.id]||{}).cost ? ` · 1인 약 ${won(META[p.id].cost)}` : (["맛집","카페","숙소","소품샵"].includes(p.cat) ? "" : " · 1인 약 무료")}</dd>
       <dt>팁</dt><dd>${esc(p.tip)}</dd>
     </dl>
     <div class="tags">${(p.seasons||[]).map(s=>`<span class="tag">#${esc(s)}</span>`).join("")}${(p.tags||[]).map(t=>`<button type="button" class="tag" data-tagq="${esc(t)}">#${esc(t)}</button>`).join("")}</div>
@@ -5729,7 +5740,7 @@ function renderOps(){
     ["숙소 제휴 예약 링크", "제휴 수수료", affStatus("stay"), `클릭 ${sum("stay:")}`],
     ["티켓·체험 예매 링크", "제휴 수수료", affStatus("ticket"), `클릭 ${sum("ticket:")}`],
     ["렌터카·교통 패스 링크", "제휴 수수료", affStatus("car"), `클릭 ${sum("car:") + sum("pass:")}`],
-    ["강원 수첩 Pro", "프리미엄 구독", "테스트 모드(실결제 미연동)", ""],
+    ["강원, do! Pro", "프리미엄 구독", "테스트 모드(실결제 미연동)", ""],
     ["추천 가게(광고) 노출", "광고비", `${SPONSORED.length}곳 노출 중`, `클릭 ${sum("ad:")}`],
     ["제휴 쿠폰", "가게 제휴비", `${PARTNER_COUPONS.length}개 운영`, `받기 ${sum("coupon:")} · 사용 ${redeemItems.length}${redeemTxt}`],
     ["입점·광고·제휴 문의", "영업 창구", "문의 폼 운영 중", `문의 ${inq.filter(x=>REV_TYPES.has(x.type)).length}`],
@@ -6201,7 +6212,7 @@ function renderMore(){
       <button class="mrow" data-tab="transit"><span class="mico">🚄</span><span class="mtx"><b>교통</b><small>KTX·버스터미널·택시</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-tab="deals"><span class="mico">🏷️</span><span class="mtx"><b>할인 방법</b><small>강원 여행 할인 제도 · 반값여행 계산기</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-inquire="" data-inqtype="광고·추천 노출"><span class="mico">🤝</span><span class="mtx"><b>사장님 입점·광고·쿠폰 문의</b><small>가게 소개·앱 전용 쿠폰·제휴 문의 남기기</small></span><span class="mgo">›</span></button>
-      <button class="mrow" data-paywall="guide"><span class="mico">⭐</span><span class="mtx"><b>강원 수첩 Pro</b><small>무제한 스마트 코스 · 엑셀 리포트 · 광고 숨김</small></span><span class="mgo">›</span></button>
+      <button class="mrow" data-paywall="guide"><span class="mico">⭐</span><span class="mtx"><b>강원, do! Pro</b><small>무제한 스마트 코스 · 엑셀 리포트 · 광고 숨김</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-opensearch="1"><span class="mico">🔍</span><span class="mtx"><b>검색</b><small>장소·음식·동네로 찾기</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-showpos="1"><span class="mico">🔢</span><span class="mtx"><b>화면 위치 번호 ${document.body.classList.contains("showpos")?"끄기":"보기"}</b><small>수정 요청할 때 A1·C6 같은 번호로 위치를 말할 수 있어요</small></span><span class="mgo">›</span></button>
       ${state.isOps ? `<button class="mrow" data-tab="ops"><span class="mico">🛠️</span><span class="mtx"><b>운영</b><small>장소·사진·수익 설정</small></span><span class="mgo">›</span></button>` : ""}
@@ -6633,7 +6644,7 @@ function nearDetail(){
   const fmtKm = d => d < 1 ? Math.round(d*1000)+"m" : d.toFixed(1)+"km";
   const cnt = { rec:rec.length, food:all.filter(([,p])=>nearFood(p)).length, spot:all.filter(([,p])=>!nearFood(p)).length };
   return { title:`내 주변 ${NEAR.r}km`, html:`<div class="nearhead"><span class="meta">기준: ${esc(NEAR.src)} · 거리는 직선거리 <button class="linkbtn" data-nearre="1">📍 위치 다시 찾기</button></span>
-      ${NEAR.pos.acc > 300 ? `<p class="errline">위치 오차가 약 ${NEAR.pos.acc >= 1000 ? (NEAR.pos.acc/1000).toFixed(1)+"km" : NEAR.pos.acc+"m"}로 커요. 휴대폰 설정 → 애플리케이션 → 강원 여행 수첩 → 권한 → 위치에서 ‘정확한 위치 사용’을 켜고, 휴대폰 위치(GPS)도 켜 주세요.</p>` : ""}
+      ${NEAR.pos.acc > 300 ? `<p class="errline">위치 오차가 약 ${NEAR.pos.acc >= 1000 ? (NEAR.pos.acc/1000).toFixed(1)+"km" : NEAR.pos.acc+"m"}로 커요. 휴대폰 설정 → 애플리케이션 → 강원, do! → 권한 → 위치에서 ‘정확한 위치 사용’을 켜고, 휴대폰 위치(GPS)도 켜 주세요.</p>` : ""}
       <div class="seg" role="group" aria-label="거리">${[1,4,10].map(r=>`<button data-nearr="${r}" aria-pressed="${r===NEAR.r}">${r}km</button>`).join("")}</div>
       <div class="seg" role="group" aria-label="종류">${[["rec","추천지"],["food","맛집"],["spot","가볼 곳"]].map(([k,t])=>`<button data-neart="${k}" aria-pressed="${k===NEAR.tab}">${t} ${cnt[k]}</button>`).join("")}</div></div>
     ${L.length ? `<div class="mlist">${L.slice(0,80).map(([d,p])=>`<div class="mline">${miniRow(p)}<span class="neard">${fmtKm(d)}</span></div>`).join("")}</div>${L.length>80?`<p class="meta">가까운 80곳만 보여요.</p>`:""}`
