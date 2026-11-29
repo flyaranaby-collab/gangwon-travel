@@ -6,7 +6,7 @@
  */
 (function(){
   "use strict";
-  var KEY = "gw_hdr_layout", IDS = ["A1","A2","A3","A4","A5"], SNAP = 4, HMIN = 80, HMAX = 320;
+  var KEY = "gw_hdr_layout2", /* 2026-11-30 기본 배치를 3줄로 바꿔 예전 저장 위치는 새로 시작 */ IDS = ["A1","A2","A3","A4","A5"], SNAP = 4, HMIN = 80, HMAX = 320;
 
   // ───────── 다국어 ─────────
   var D = {
