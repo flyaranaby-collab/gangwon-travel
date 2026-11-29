@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # 자동 업데이트 버전(마지막 수정 시각)을 계산하려면 기록이 필요
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
@@ -21,6 +22,7 @@ jobs:
           cp web/index.html app/src/main/assets/index.html
           cp web/version.txt app/src/main/assets/version.txt
           cp -r web/photos app/src/main/assets/photos
+          python3 tools/pro_manifest.py   # 자동 업데이트용 파일 목록·버전(앱 안에도 같이 넣는다)
           cp -r pro/app/. app/src/main/assets/
       - name: 고정 서명 키 준비 (GitHub Secrets)
         env:

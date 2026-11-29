@@ -1,0 +1,35 @@
+name: Pro 앱 화면 자동 업데이트 목록
+# pro-test 에 pro/app 수정이 올라오면 파일 목록(manifest.json)과 버전(version.txt)을 새로 만들어 올린다.
+# 설치된 '강원, do!' 앱은 켤 때 이 목록을 보고 바뀐 파일만 받아 바로 반영한다(APK 재설치 불필요).
+on:
+  push:
+    branches: [pro-test]
+    paths: ['pro/app/**', 'tools/pro_manifest.py', '!pro/app/manifest.json', '!pro/app/version.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pro-web
+  cancel-in-progress: false
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: 파일 목록 만들기
+        run: python3 tools/pro_manifest.py
+      - name: 저장소에 올리기
+        run: |
+          git config user.name "gangwon-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add pro/app/manifest.json pro/app/version.txt
+          git diff --cached --quiet && echo "바뀐 내용 없음" && exit 0
+          git commit -m "Pro 앱 업데이트 목록 (자동)"
+          for i in 1 2 3 4 5; do
+            git fetch origin pro-test -q
+            git rebase origin/pro-test || { git rebase --abort; git reset -q --hard origin/pro-test; python3 tools/pro_manifest.py; git add pro/app/manifest.json pro/app/version.txt; git commit -m "Pro 앱 업데이트 목록 (자동)" || exit 0; }
+            git push origin HEAD:pro-test && exit 0
+            echo "올리기 재시도 $i"; sleep $((i*5))
+          done
+          exit 1
