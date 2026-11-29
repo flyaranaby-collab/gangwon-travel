@@ -464,6 +464,14 @@ class Kcisa(unittest.TestCase):
             C.kcisa_list = orig; _os.environ.update(env)
 
 
+class TourinfoShape(unittest.TestCase):
+    def test_top_level_header_body(self):
+        import tourinfo_sync as T
+        txt = json.dumps({"header": {"resultCode": "00", "resultMsg": "NORMAL SERVICE."},
+                          "body": {"items": {"item": [{"trsmicNm": "강릉역 관광안내소", "ctprvnNm": "강원특별자치도", "signguNm": "강릉시"}]}, "totalCount": 1}})
+        it, total = T.parse(txt)
+        self.assertEqual((len(it), total), (1, 1))
+
 if __name__ == "__main__":
     N.time.sleep = lambda s: None   # 시험에서는 쉬지 않는다
     unittest.main(verbosity=1)
