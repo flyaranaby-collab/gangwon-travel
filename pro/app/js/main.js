@@ -4715,10 +4715,10 @@ function renderPlaces(){
     ${typeof rhHomeHtml === "function" ? rhHomeHtml() : ""}
     <div data-pos="C4">${hpBannerHtml()}${promoHtml()}</div>
     ${state.isOps ? `<div class="addplacebar"><button class="btn" data-addplace>＋ 장소 추가하기</button><span class="meta">이름·분류·주소·사진을 적어 직접 추가해요</span></div>` : ""}
-    <div class="hot" data-pos="C6"><div class="sec-title"><h2>${regionLabel()}, ${({친구:"친구와",연인:"연인과",가족:"가족과",혼자:"혼자"})[state.who]} 가기 좋은 곳</h2><span class="en">Curated</span></div>
+    <div class="hot" data-pos="C6"><div class="sec-title"><h2>${regionLabel()}, ${({친구:"친구와",연인:"연인과",가족:"가족과",혼자:"혼자"})[state.who]} 가기 좋은 곳</h2></div>
       <div class="strip">${hotList(10).map((p,i)=>stripItem(p, "No."+(i+1))).join("")}</div>${hotEditor(hot)}</div>
     <div data-pos="C7">${renderSponsors()}</div>
-    <div class="sec-title" data-pos="C8"><h2>${state.region==="all"?"강원 모든 장소":REG[state.region].name+" 모든 장소"}</h2><span class="en">${regionPlaces().length} places${KTO_ADDED?` · 관광공사 ${PLACES.filter(p=>p.source==="kto"&&inRegion(p)).length}`:""}</span></div>
+    <div class="sec-title" data-pos="C8"><h2>${state.region==="all"?"강원 모든 장소":REG[state.region].name+" 모든 장소"}</h2></div>
     ${state.cat==="숙소" ? "" : `<div class="sortrow"><div class="seg" role="group" aria-label="정렬"><button data-nsort="1" aria-pressed="${NEAR_SORT}">📍 가까운 순</button><button data-nsort="0" aria-pressed="${!NEAR_SORT}">추천순</button></div><span class="meta" id="nsortNote"></span></div>`}
     <div class="filters" role="group" aria-label="분류" data-pos="C9">${(()=>{
       // 순서: 자주 쓰는 8개(운영자 지정) → 자연·볼거리 분류 → 상황별 골라 보기

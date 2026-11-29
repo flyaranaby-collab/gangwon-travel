@@ -528,6 +528,135 @@ function rhMarketHtml(){
   return `<p class="rh-sub rh-mkintro">5일장은 날짜 끝자리로 열려요(예: 2·7일장 → 2·7·12·17·22·27일). 명절·날씨에 따라 바뀔 수 있어요.</p><ul class="rh-mks">${rows}</ul><p class="rh-meta">출처: 한국관광공사 · 정선군청 (2026-11 확인). 점포별 휴무가 달라요.</p>`;
 }
 
+// 시장 '안' 가게: 운영자가 정리한 목록(있으면 이것만 보여 준다). 2026-11-29 운영자 제공.
+const MARKET_SHOPS = {
+"gn-jungang": [
+{
+"cat": "닭강정",
+"name": "배니닭강정",
+"menu": "순한맛·매운맛·반반 닭강정, 후라이드",
+"tip": "50년 전통, 아몬드·땅콩 토핑, 3번 출입구 인근, 포장 회전율 빠름"
+},
+{
+"cat": "닭강정",
+"name": "명성 닭강정 본점",
+"menu": "전통 시장식 양념 닭강정",
+"tip": "닭강정 골목 터줏대감, 오후 늦게까지 영업해 야식 포장 용이"
+},
+{
+"cat": "닭강정",
+"name": "강릉만복래닭강정",
+"menu": "닭강정",
+"tip": "중앙시장2길 위치, 깔끔한 맛, 매주 수요일 휴무"
+},
+{
+"cat": "닭강정",
+"name": "중앙닭강정",
+"menu": "닭강정",
+"tip": "금성로13번길 먹거리 골목 중심, 영업시간 유동적(낮 방문 권장)"
+},
+{
+"cat": "길거리 간식",
+"name": "강릉수제어묵고로케",
+"menu": "어묵고로케 (치즈·땡초·고구마·김치·단팥)",
+"tip": "쫄깃한 어묵 반죽, 치즈·땡초 인기, 테이크아웃 전용"
+},
+{
+"cat": "길거리 간식",
+"name": "월화김치말이삼겹살",
+"menu": "김치말이삼겹살 (김치·양배추·깻잎·치즈)",
+"tip": "철판 즉석 구이, 식기 전에 현장에서 바로 먹는 것을 추천"
+},
+{
+"cat": "길거리 간식",
+"name": "강릉사임당오징어순대",
+"menu": "누룽지 오징어순대, 계란물 오징어순대, 오순카츠",
+"tip": "메인 먹거리 골목 위치, 바삭한 찹쌀 누룽지 시그니처"
+},
+{
+"cat": "길거리 간식",
+"name": "모자호떡",
+"menu": "아이스크림 호떡, 치즈 호떡",
+"tip": "달콤한 디저트 간식, 저녁 8시 30분까지 운영"
+},
+{
+"cat": "길거리 간식",
+"name": "놀랄호떡 군만두",
+"menu": "아이스크림 호떡, 모짜렐라 치즈 호떡, 군만두",
+"tip": "호떡과 군만두를 함께 판매해 단짠 조합으로 인기"
+},
+{
+"cat": "베이커리",
+"name": "강릉중화짬뽕빵",
+"menu": "불짬뽕빵, 크림짬뽕빵, 고추잡채소보루, 대파마라빵",
+"tip": "정오(12시) 오픈, 재료 소진 시 조기 마감(낮 방문 권장)"
+},
+{
+"cat": "베이커리",
+"name": "팡파미유 중앙시장점",
+"menu": "육쪽 마늘빵, 마농바게트",
+"tip": "오전 11시~오후 3시 영업(짧은 영업시간), 수요일 휴무"
+},
+{
+"cat": "베이커리",
+"name": "팡파미유성남마늘빵전문점",
+"menu": "마늘빵",
+"tip": "성남동 시장 구역 내 위치, 포장·선물용 적합, 영업 여부 사전 확인 권장"
+},
+{
+"cat": "한 끼 식사",
+"name": "광덕식당 중앙시장점",
+"menu": "소머리국밥, 순대국밥, 소순이",
+"tip": "소머리국밥 골목 대표, 오전 7시 오픈(아침 식사 가능), 화요일 휴무"
+},
+{
+"cat": "한 끼 식사",
+"name": "성남칼국수",
+"menu": "장칼국수, 칼국수, 칼비빔국수",
+"tip": "가성비 로컬 식당, 점심 피크 대기 있음, 현금·계좌이체 위주"
+},
+{
+"cat": "한 끼 식사",
+"name": "불개미식당",
+"menu": "한식 메뉴",
+"tip": "성남동 구역, 오전 10시~저녁 8시 30분 연중무휴"
+},
+{
+"cat": "지하 어시장",
+"name": "원조소문난무침회",
+"menu": "무침회",
+"tip": "중앙시장1길 1층, 주말 오전 10시~밤 9시 운영, 저녁 안주 포장 적합"
+},
+{
+"cat": "지하 어시장",
+"name": "칼언니횟집",
+"menu": "모둠회 세트 (광어·우럭·오징어·제철 회)",
+"tip": "지하 회센터 포장 전문, 보냉 포장 지원"
+},
+{
+"cat": "지하 어시장",
+"name": "고고횟집",
+"menu": "활어회",
+"tip": "지하 어시장 9·10호, 주말 오전 9시~밤 9시 운영"
+},
+{
+"cat": "지하 어시장",
+"name": "대게특별시",
+"menu": "대게 찜",
+"tip": "수산 코너 중량별 시세 판매, 손질·찜 포장 및 배달 위주"
+}
+]
+};
+const RH_MKCAT_IC = { "닭강정":"🍗", "길거리 간식":"🍢", "베이커리":"🥐", "한 끼 식사":"🍲", "지하 어시장":"🐟" };
+// 정리한 목록이 없는 시장: 앱 장소 중 시장 안(120~150m 안이면서 같은 시장 길 주소이거나 이름에 시장)만
+function rhMkInside(m){
+  const core = m.name.replace(/\(.*?\)/g, "").replace(/\s/g, "");
+  const road = (String(m.addr||"").match(/([가-힣0-9]+(?:로|길))\s*\d/) || [])[1] || "";
+  const tok = core.replace(/(전통|민속|관광|수산)?시장$/, "");
+  return rhMkNear(m, 0.15).filter(({p})=>{ const n = p.name.replace(/\s/g, ""), a = String(p.addr||"");
+    if (n.startsWith(core)) return false;
+    return (road && a.includes(road)) || /시장|장터/.test(n) || (tok.length >= 2 && (n.includes(tok + "시장") || a.includes(tok + "시장"))); });
+}
 // 시장 대표 사진: 시장 이름이 같은 장소 → 300m 안 시장 장소 → 300m 안 볼거리 순으로 사진을 찾는다
 function rhMkNear(m, r){ if (!isFinite(+m.lat) || !+m.lat) return []; const at = { lat:+m.lat, lng:+m.lng };
   return PLACES.filter(p=>p.lat && p.region===m.region).map(p=>({ p, d:kmLine(at, p) })).filter(x=>x.d <= r).sort((a,b)=>a.d-b.d); }
@@ -546,19 +675,35 @@ function rhMarketDetail(id){
   const today = new Date(), on = rhMarketDay(m, today), nx = rhNextMarket(m, tripDay() > today ? tripDay() : today), md = d => `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
   const dayTxt = m.days && m.days.length ? `${m.days.map(x=>x||10).sort((a,b)=>a-b).join("·")}일장` : "상설(매일)";
   const core = m.name.replace(/\(.*?\)/g, "").replace(/\s/g, "");
-  const near = rhMkNear(m, 0.6).filter(({p})=>!p.name.replace(/\s/g, "").startsWith(core) && (["맛집","카페","소품샵"].includes(p.cat) || /시장|장터/.test(p.name))).slice(0, 15);   // 시장 자신은 빼고
   const map = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/map/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : "";
   const to = map ? rhHref(`https://map.kakao.com/link/to/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : "";
-  const list = near.length ? `<ul class="rh-mklist">${near.map(({p,d})=>{ const ph = photoFor(p);
+  const nm = x => String(x||"").replace(/\(.*?\)|\s|본점|중앙시장점/g, "");
+  const shops = MARKET_SHOPS[m.id];
+  let list, head;
+  if (shops && shops.length){
+    head = `시장 안 가게 <small>(${shops.length}곳)</small>`;
+    const groups = {}; shops.forEach(x=>{ (groups[x.cat] ||= []).push(x); });
+    list = Object.entries(groups).map(([cat, xs])=>`<h5 class="rh-mkg">${RH_MKCAT_IC[cat] || "🏪"} ${esc(cat)}</h5><ul class="rh-mklist">${xs.map(x=>{
+      const p = PLACES.find(q=>q.region===m.region && nm(q.name) && (nm(q.name)===nm(x.name) || nm(q.name).startsWith(nm(x.name)) || nm(x.name).startsWith(nm(q.name))) && (!q.lat || !+m.lat || kmLine(m, q) < 0.4));
+      const ph = p ? photoFor(p) : null;
+      const inner = `<span class="rh-mkl-ph">${ph && ph.url && !ph.example ? rhImg(ph.url, "") : `<i aria-hidden="true">${RH_MKCAT_IC[cat] || "🏪"}</i>`}</span>
+        <span class="rh-mkl-tx"><b>${esc(x.name)}</b><small>${esc(x.menu)}</small><small class="rh-mkl-tip">${esc(x.tip)}</small></span>`;
+      const q = rhHref("https://map.kakao.com/link/search/" + encodeURIComponent((rhShort(m.region) || "") + " " + x.name));
+      return `<li>${p ? `<button type="button" data-detail="p:${esc(p.id)}">${inner}<em>›</em></button>` : `<a href="${esc(q)}" target="_blank" rel="noopener">${inner}<em>🗺️</em></a>`}</li>`; }).join("")}</ul>`).join("");
+  } else {
+    const inside = rhMkInside(m);
+    head = `시장 안 가게 <small>(앱에 등록된 곳)</small>`;
+    list = inside.length ? `<ul class="rh-mklist">${inside.map(({p})=>{ const ph = photoFor(p);
       return `<li><button type="button" data-detail="p:${esc(p.id)}"><span class="rh-mkl-ph">${ph && ph.url && !ph.example ? rhImg(ph.url, "") : `<i aria-hidden="true">${catEmoji(p.cat)}</i>`}</span>
-        <span class="rh-mkl-tx"><b>${esc(shortName(p))}</b><small>${esc(p.cat)}${p.sig ? ` · ${esc(String(p.sig).slice(0, 28))}` : ""}</small></span><em>${d < 1 ? Math.round(d*1000) + "m" : d.toFixed(1) + "km"}</em></button></li>`; }).join("")}</ul>`
-    : `<div class="rh-empty">앱에 등록된 시장 안·주변 가게가 아직 없어요.</div>`;
+        <span class="rh-mkl-tx"><b>${esc(shortName(p))}</b><small>${esc(p.cat)}${p.sig ? ` · ${esc(String(p.sig).slice(0, 28))}` : ""}</small></span><em>›</em></button></li>`; }).join("")}</ul>`
+      : `<div class="rh-empty">이 시장 안 가게 정보를 준비 중이에요.</div>`;
+  }
   return `<div class="rh-mkd">${rhMkPhotoHtml(m, "rh-mkhero")}
     <div class="rh-mkh"><b>${esc(m.name)}</b>${on ? `<em class="rh-badge warn">오늘 장날</em>` : nx ? `<em class="rh-badge">다음 장 ${md(nx)}</em>` : `<em class="rh-badge on">${esc(m.type)}</em>`}</div>
     <dl class="rh-mkdl"><dt>장날</dt><dd>${esc(dayTxt)}</dd>${m.closed ? `<dt>휴무</dt><dd>${esc(m.closed)}</dd>` : ""}<dt>주소</dt><dd>${esc(m.addr)}</dd></dl>
     ${(m.foods||[]).length ? `<h4 class="rh-h4">대표 먹거리·품목</h4><div class="rh-mkf">${m.foods.map(f=>`<span>${esc(f)}</span>`).join("")}</div>` : ""}
     <div class="rh-iact">${map ? `<a class="chipbtn" href="${esc(map)}" target="_blank" rel="noopener">🗺️ <span>지도</span></a>` : ""}${to ? `<a class="chipbtn" href="${esc(to)}" target="_blank" rel="noopener">🧭 <span>길찾기</span></a>` : ""}</div>
-    <h4 class="rh-h4">시장 안·주변 가게 <small>(600m 안, 가까운 순)</small></h4>${list}
+    <h4 class="rh-h4">${head}</h4>${list}
     <p class="rh-meta">출처: 한국관광공사 · 정선군청 (2026-11 확인). 점포별 휴무가 달라요.</p></div>`;
 }
 

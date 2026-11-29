@@ -327,3 +327,11 @@ body.le-edit .hero .le-item.le-drag { z-index: 40; }
 body.le-edit .gwnote { display: none !important; }   /* 편집 막대가 하단 업데이트 알림을 가리지 않게 */
 .le-bar small { color: #7a8796; font-size: 11.5px; }
 .le-bar.busy { opacity: .6; pointer-events: none; }
+
+/* C6·C8 제목: 지역 이름이 둘(동해·삼척 등)이어도 한 줄로 */
+[data-pos="C6"] .sec-title h2, .sec-title[data-pos="C8"] h2 { font-size: clamp(17px, 5.6vw, 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; word-break: keep-all; }
+
+/* 시장 안 가게: 분류 제목 + 팁 */
+.rh-mkg { margin: 10px 0 4px; font-size: 13.5px; color: var(--ink); }
+.rh-mklist a { width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.rh-mkl-tx .rh-mkl-tip { white-space: normal; color: var(--muted); font-size: 11.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
