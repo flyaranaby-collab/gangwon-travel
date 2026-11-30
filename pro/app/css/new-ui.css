@@ -220,3 +220,48 @@ html:not([lang="ko"]) .nu-lht b + span { margin-left: .3em; }
 /* 테마 칸의 시장투어 장날 배지 */
 .nu-themes .nu-ti { position: relative; }
 .nu-tbadge { position: absolute; top: -6px; right: -10px; font-style: normal; font-size: 10px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 999px; background: var(--nu-orange); color: #fff; white-space: nowrap; }
+/* ── 목록 보기 1·2·4장 (N8) ── */
+.nu-lhr { display: inline-flex; align-items: center; gap: 10px; }
+.nu-cols { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--nu-soft); }
+.nu-cols button { width: 32px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--nu-sub); cursor: pointer; }
+.nu-cols button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; }
+.nu-cols button[aria-pressed="true"] { background: var(--nu-card); color: var(--nu-ink); box-shadow: 0 1px 4px rgba(15,23,42,.12); }
+.nu-list.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.nu-list.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 600px) { .nu-list.c1 { grid-template-columns: 1fr 1fr; } .nu-list.c2 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .nu-list.c4 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.nu-list.c2 .nu-card { border-radius: 18px; }
+.nu-list.c2 .nu-cph { aspect-ratio: 1 / 1; }
+.nu-list.c2 .nu-cbody { padding: 10px 11px 12px; gap: 3px; }
+.nu-list.c2 .nu-cname { font-size: 14.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nu-list.c2 .nu-cmeta { font-size: 11.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nu-list.c2 .nu-csig { font-size: 12px; }
+.nu-list.c2 .nu-ctop { top: 8px; left: 8px; right: 44px; gap: 4px; }
+.nu-list.c2 .nu-tag, .nu-list.c2 .nu-badge { font-size: 11px; padding: 3px 7px; }
+.nu-list.c2 .nu-fav { top: 7px; right: 7px; width: 34px; height: 34px; }
+.nu-list.c2 .nu-fav svg { width: 18px; height: 18px; }
+.nu-list.c4 .nu-card { border-radius: 14px; box-shadow: 0 3px 10px rgba(15,23,42,.07); }
+.nu-list.c4 .nu-cph { aspect-ratio: 1 / 1; }
+.nu-list.c4 .nu-cemo { font-size: 28px; }
+.nu-list.c4 .nu-ctop, .nu-list.c4 .nu-cmeta, .nu-list.c4 .nu-csig { display: none; }
+.nu-list.c4 .nu-cbody { padding: 6px 6px 8px; }
+.nu-list.c4 .nu-cname { font-size: 12px; line-height: 1.25; letter-spacing: -.03em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; }
+.nu-list.c4 .nu-fav { top: 4px; right: 4px; width: 26px; height: 26px; box-shadow: 0 1px 4px rgba(15,23,42,.15); }
+.nu-list.c4 .nu-fav svg { width: 14px; height: 14px; }
+.nu-list.c2 .nu-more, .nu-list.c4 .nu-more { grid-column: 1 / -1; }
+/* ── 평점 배지(Google) ── */
+.nu-rate { display: inline-flex; align-items: baseline; gap: 3px; font-family: var(--nu-font); }
+.nu-rate i { font-style: normal; color: #f59e0b; }
+.nu-rate b { font-weight: 800; }
+.nu-rate small { font-size: .82em; opacity: .8; }
+.nu-rate em { font-style: normal; font-size: .72em; font-weight: 700; opacity: .7; margin-left: 2px; }
+.nu-rate.ph { position: absolute; left: 12px; bottom: 12px; padding: 4px 9px; border-radius: 999px; background: rgba(15,23,42,.72); color: #fff; font-size: 12.5px; backdrop-filter: blur(4px); }
+.nu-list.c2 .nu-rate.ph { left: 7px; bottom: 7px; padding: 3px 7px; font-size: 11px; }
+.nu-list.c4 .nu-rate.ph { left: 4px; bottom: 4px; padding: 2px 5px; font-size: 10px; gap: 2px; }
+.nu-list.c4 .nu-rate.ph small, .nu-list.c4 .nu-rate.ph em { display: none; }
+.nu-drate { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line, #e6ebf2); background: var(--surface, #fff); }
+.nu-rate.big { font-size: 18px; }
+.nu-rate.none { font-size: 13px; color: var(--muted, #64748b); }
+.nu-dlinks { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.nu-dlinks a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line, #e6ebf2); color: inherit; font-size: 13px; font-weight: 700; text-decoration: none; }
+.nu-dlinks a.nv { background: #03c75a; border-color: #03c75a; color: #fff; }
+.nu-rate.st { margin-top: 4px; font-size: 14px; }

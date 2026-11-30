@@ -2,14 +2,13 @@
 사용: python3 tools/gmap_discover.py --key GOOGLE_API_KEY --out web/gmap.json
 - 검색은 약 200회(지역 14곳 × 검색어 14~15개). 한 번 검색에 최대 20곳.
 - 고르는 기준: 영업 중, 주소가 그 시·군, 분류별 평점·리뷰 수 하한(아래 RULE).
-- 약관: 구글 장소 정보는 place_id 외에는 오래 저장할 수 없다. 그래서 평점·리뷰 수 숫자는 저장하지 않고
-  고를 때만 쓰며, 이 작업을 30일 안에 다시 돌려 좌표를 새로 받는다(gmap.yml 이 매달 실행).
+- 약관에 맞춰 매달 다시 수집하며, 표시용 평점·리뷰 수·Google Maps 링크도 함께 저장한다.
   앱은 place_id 로 구글 지도를 열어 최신 평점·영업시간을 보여 준다.
 """
-import argparse, json, re, sys, time, pathlib, urllib.request, concurrent.futures as cf
+import argparse, json, re, sys, time, pathlib, threading, urllib.request, concurrent.futures as cf
 
 URL = "https://places.googleapis.com/v1/places:searchText"
-MASK = ",".join("places." + f for f in ["id", "displayName", "formattedAddress", "location", "rating", "userRatingCount",
+MASK = ",".join("places." + f for f in ["id", "displayName", "formattedAddress", "location", "rating", "userRatingCount", "googleMapsUri",
                                         "businessStatus", "primaryType", "primaryTypeDisplayName", "types"])
 # 시·군 → (수첩 지역, 바다 여부)
 CITY = {"강릉": ("gangneung", 1), "속초": ("sokcho", 1), "고성": ("sokcho", 1), "양양": ("yangyang", 1), "동해": ("donghae", 1),
@@ -22,6 +21,8 @@ COMMON = [("카페", "카페"), ("카페", "베이커리 디저트 카페"), ("�
 SEA = [("바다", "해변 해수욕장")]
 # 시·군마다 더 찾는 것: (분류, 검색어, 붙일 태그)
 EXTRA = [("빵", "빵집 베이커리", ["빵지순례"]), ("맛집", "중국집 중식", ["중식"]), ("체험", "키즈카페", ["아이와", "키즈카페", "실내"]), ("체험", "동물원 동물농장 체험목장", ["아이와", "동물체험"])]
+MORE_EXTRA = [("체험", "서핑", ["액티비티", "서핑"]), ("체험", "레일바이크", ["액티비티", "레일바이크"]), ("체험", "짚라인", ["액티비티", "짚라인"]), ("체험", "래프팅", ["액티비티", "래프팅"]), ("체험", "카약 카누", ["액티비티", "카약"]), ("체험", "패러글라이딩", ["액티비티", "패러글라이딩"]), ("체험", "스키장 썰매장", ["액티비티", "스키·썰매"]), ("체험", "체험농장", ["체험농장"]), ("체험", "승마 체험", ["액티비티", "승마"]), ("소품샵", "소품샵", []), ("소품샵", "공방", []), ("소품샵", "편집숍", []), ("소품샵", "독립서점", []), ("소품샵", "기념품", [])]
+STAY_Q = ["호텔", "리조트", "펜션", "게스트하우스", "한옥 숙소"]
 PICKS = pathlib.Path(__file__).with_name("gmap_picks.json")
 # 키즈카페는 따로 넉넉히 찾는다(시·군별 검색어). 동물농장과 몫을 나누지 않게 "키즈" 몫으로 센다.
 KIDS_Q = {"강릉": ["키즈카페", "실내 놀이터 키즈카페", "키즈풀 키즈카페", "무인 키즈카페", "교동 키즈카페", "유천동 키즈카페", "포남동 키즈카페", "주문진 키즈카페", "어린이 실내 놀이터", "키즈 펜션 놀이방"]}
@@ -29,11 +30,13 @@ KIDS_RULE = ([(1, 3.5)], 30)   # 키즈카페는 구글 리뷰가 적다(네이�
 KIDS_NAME = re.compile(r"키즈|플레이(?!스)|놀이터|놀이방|놀이공간|kids|트램폴린|트램펄린|바운스|점핑|볼풀", re.I)
 KIDS_BAD = re.compile(r"어린이집|유치원|학원|교습|병원|의원|소아|치과|안과|펜션|호텔|리조트|풀빌라|뮤지엄|박물관|미술관|스테이")
 KID_T = {"zoo", "aquarium", "amusement_park", "amusement_center", "playground", "farm", "tourist_attraction", "childrens_camp", "park", "wildlife_park"}
+STAY_T = {"lodging", "hotel", "motel", "guest_house", "resort_hotel", "bed_and_breakfast"}
+ACTIVITY_NAME = re.compile(r"키즈|놀이|플레이|동물|농장|목장|아쿠아|체험|서핑|레일바이크|짚라인|래프팅|카약|카누|패러글라이딩|스키|썰매|승마")
 CHINESE = re.compile(r"반점|짬뽕|중화|중국|홍콩|마라|양꼬치|차이나")
 # 분류별 (리뷰 수 하한, 평점 하한) 조건들 중 하나라도 맞으면 통과 / 지역당 최대 개수
-RULE = {"맛집": ([(300, 4.0), (100, 4.4)], 40), "카페": ([(200, 4.1), (80, 4.5)], 15), "소품샵": ([(20, 4.2)], 8),
+RULE = {"맛집": ([(300, 4.0), (100, 4.4)], 40), "카페": ([(200, 4.1), (80, 4.5)], 15), "소품샵": ([(8, 4.0)], 8),  # 소규모 공방·독립서점은 리뷰가 적다
         "산": ([(30, 4.0)], 10), "계곡": ([(30, 4.0)], 10), "바다": ([(50, 4.0)], 12), "호수·강": ([(50, 4.0)], 8),
-        "숲·꽃": ([(50, 4.0)], 8), "관광지": ([(300, 4.2)], 12), "체험": ([(30, 4.0)], 8)}
+        "숲·꽃": ([(50, 4.0)], 8), "관광지": ([(300, 4.2)], 12), "체험": ([(15, 4.0)], 8)}  # 계절 액티비티·체험농장은 리뷰가 적다
 FOOD_T = {"restaurant", "food", "meal_takeaway", "korean_restaurant", "seafood_restaurant", "noodle_restaurant", "barbecue_restaurant"}
 CAFE_T = {"cafe", "coffee_shop", "bakery", "dessert_shop", "tea_house"}
 SHOP_T = {"gift_shop", "store", "home_goods_store", "clothing_store", "book_store", "market"}
@@ -41,6 +44,9 @@ BAD_SHOP = {"convenience_store", "supermarket", "grocery_store", "department_sto
 NOT_NATURE = FOOD_T | CAFE_T | {"lodging", "hotel", "motel", "store", "campground", "rv_park", "parking", "bar", "gas_station", "guest_house", "resort_hotel"}
 NAT_KEY = {"산": r"(산|봉|령|재|고개)($|\s)|등산|전망대|탐방", "계곡": r"계곡|폭포|소$|골$", "바다": r"해변|해수욕장|해안|항$|등대|바다",
            "호수·강": r"호|강|저수지|댐|습지|유원지|천$", "숲·꽃": r"수목원|숲|휴양림|정원|식물원|공원|꽃"}
+REQUEST_COUNT = 0
+REQUEST_LIMIT = None
+REQUEST_LOCK = threading.Lock()
 
 
 
@@ -49,9 +55,14 @@ def safe(v):
     return re.sub(r"[<>`\"\x00-\x1f]", "", str(v or "")).strip()
 
 def search(key, q):
+    global REQUEST_COUNT
     body = json.dumps({"textQuery": q, "languageCode": "ko", "regionCode": "KR", "pageSize": 20}).encode()
     hd = {"Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": MASK}
     for i in range(3):
+        with REQUEST_LOCK:  # 재시도도 실제 유료 Text Search 요청으로 센다.
+            if REQUEST_LIMIT is not None and REQUEST_COUNT >= REQUEST_LIMIT:
+                return []
+            REQUEST_COUNT += 1
         try:
             with urllib.request.urlopen(urllib.request.Request(URL, data=body, headers=hd, method="POST"), timeout=25) as r:
                 return json.loads(r.read()).get("places", [])
@@ -74,7 +85,7 @@ def ok_type(cat, p):
         if t & {"lodging", "hotel", "motel", "school", "hospital", "doctor", "museum", "art_gallery"} or KIDS_BAD.search(name): return False
         if t & {"cafe", "coffee_shop", "restaurant", "food"} and not re.search(r"키즈|kids|놀이", name, re.I): return False   # 일반 카페·식당은 빼기
         return bool(KIDS_NAME.search(name)) or bool(t & {"playground", "amusement_center"})
-    if cat == "체험": return not (t & (FOOD_T | CAFE_T | {"lodging", "hotel", "motel"})) and (bool(t & KID_T) or bool(re.search(r"키즈|놀이|플레이|동물|농장|목장|아쿠아|체험", name)))
+    if cat == "체험": return not (t & (FOOD_T | CAFE_T | {"lodging", "hotel", "motel"})) and (bool(t & KID_T) or bool(ACTIVITY_NAME.search(name)))
     if cat == "관광지": return not (t & NOT_NATURE) and bool(t & {"tourist_attraction", "museum", "park", "historical_landmark", "amusement_park", "observation_deck", "cultural_landmark", "art_gallery", "zoo", "aquarium"})
     return not (t & NOT_NATURE) and bool(re.search(NAT_KEY[cat], name))
 
@@ -157,25 +168,40 @@ def refresh(a, old):
 
 
 def main():
+    global REQUEST_COUNT, REQUEST_LIMIT
     ap = argparse.ArgumentParser(); ap.add_argument("--key", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--mode", choices=["full", "refresh"], default="refresh", help="full: 새 장소까지 다시 검색(한 달에 한 번) / refresh: 아는 곳만 번호로 새로 받기")
+    ap.add_argument("--stays", action="store_true", help="숙소는 items와 분리한 stays 배열에 수집")
+    ap.add_argument("--max-requests", type=int, default=600, help="full 모드 Text Search 요청 상한(기본 600)")
+    ap.add_argument("--self-test", action="store_true", help="API 없이 새 필터 기준 점검")
     a = ap.parse_args()
+    if a.self_test:
+        assert passes("체험", {"userRatingCount": 15, "rating": 4.0})
+        assert passes("소품샵", {"userRatingCount": 8, "rating": 4.0})
+        print("offline self-test: ok"); return
+    if a.max_requests < 1: ap.error("--max-requests는 1 이상이어야 합니다")
+    REQUEST_COUNT, REQUEST_LIMIT = 0, a.max_requests
     outp = pathlib.Path(a.out)
     prev = json.loads(outp.read_text(encoding="utf-8")) if outp.exists() else {}
-    old = prev.get("items", [])
+    old, old_stays = prev.get("items", []), prev.get("stays", [])
     a.prev_missed = set(prev.get("missed", [])) if a.mode == "refresh" else set()
     old_by = {x["id"]: x for x in old}
     if a.mode == "refresh" and len(old) >= 50:
         out = refresh(a, [dict(x) for x in old])
+        stays = refresh(a, [dict(x) for x in old_stays]) if old_stays else []
         pick_new(a, out)
-        save(a, out); return
+        save(a, out, stays); print(f"Text Search 요청: {REQUEST_COUNT}/{a.max_requests}"); return
     jobs = []
     for city, (reg, sea) in CITY.items():
         for kw in (FOOD_SEA if sea else FOOD_IN): jobs.append((city, reg, "맛집", f"{city} {kw}", []))
         for cat, kw in COMMON + (SEA if sea else []): jobs.append((city, reg, cat, f"{city} {kw}", []))
         for cat, kw, tg in EXTRA: jobs.append((city, reg, cat, f"{city} {kw}", tg))
         for kw in KIDS_Q.get(city, []): jobs.append((city, reg, "키즈", f"{city} {kw}", ["아이와", "키즈카페", "실내"]))
-    print(f"검색 {len(jobs)}회 시작", file=sys.stderr)
+    # 새 확장 검색은 기존 검색 전부 뒤에 붙여, 상한에서는 새 검색부터 빠지게 한다.
+    for city, (reg, sea) in CITY.items():
+        for cat, kw, tg in MORE_EXTRA: jobs.append((city, reg, cat, f"{city} {kw}", tg))
+    jobs = jobs[:a.max_requests]
+    print(f"검색 {len(jobs)}회 시작 (Text Search 상한 {a.max_requests})", file=sys.stderr)
     try: search(a.key, "강릉 맛집")
     except urllib.error.HTTPError as e:
         print(f"구글 지도 API 오류 HTTP {e.code}: 키·사용 설정을 확인하세요", file=sys.stderr); sys.exit(1)
@@ -205,24 +231,46 @@ def main():
             if row: tags += [x for x in row["tags"] if x not in tags]
             best[pid] = {"id": pid, "name": safe(p["displayName"]["text"]), "cat": {"키즈": "체험", "빵": "카페"}.get(cat, cat), "_capk": cat, "region": reg, "city": city, "area": re.sub(r"\d+가?$", "", area),
                          "addr": safe(re.sub(r"^대한민국\s*", "", addr)), "lat": round(loc["latitude"], 5), "lng": round(loc["longitude"], 5),
-                         "type": (p.get("primaryTypeDisplayName") or {}).get("text", ""), "tags": tags, "_n": n, "_r": r}
+                         "type": (p.get("primaryTypeDisplayName") or {}).get("text", ""), "tags": tags, "rating": round(float(r), 1), "reviews": int(n), "gmaps": safe(p.get("googleMapsUri")), "_n": n, "_r": r}
     # 지역(시·군)·분류별 상한: 리뷰 수 많은 순
     out, cnt = [], {}
     for row in sorted(best.values(), key=lambda x: (-x["_n"], -x["_r"])):
         ck = row.get("_capk", row["cat"]); k = (row["city"], ck); cnt[k] = cnt.get(k, 0) + 1
         if cnt[k] > (KIDS_RULE[1] if ck == "키즈" else 6 if ck == "빵" else RULE[row["cat"]][1]): continue
         out.append({k2: v for k2, v in row.items() if not k2.startswith("_")})
+    stays = [dict(x) for x in old_stays] if not a.stays else []
+    if a.stays:
+        stay_jobs = [(city, reg, q) for city, (reg, sea) in CITY.items() for q in STAY_Q]
+        with cf.ThreadPoolExecutor(6) as ex: stay_res = list(ex.map(lambda j: search(a.key, f"{j[0]} {j[2]}"), stay_jobs))
+        best_stays, stay_cnt = {}, {}
+        for (city, reg, query), places in zip(stay_jobs, stay_res):
+            for p in places:
+                addr, loc, types = p.get("formattedAddress", ""), p.get("location") or {}, set(p.get("types", []))
+                n, r = p.get("userRatingCount") or 0, p.get("rating") or 0
+                if p.get("businessStatus") not in (None, "OPERATIONAL") or "강원" not in addr or not re.search(city + r"(시|군)", addr): continue
+                if not loc.get("latitude") or not (types & STAY_T) or n < 15 or r < 4.0: continue
+                if stay_cnt.get(city, 0) >= 8 or p["id"] in best_stays: continue
+                name = p["displayName"]["text"]
+                kind = "한옥" if "한옥" in name or "한옥" in query else "게스트하우스" if "게스트" in name else "펜션" if "펜션" in name else "리조트" if "리조트" in name else "호텔"
+                parts = addr.replace("대한민국", "").split(); area = next((x for x in parts if re.search(r"(읍|면|동|리)$", x)), city)
+                best_stays[p["id"]] = {"id": p["id"], "name": safe(name), "type": kind, "region": reg, "city": city, "area": re.sub(r"\d+가?$", "", area), "addr": safe(re.sub(r"^대한민국\s*", "", addr)), "lat": round(loc["latitude"], 5), "lng": round(loc["longitude"], 5), "rating": round(float(r), 1), "reviews": int(n), "gmaps": safe(p.get("googleMapsUri"))}
+                stay_cnt[city] = stay_cnt.get(city, 0) + 1
+        stays = list(best_stays.values())
+    old_stay_by = {x["id"]: x for x in old_stays}
     for x in out:   # 예전에 받은 사진은 그대로 쓴다(다시 받지 않음)
         if old_by.get(x["id"], {}).get("photo"): x["photo"] = old_by[x["id"]]["photo"]
+    for x in stays:
+        if old_stay_by.get(x["id"], {}).get("photo"): x["photo"] = old_stay_by[x["id"]]["photo"]
     pick_new(a, out, old_by)
     # 사진 없는 곳만 사진 한 장(장소 번호로)
-    need = [x for x in out if not x.get("photo")]
+    need = [x for x in out + stays if not x.get("photo")]
     with cf.ThreadPoolExecutor(6) as ex: got = list(ex.map(lambda x: photo_of(a.key, details(a.key, x["id"])), need))
     for x, ph in zip(need, got):
         if ph: x["photo"] = ph
     print(f"사진 새로 받음 {sum(1 for g in got if g)}곳 / 사진 없던 곳 {len(need)}곳")
     print(f"검색 결과 {seen_total}건 중 {len(out)}곳")
-    save(a, out)
+    save(a, out, stays)
+    print(f"Text Search 요청: {REQUEST_COUNT}/{a.max_requests}")
 
 
 def pick_new(a, out, old_by=None):
@@ -255,21 +303,23 @@ def pick_new(a, out, old_by=None):
             row.update({"name": safe(k.get("name") or hit["displayName"]["text"]), "cat": k["cat"], "region": reg, "city": k["city"],
                         "area": re.sub(r"\d+가?$", "", area), "addr": safe(re.sub(r"^대한민국\s*", "", addr)),
                         "lat": round(hit["location"]["latitude"], 5), "lng": round(hit["location"]["longitude"], 5),
-                        "type": (hit.get("primaryTypeDisplayName") or {}).get("text", ""), "sig": safe(k.get("sig", "")), "tip": safe(k.get("tip", "")), "pick": 1})
+                        "type": (hit.get("primaryTypeDisplayName") or {}).get("text", ""), "rating": round(float(hit.get("rating") or 0), 1), "reviews": int(hit.get("userRatingCount") or 0), "gmaps": safe(hit.get("googleMapsUri")), "sig": safe(k.get("sig", "")), "tip": safe(k.get("tip", "")), "pick": 1})
             row["tags"] = row.get("tags", []) + [x for x in k.get("tags", []) if x not in row.get("tags", [])]
             if hit["id"] not in idx: out.append(row); idx[hit["id"]] = row
         MISSED["names"] = sorted(set(MISSED["names"]) | set(miss))
         print(f"새로 고른 곳 {len(picks) - len(miss)}/{len(picks)}곳 확인" + (f" · 못 찾음(폐업·검색 실패): {', '.join(miss)}" if miss else ""))
 
 
-def save(a, out):
+def save(a, out, stays=None):
     by = {}
     for x in out: by[x["cat"]] = by.get(x["cat"], 0) + 1
     if len(out) < 50:
         print(f"고른 곳이 {len(out)}곳뿐이라 저장하지 않습니다", file=sys.stderr); sys.exit(1)
     rev = int(time.time() * 1000)
-    pathlib.Path(a.out).write_text(json.dumps({"rev": rev, "src": "Google Maps", "missed": MISSED["names"], "items": out}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"{len(out)}곳 저장: {by} · 사진 있는 곳 {sum(1 for x in out if x.get('photo'))}")
+    data = {"rev": rev, "src": "Google Maps", "missed": MISSED["names"], "items": out}
+    if stays is not None: data["stays"] = stays
+    pathlib.Path(a.out).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"{len(out)}곳 저장: {by} · 사진 있는 곳 {sum(1 for x in out if x.get('photo'))} · 숙소 {len(stays or [])}곳")
 
 
 if __name__ == "__main__":

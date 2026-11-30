@@ -123,7 +123,13 @@ function trStr(s){
   let out = i18nPre(s, LANG).replace(i18nRegex(), m => (I18N_DICT[m] && I18N_DICT[m][i]) || m);
   out = i18nRules(out, LANG);
   if (!/[가-힣]/.test(out)) return out;
-  if (tk.length <= 30 && !/[.!?。！？]/.test(tk)) return romanizeKo(s);
+  // 로마자 표기는 띄어쓰기 없는 '이름 꼴'(예: 미등록 상호 '버드나무브루어리')에만 쓴다.
+  // '대표 메뉴'·'지도에서 보기'처럼 사전에 빠진 화면 문구가 'Daepyo Menyu' 같은 뜻 모를 글자가 되지 않도록,
+  // 띄어쓰기가 있거나 문구 꼴 끝말(~요·~기·~다·~음·~중·~함)이면 짧아도 한국어 원문을 그대로 둔다.
+  if (tk.length <= 30 && !/[.!?。！？]/.test(tk)){
+    if (!/\s/.test(tk) && !/(요|기|다|음|중|함|됨|세요)$/.test(tk)) return romanizeKo(s);
+    return s;
+  }
   const remKo = koCount(out), origKo = koCount(s);
   return remKo * 2 > origKo ? s : out;
 }

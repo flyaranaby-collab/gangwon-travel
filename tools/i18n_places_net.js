@@ -126,8 +126,10 @@ async function cmdStats(args) {
       if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
       const data = await r.json();
       const rows = Array.isArray(data) ? data : (data.items || data.data || data.places || []);
+      // gmap의 숙소는 items와 별도 배열이다. 앱이 표시하는 이름·지역·유형도 완전일치 사전에 포함한다.
+      if (!Array.isArray(data)) rows.push(...(data.stays || []));
       for (const row of rows) {
-        for (const key of ["name", "title", "sig", "tip", "area", "addr1", "firstmenu", "usetime", "usefee", "restdate"]) {
+        for (const key of ["name", "title", "sig", "tip", "area", "type", "addr1", "firstmenu", "usetime", "usefee", "restdate"]) {
           const v = stripTags(row && row[key]);
           if (v && HAS_KO.test(v)) values.add(v);
         }
@@ -135,7 +137,12 @@ async function cmdStats(args) {
     }
     const missing = [...values].filter(v => !existing[v]);
     console.log(`원격 gmap/kto 한국어 후보 ${values.size}건, 병합 후 미등록 잔여 ${missing.length}건`);
-    if (missing.length) console.log("잔여 예시:", missing.slice(0, 10));
+    if (missing.length) {
+      const at = args.indexOf("--offset"), li = args.indexOf("--limit");
+      const offset = at >= 0 ? Math.max(0, Number(args[at + 1]) || 0) : 0;
+      const limit = li >= 0 ? Math.max(1, Number(args[li + 1]) || missing.length) : missing.length;
+      console.log(args.includes("--all") ? `잔여 전체 ${offset}~${Math.min(offset + limit, missing.length)}:` : "잔여 예시:", args.includes("--all") ? missing.slice(offset, offset + limit) : missing.slice(0, 10));
+    }
   }
 }
 

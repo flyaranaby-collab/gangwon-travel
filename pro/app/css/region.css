@@ -341,3 +341,6 @@ body.le-edit .gwnote { display: none !important; }   /* 편집 막대가 하단 
 .rh-shopicon { height: 132px; display: grid; place-items: center; border-radius: 14px; background: var(--sea-soft); font-size: 52px; }
 .rh-shopt { margin: 0; padding: 11px 12px; border-radius: 12px; background: var(--sea-soft); font-size: 13.5px; line-height: 1.55; }
 .rh-shopt b { font-size: 12px; color: var(--muted); }
+/* 가게 상세: 버튼이 많거나 외국어로 길어지면 다음 줄로 */
+.rh-shopd .rh-iact { flex-wrap: wrap; flex: 1 1 auto; }
+.rh-shopd .rh-mkh { flex-wrap: wrap; gap: 6px; }

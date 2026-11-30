@@ -35,7 +35,7 @@ jobs:
           MODE="${{ github.event.inputs.mode }}"
           if [ -z "$MODE" ]; then [ "${{ github.event.schedule }}" = "17 19 1 * *" ] && MODE=full || MODE=refresh; fi
           echo "실행 방식: $MODE"
-          python3 tools/gmap_discover.py --key "$GOOGLE_PLACES_KEY" --out web/gmap.json --mode "$MODE"
+          python3 tools/gmap_discover.py --key "$GOOGLE_PLACES_KEY" --out web/gmap.json --mode "$MODE" --stays --max-requests 600
       - name: 저장소에 올리기
         run: |
           git config user.name "gangwon-bot"

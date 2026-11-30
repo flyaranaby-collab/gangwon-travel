@@ -32,6 +32,24 @@
     "빵지순례":["Bakery tour","面包巡礼","パン巡り"], "포토존":["Photo spots","拍照点","フォトスポット"], "숙소":["Stays","住宿","宿泊"], "일출·야경":["Sunrise·Night views","日出·夜景","日の出・夜景"],
     "지역 변경":["Change area","切换地区","エリア変更"], "지금 뭐 먹지?":["What to eat now?","现在吃什么？","今なに食べる？"],
     "스탬프":["Stamps","印章","スタンプ"], "화면 위치 번호":["Screen position numbers","画面位置编号","画面位置番号"],
+    "평점 정보 없음":["No rating yet","暂无评分","評価情報なし"],
+    "예약 앱에서 확인":["Check booking apps","请在预订App查看","予約アプリで確認"], "구글 지도에서 평점이 좋은 숙소예요.":["A well-rated stay on Google Maps.","在谷歌地图上评分很高的住宿。","Googleマップで評価の高い宿です。"],
+    "요금·객실 구성은 날짜마다 달라요. 예약 앱에서 비교해 보세요.":["Rates and rooms vary by date — compare on booking apps.","价格和房型因日期而异，请在预订App比较。","料金や客室は日によって異なります。予約アプリで比較してください。"], "Google 리뷰":["Google reviews","Google评价","Googleレビュー"], "N 네이버 리뷰 보기":["N Naver reviews","N Naver评价","N Naverレビュー"],
+    "목록 보기":["List view","列表视图","一覧表示"],
+    // 시장투어·가게 상세·지역 화면(region-home.js) 문구
+    "장날":["Market day","集市日","市の日"], "교통":["Transport","交通","交通"], "계절 & 행사":["Seasons & Events","季节与活动","季節とイベント"],
+    "할인 방법":["Ways to save","优惠方法","お得情報"], "특산품·선물":["Specialties & Gifts","特产·礼品","特産品・お土産"],
+    "공중화장실":["Public restrooms","公共厕所","公衆トイレ"], "공영주차장":["Public parking","公营停车场","公営駐車場"],
+    "대표 메뉴":["Signature menu","招牌菜","看板メニュー"], "한마디":["Tip","小贴士","ひとこと"], "시장":["Market","市场","市場"], "휴무":["Closed","休息","定休"],
+    "지도에서 보기":["View on map","在地图上查看","地図で見る"], "시장 전체 보기":["Whole market","查看整个市场","市場全体を見る"], "앱 상세 정보 보기":["Details in app","查看应用内详情","アプリで詳細を見る"],
+    "(앱에 등록된 곳)":["(listed in the app)","（应用已收录）","（アプリ登録店）"], "이 시장 안 가게 정보를 준비 중이에요.":["Shop info for this market is coming soon.","该市场的店铺信息正在准备中。","この市場の店舗情報は準備中です。"],
+    "이 지역 시장 정보를 준비 중이에요.":["Market info for this area is coming soon.","该地区的市场信息正在准备中。","このエリアの市場情報は準備中です。"],
+    "5일장은 날짜 끝자리로 열려요(예: 2·7일장 → 2·7·12·17·22·27일). 명절·날씨에 따라 바뀔 수 있어요.":["5-day markets open on dates ending in the market's digits (e.g. a 2·7 market opens on the 2nd, 7th, 12th, 17th, 22nd and 27th). Holidays or weather may change this.","五日集按日期尾数开市（例：2·7日集→2、7、12、17、22、27日），可能因节日或天气变动。","5日市は日付の末尾で開かれます（例：2・7日市→2・7・12・17・22・27日）。祝日や天候で変わることがあります。"],
+    "출처: 한국관광공사 · 정선군청 (2026-11 확인). 점포별 휴무가 달라요.":["Sources: Korea Tourism Organization · Jeongseon County (checked Nov 2026). Closing days vary by shop.","来源：韩国观光公社·旌善郡厅（2026年11月确认）。各店休息日不同。","出典：韓国観光公社・旌善郡庁（2026年11月確認）。定休日は店舗ごとに異なります。"],
+    "주소":["Address","地址","住所"], "대표 먹거리·품목":["Signature foods & goods","招牌美食·商品","名物グルメ・品目"],
+    "🌅 일출":["🌅 Sunrise","🌅 日出","🌅 日の出"], "🌇 일몰":["🌇 Sunset","🌇 日落","🌇 日の入り"], "이 지역엔 일출·야경 명소 정보가 아직 없어요.":["No sunrise or night-view spots listed for this area yet.","该地区暂无日出·夜景景点信息。","このエリアの日の出・夜景スポット情報はまだありません。"],
+    "일정":["Schedule","行程","日程"], "강원 전체 둘러보기 ›":["Explore all of Gangwon ›","浏览整个江原 ›","江原全体を見る ›"], "계절별 축제 모두 보기 ›":["All seasonal festivals ›","查看全部季节庆典 ›","季節の祭りをすべて見る ›"],
+    "네이버 뉴스에서 찾아보기 ↗":["Search Naver News ↗","在Naver新闻中搜索 ↗","Naverニュースで探す ↗"], "자세히 보기 ↗":["More ↗","查看详情 ↗","詳しく見る ↗"], "뚜벅이":["Car-free","无车出行","車なし旅"],
     "이 지역은 아직 정리한 숙소가 없어요.":["No stays listed for this area yet.","该地区暂无整理的住宿。","このエリアの宿泊はまだありません。"]
   };
   for (const k in D) if (!Object.prototype.hasOwnProperty.call(I18N_DICT, k)) I18N_DICT[k] = D[k];
@@ -148,13 +166,74 @@ function nuQuickHtml(){
     ["🌅","일출·야경",`data-rhsub="sun"`], ["🗺️","테마 코스",`data-rhsub="course"`], ["🎰","지금 뭐 먹지?",`data-detail="lunch:1"`], ["🏅","스탬프",`data-tab="journal"`], ["ℹ️","여행 정보",`data-rhsub="info"`]];
   return `<nav class="nu-quick" aria-label="빠른 메뉴" data-pos="C2">${Q.map(([i,l,a,b], n)=>`<button type="button" ${a} data-pos="Q${n+1}"><span aria-hidden="true">${i}</span><span>${l}</span>${b ? `<em>${esc(b)}</em>` : ""}</button>`).join("")}</nav>`;
 }
+// ───────── 평점: Google 지도 별점·리뷰 수 ─────────
+// 네이버는 별점을 공개하지 않고(2021년 폐지) 공식 API 도 없어, 공식으로 받을 수 있는 Google 평점을 'Google' 표시와 함께 보여 주고
+// 상세 화면에 '네이버 리뷰 보기' 바로가기를 둔다.
+// 자료: web/ratings.json(앱이 직접 정리한 장소, 앱 id 기준 — tools/ratings_sync.py) + web/gmap.json(구글 인기 장소, 구글 장소 번호 gid 기준)
+const NU_RATE = { byId:{}, byGid:{} };
+function nuRateLoadGmap(g){ ((g && g.items) || []).forEach(it=>{ if (it && it.id && +it.rating) NU_RATE.byGid[it.id] = [+it.rating, +it.reviews || 0, it.gmaps || ""]; });
+  ((g && g.stays) || []).forEach(it=>{ if (it && it.id && +it.rating) NU_RATE.byGid[it.id] = [+it.rating, +it.reviews || 0, it.gmaps || ""]; });
+  nuMergeStays((g && g.stays) || []); }
+// 구글 지도 숙소(gmap.json 의 stays, tools/gmap_discover.py --stays)를 숙소 목록(LODGING)에 더한다.
+// 이미 정리해 둔 숙소와 이름이 같거나 200m 안에 같은 이름 핵심어가 있으면 넣지 않는다. 요금은 모르니 예약 앱 비교 링크로 안내한다.
+const NU_STAY_KIND = { "호텔":1, "리조트":1, "펜션":1, "게스트하우스":1, "한옥":1 };
+function nuMergeStays(list){
+  if (typeof LODGING==="undefined" || !Array.isArray(list) || !list.length) return 0;
+  const nz = s => String(s||"").replace(/\s|\(.*?\)|호텔|리조트|펜션|게스트하우스|강릉|속초|양양|점$/g, "");
+  let n = 0;
+  list.forEach(it=>{
+    if (!it || !it.id || !it.name || !REG[it.region] || !(+it.lat) || LODGING.some(l=>l.id===it.id)) return;
+    if (typeof DELETED!=="undefined" && DELETED.has(it.id)) return;
+    const k = nz(it.name);
+    if (LODGING.some(l=>nz(l.name)===k || (k.length >= 2 && l.lat && kmLine(l, it) < 0.2 && (nz(l.name).includes(k) || k.includes(nz(l.name)))))) return;
+    const type = NU_STAY_KIND[it.type] ? it.type : "호텔";
+    LODGING.push({ id:it.id, region:it.region, name:String(it.name), type, area:String(it.area || it.city || ""), lat:+it.lat, lng:+it.lng,
+      price:"예약 앱에서 확인", why:"구글 지도에서 평점이 좋은 숙소예요.", tip:"요금·객실 구성은 날짜마다 달라요. 예약 앱에서 비교해 보세요.", q:String(it.name), source:"gmap" });
+    if (it.photo && it.photo.url && typeof STAY_PH==="object" && !STAY_PH[it.id]) STAY_PH[it.id] = { url:it.photo.url, by:it.photo.by || "" };
+    n++;
+  });
+  return n;
+}
+function nuRating(p){
+  if (!p) return null;
+  const r = NU_RATE.byId[p.id] || (p.gid && NU_RATE.byGid[p.gid]) || NU_RATE.byGid[p.id];
+  return r && r[0] >= 1 && r[0] <= 5 ? r : null;
+}
+const nuRevFmt = n => n >= 10000 ? (n/1000).toFixed(0) + "k" : n >= 1000 ? (n/1000).toFixed(1).replace(/\.0$/, "") + "k" : String(n||0);
+function nuRateHtml(p, cls){
+  const r = nuRating(p); if (!r) return "";
+  return `<span class="nu-rate ${cls||""}" data-noi18n title="Google"><i aria-hidden="true">★</i><b>${r[0].toFixed(1)}</b>${r[1] ? `<small>(${nuRevFmt(r[1])})</small>` : ""}<em>Google</em></span>`;
+}
+(async function nuRateInit(){
+  try { nuRateLoadGmap(JSON.parse(localStorage.getItem("gw_gmap") || "null")); } catch(_) {}
+  const get = async f => { try { const r = await fetch(GH.raw + f + "?t=" + Math.floor(Date.now() / 36e5), { cache:"no-store" }); return r.ok ? r.json() : null; } catch(_) { return null; } };
+  const [rt, gm] = await Promise.all([get("ratings.json"), Object.keys(NU_RATE.byGid).length ? null : get("gmap.json")]);
+  if (rt && rt.items && typeof rt.items === "object") for (const [id, v] of Object.entries(rt.items)) if (Array.isArray(v) && +v[0]) NU_RATE.byId[id] = [+v[0], +v[1] || 0, String(v[2] || "")];
+  if (gm) nuRateLoadGmap(gm);
+  if (Object.keys(NU_RATE.byId).length || Object.keys(NU_RATE.byGid).length){ nuList(); }
+})();
+
+// 목록 보기: 한 줄에 1장(큰 사진) · 2장 · 4장. 휴대폰에 기억한다
+const NU_COLS = [1, 2, 4];
+NU.cols = (()=>{ try { const c = +localStorage.getItem("gw_nu_cols"); return NU_COLS.includes(c) ? c : 1; } catch(_) { return 1; } })();
+const nuPage = () => ({ 1:12, 2:16, 4:24 })[NU.cols] || 12;
+NU.n = nuPage();
+const NU_COL_ICO = {
+  1:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/></svg>`,
+  2:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7.5" height="16" rx="2"/><rect x="13" y="4" width="7.5" height="16" rx="2"/></svg>`,
+  4:`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.8"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.8"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.8"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.8"/></svg>`
+};
+function nuColsHtml(){
+  return `<span class="nu-cols" role="group" aria-label="목록 보기" data-pos="N8">${NU_COLS.map(c=>`<button type="button" data-nucols="${c}" aria-pressed="${c===NU.cols}" aria-label="${c}장씩 보기">${NU_COL_ICO[c]}</button>`).join("")}</span>`;
+}
+
 function nuCard(p){
   const u = nuPhotoUrl(p), fav = state.favs.includes(p.id);
   const sig = (p.cat==="맛집" || p.cat==="카페") && typeof sigShort==="function" ? sigShort(p) : String(p.sig||"").split(/[,，]/)[0].trim();
   return `<article class="nu-card">
     <button type="button" class="nu-cmain" data-detail="p:${esc(p.id)}" aria-label="${esc(p.name)} 자세히 보기">
       <span class="nu-cph"><i class="nu-cemo" aria-hidden="true">${catEmoji(p.cat)}</i>${u ? rhImg(u, "") : ""}
-        <span class="nu-ctop"><em class="nu-tag">#${esc(nuTag(p))}</em>${nuOpenBadge(p)}</span></span>
+        <span class="nu-ctop"><em class="nu-tag">#${esc(nuTag(p))}</em>${nuOpenBadge(p)}</span>${nuRateHtml(p, "ph")}</span>
       <span class="nu-cbody"><b class="nu-cname">${esc(p.name)}</b>
         <small class="nu-cmeta"><span>${esc(nuRegOf(p))}</span> · <span>${esc(p.cat)}</span>${p.area ? ` · <span>${esc(p.area)}</span>` : ""}${(MYPOS && p.lat) ? ` · <span data-noi18n>${esc(medKm(kmLine(MYPOS, p)))}</span>` : ""}</small>
         ${sig ? `<span class="nu-csig">${esc(sig)}</span>` : ""}</span>
@@ -168,8 +247,10 @@ function nuList(){
   const cnt = document.getElementById("nuCount"); if (cnt) cnt.textContent = L.length;
   const lbl = document.getElementById("nuCountLbl"); if (lbl) lbl.textContent = stay ? "숙소" : "추천 장소";
   box.classList.toggle("stays", stay);
+  NU_COLS.forEach(c=>box.classList.toggle("c" + c, !stay && c===NU.cols));   // 숙소 카드는 예약 링크가 많아 항상 1장씩
   // 숙소는 예전 '숙소' 화면과 같은 카드(예약 비교·후기·지도 링크, 이 숙소에서 출발)
-  const one = stay ? (l => typeof stayCard==="function" ? stayCard(l, null) : "") : nuCard;
+  // 숙소 카드 제목 옆에도 Google 평점
+  const one = stay ? (l => typeof stayCard==="function" ? stayCard(l, null).replace("</h3>", "</h3>" + nuRateHtml(l, "st")) : "") : nuCard;
   box.innerHTML = L.length ? shown.map(one).join("") + (L.length > shown.length ? `<button type="button" class="nu-more" data-numore><span>더 보기</span> · <span data-noi18n>${L.length - shown.length}</span></button>` : "")
     : `<div class="nu-empty">${stay ? "이 지역은 아직 정리한 숙소가 없어요." : "조건에 맞는 장소가 없어요."}</div>`;
 }
@@ -188,7 +269,7 @@ function nuHomeHtml(){
       <div id="nuFsub">${nuFsubHtml()}</div>
       ${nuQuickHtml()}
       <div class="nu-lh" data-pos="N5"><span class="nu-lht"><span id="nuCountLbl">추천 장소</span> <b id="nuCount" data-noi18n>0</b><span>곳</span></span>
-        <button type="button" class="nu-sort" data-nusort>${NU.near ? "가까운순 정렬" : "인기순 정렬"}</button></div>
+        <span class="nu-lhr">${nuColsHtml()}<button type="button" class="nu-sort" data-nusort>${NU.near ? "가까운순 정렬" : "인기순 정렬"}</button></span></div>
       <div id="nuList" class="nu-list" data-pos="N6"></div>
       ${typeof hpBannerHtml==="function" ? `<div class="nu-promo">${hpBannerHtml()}</div>` : ""}
     </div>
@@ -356,14 +437,17 @@ renderMore = function(){
 document.addEventListener("click", e=>{
   // 더보기 격자의 "화면 위치 번호"는 아래 목록의 원래 단추(main.js 의 [data-showpos] 처리)를 대신 누른다
   const sp = e.target.closest("[data-nushowpos]"); if (sp){ document.querySelector("#tab-more .mrow[data-showpos]")?.click(); return; }
-  const t = e.target.closest("[data-nutheme],[data-nufsub],[data-nusort],[data-numore],[data-nusearch],[data-nulang],[data-nukind],[data-nupin],[data-nusheet],[data-nume]"); if (!t) return;
-  if (t.dataset.nutheme){ NU.theme = t.dataset.nutheme; NU.n = 12; NU.fsub = "전체"; try { sessionStorage.setItem("gw_nu_theme", NU.theme); } catch(_) {}
+  const t = e.target.closest("[data-nutheme],[data-nufsub],[data-nucols],[data-nusort],[data-numore],[data-nusearch],[data-nulang],[data-nukind],[data-nupin],[data-nusheet],[data-nume]"); if (!t) return;
+  if (t.dataset.nutheme){ NU.theme = t.dataset.nutheme; NU.n = nuPage(); NU.fsub = "전체"; try { sessionStorage.setItem("gw_nu_theme", NU.theme); } catch(_) {}
     document.querySelectorAll("[data-nutheme]").forEach(b=>b.setAttribute("aria-selected", b===t));
     const fs = document.getElementById("nuFsub"); if (fs) fs.innerHTML = nuFsubHtml(); nuList(); return; }
-  if (t.dataset.nufsub){ NU.fsub = t.dataset.nufsub; NU.n = 12; document.querySelectorAll("[data-nufsub]").forEach(b=>b.setAttribute("aria-pressed", b===t)); nuList(); return; }
+  if (t.dataset.nufsub){ NU.fsub = t.dataset.nufsub; NU.n = nuPage(); document.querySelectorAll("[data-nufsub]").forEach(b=>b.setAttribute("aria-pressed", b===t)); nuList(); return; }
+  if (t.dataset.nucols){ const c = +t.dataset.nucols; if (!NU_COLS.includes(c) || c===NU.cols) return;
+    NU.cols = c; NU.n = Math.max(NU.n, nuPage()); try { localStorage.setItem("gw_nu_cols", String(c)); } catch(_) {}
+    document.querySelectorAll("[data-nucols]").forEach(b=>b.setAttribute("aria-pressed", b===t)); nuList(); return; }
   if (t.hasAttribute("data-nusort")){ NU.near = !NU.near; t.textContent = NU.near ? "가까운순 정렬" : "인기순 정렬";
     if (NU.near && !MYPOS && typeof findPosForSort==="function") findPosForSort(true); nuList(); return; }
-  if (t.hasAttribute("data-numore")){ NU.n += 24; nuList(); return; }
+  if (t.hasAttribute("data-numore")){ NU.n += nuPage(); nuList(); return; }
   if (t.hasAttribute("data-nusearch")){ openSearch(); return; }
   if (t.hasAttribute("data-nulang")){ const order = ["ko","en","zh","ja"]; setLang(order[(order.indexOf(LANG) + 1) % order.length]); renderPlaces(); return; }
   if (t.dataset.nukind){ NU.mapKind = t.dataset.nukind; NU.sel = null; document.querySelectorAll("[data-nukind]").forEach(b=>b.setAttribute("aria-pressed", b===t)); nuDrawMap().then(nuSheetRefresh); return; }
@@ -373,10 +457,29 @@ document.addEventListener("click", e=>{
     if (NU.kmap && window.kakao){ NU.kmap.setCenter(new kakao.maps.LatLng(p.lat, p.lng)); NU.kmap.setLevel(5); } nuDrawMap(); })(); return; }
 });
 
+// ───────── 장소 상세: 사진 바로 아래 평점 줄(D5) — Google 별점·리뷰 수 + Google/네이버 리뷰 바로가기 ─────────
+if (typeof detailHtml==="function"){
+  const _nuDetail = detailHtml;
+  detailHtml = function(k, id){
+    const d = _nuDetail(k, id); if (k!=="p" || !d || !d.html) return d;
+    const p = byId(id); if (!p) return d;
+    const r = nuRating(p), reg = REG[p.region] ? REG[p.region].name.split("·")[0] : "";
+    const q = (reg && !String(p.name).includes(reg) ? reg + " " : "") + p.name;
+    const naver = safeUrl("https://map.naver.com/p/search/" + encodeURIComponent(q), "");
+    const goog = safeUrl(r && r[2] ? r[2] : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q), "");
+    const bar = `<div class="nu-drate" data-pos="D5">
+      ${r ? `<span class="nu-rate big" data-noi18n><i aria-hidden="true">★</i><b>${r[0].toFixed(1)}</b><small>${r[1] ? `(${r[1].toLocaleString("en-US")})` : ""}</small><em>Google</em></span>`
+          : `<span class="nu-rate none">평점 정보 없음</span>`}
+      <span class="nu-dlinks">${goog ? `<a href="${esc(goog)}" target="_blank" rel="noopener">Google 리뷰</a>` : ""}${naver ? `<a class="nv" href="${esc(naver)}" target="_blank" rel="noopener">N 네이버 리뷰 보기</a>` : ""}</span></div>`;
+    const html = d.html.startsWith('<div class="dphoto">') ? d.html.replace(/^(<div class="dphoto">[\s\S]*?<\/div>)/, "$1" + bar) : bar + d.html;
+    return { ...d, html };
+  };
+}
+
 // ───────── 지역 고르기: 앱을 켤 때 첫 화면 + 홈의 '📍 지역 변경'(A4, region-home.js 의 [data-rhpick] 처리) ─────────
 // 지역을 새로 고르면 홈 테마·지도 범위를 처음부터
 const _nuRhEnter = rhEnter;
-rhEnter = function(id){ Object.assign(NU, { theme:"all", indoor:false, n:12, fsub:"전체", sel:null, kregion:null, mapKind:"all", sheetOpen:false }); try { sessionStorage.removeItem("gw_nu_theme"); } catch(_) {} _nuRhEnter(id); };
+rhEnter = function(id){ Object.assign(NU, { theme:"all", indoor:false, n:nuPage(), fsub:"전체", sel:null, kregion:null, mapKind:"all", sheetOpen:false }); try { sessionStorage.removeItem("gw_nu_theme"); } catch(_) {} _nuRhEnter(id); };
 // 앱을 새로 켤 때마다 첫 화면에서 지역을 고른다(지난번 지역이 미리 골라져 있어 '다음'만 누르면 된다)
 try {
   if (!sessionStorage.getItem("gw_nu_pick")){
