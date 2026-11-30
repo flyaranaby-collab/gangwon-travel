@@ -343,3 +343,25 @@ body.nu #tab-more .mrow[data-leedit] { display: none !important; }
 .trlast-h { display: grid; gap: 3px; } .trlast-h b { font-size: 16px; } .trlast-h span { font-size: 13px; color: #cbd5e1; } .trlast-h small { font-size: 12.5px; color: #fde68a; } .trlast .trgone { color: #fca5a5; }
 .trlast .trbtns { display: grid; gap: 6px; } .trlast .btn { width: 100%; justify-content: center; } .trlast .btn.ghost { background: transparent; color: #f8fafc; border-color: #475569; }
 .trlast a.btn { background: #fde68a; color: #0f172a; border-color: #fde68a; }
+
+/* ── 여행 편의·할인 정보(js/life-info.js) ── */
+.li-wrap { margin-top: 14px; }
+.li-sec { margin: 0 0 22px; padding: 16px; border: 1px solid var(--nu-line, #e6ebf2); border-radius: 18px; background: var(--nu-card, #fff); }
+.li-t { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+.li-lead { margin: 0 0 10px; font-size: 13px; color: var(--nu-sub, #64748b); }
+.li-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.li-item { padding: 12px; border: 1px solid var(--nu-line, #e6ebf2); border-radius: 14px; background: var(--nu-card, #fff); }
+.li-item p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; }
+.li-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.li-h b { font-size: 15px; }
+.li-h em { font-style: normal; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--nu-soft, #f1f5f9); }
+.li-h em.li-dc { background: #fee2e2; color: #991b1b; }
+.li-h small { font-size: 11.5px; color: var(--nu-sub, #64748b); }
+.li-pl { border: 0; background: none; padding: 0; font: 800 15px inherit; color: var(--nu-blue-d, #0284c7); cursor: pointer; }
+.li-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.li-src { font-size: 12px; color: var(--nu-sub, #64748b); }
+.li-empty { margin: 6px 0; font-size: 13px; color: var(--nu-sub, #64748b); }
+.li-more { margin-top: 8px; } .li-more summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--nu-blue-d, #0284c7); }
+.li-foot { margin: 10px 0 0; font-size: 11.5px; color: var(--nu-sub, #64748b); }
+.li-pbox { margin: 0 0 14px; padding: 12px; border-radius: 16px; background: #fff7ed; border: 1px solid #fed7aa; }
+.li-pbox > b { font-size: 14px; }
