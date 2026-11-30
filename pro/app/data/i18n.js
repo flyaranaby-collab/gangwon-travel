@@ -22,6 +22,8 @@ const wonFmt = n => "₩" + Math.round(n).toLocaleString("en-US");
 function i18nPre(t, l){
   const W = WD_T[l];
   return t
+    .replace(/^곧 마감 (\d{1,2}:\d{2})$/, (_,h)=> l==="en" ? `Closes soon (${h})` : l==="zh" ? `即将打烊 ${h}` : `まもなく閉店 ${h}`)
+    .replace(/^(\d{1,2}:\d{2}) 오픈$/, (_,h)=> l==="en" ? `Opens ${h}` : l==="zh" ? `${h}开门` : `${h}開店`)
     .replace(/(\d+)일차/g, (_,n)=> l==="en" ? `Day ${n}` : l==="zh" ? `第${n}天` : `${n}日目`)
     .replace(/매주 ([일월화수목금토](?:·[일월화수목금토])*)요일 (휴무|휴원)/g, (_,d)=> l==="en" ? `Closed every ${wdList(d,l)}` : l==="zh" ? `每周${wdList(d,l).split("、").map(x=>"星期"+x).join("、")}休息` : `毎週${wdList(d,l)}曜定休`)
     .replace(/([일월화수목금토](?:·[일월화수목금토])*)요일 (휴무|휴원)/g, (_,d)=> l==="en" ? `Closed ${wdList(d,l)}` : l==="zh" ? `${wdList(d,l).split("、").map(x=>"星期"+x).join("、")}休息` : `${wdList(d,l)}曜定休`)

@@ -1,0 +1,1957 @@
+{
+  "특산품·선물": {
+    "en": "Specialties·Gifts",
+    "zh": "特产·礼品",
+    "ja": "特産品·お土産"
+  },
+  "강릉은 지금": {
+    "en": "Gangneung Now",
+    "zh": "江陵动态",
+    "ja": "江陵の今",
+    "tpl": {
+      "ko": "{region}은 지금",
+      "en": "{region} Now",
+      "zh": "{region}动态",
+      "ja": "{region}の今"
+    }
+  },
+  "가게제공": {
+    "en": "Provided by the shop",
+    "zh": "店家提供",
+    "ja": "店舗提供"
+  },
+  "직접 촬영": {
+    "en": "Original photo",
+    "zh": "实地拍摄",
+    "ja": "現地撮影"
+  },
+  "가볼 곳으로": {
+    "en": "Explore Places",
+    "zh": "去看看景点",
+    "ja": "観光スポットへ"
+  },
+  "지역 홈": {
+    "en": "Area Home",
+    "zh": "地区首页",
+    "ja": "エリアホーム"
+  },
+  "빠른 메뉴": {
+    "en": "Quick Menu",
+    "zh": "快捷菜单",
+    "ja": "クイックメニュー"
+  },
+  "정렬": {
+    "en": "Sort",
+    "zh": "排序",
+    "ja": "並べ替え"
+  },
+  "찜하기": {
+    "en": "Save",
+    "zh": "收藏",
+    "ja": "お気に入りに追加"
+  },
+  "코스에서 빼기": {
+    "en": "Remove from Itinerary",
+    "zh": "移出行程",
+    "ja": "コースから削除"
+  },
+  "안목 커피거리 자세히 보기": {
+    "en": "View Anmok Coffee Street details",
+    "zh": "查看安木咖啡街详情",
+    "ja": "安木コーヒー通りの詳細を見る",
+    "tpl": {
+      "ko": "{place} 자세히 보기",
+      "en": "View {place} details",
+      "zh": "查看{place}详情",
+      "ja": "{place}の詳細を見る"
+    }
+  },
+  "하단 메뉴": {
+    "en": "Bottom Menu",
+    "zh": "底部菜单",
+    "ja": "下部メニュー"
+  },
+  "뒤로": {
+    "en": "Back",
+    "zh": "返回",
+    "ja": "戻る"
+  },
+  "사진 크게 보기": {
+    "en": "Enlarge Photo",
+    "zh": "放大照片",
+    "ja": "写真を拡大"
+  },
+  "검색어": {
+    "en": "Search term",
+    "zh": "搜索词",
+    "ja": "検索語"
+  },
+  "위에서 지역을 고르면 그 지역의 기차역·버스터미널·택시 호출이 보여요.": {
+    "en": "Select an area above to see train stations·bus terminals·taxi booking options.",
+    "zh": "在上方选择地区，即可查看当地火车站·客运站·叫车服务。",
+    "ja": "上でエリアを選ぶと、鉄道駅·バスターミナル·タクシー配車が表示されます。"
+  },
+  "🕒 시간 보기 (오늘 11/30(월) 14편)": {
+    "en": "🕒 Show times (Today, Mon 11/30, 14 departures)",
+    "zh": "🕒 查看班次（今天 11/30 周一，14 班）",
+    "ja": "🕒 時刻を見る（今日 11/30（月）14便）",
+    "tpl": {
+      "ko": "🕒 시간 보기 (오늘 {date} {n}편)",
+      "en": "🕒 Show times (Today, {date}, {n} departures)",
+      "zh": "🕒 查看班次（今天 {date}，{n} 班）",
+      "ja": "🕒 時刻を見る（今日 {date} {n}便）"
+    }
+  },
+  "강릉 시내·농어촌버스": {
+    "en": "Gangneung City·Rural Buses",
+    "zh": "江陵市区·乡村公交",
+    "ja": "江陵市内·農村バス",
+    "tpl": {
+      "ko": "{region} 시내·농어촌버스",
+      "en": "{region} City·Rural Buses",
+      "zh": "{region}市区·乡村公交",
+      "ja": "{region}市内·農村バス"
+    }
+  },
+  "역·터미널에서 관광지까지는 시내버스로 갈 수 있어요. 지도 앱에서 출발지와 도착지를 넣으면 버스 번호와 도착 시간이 나와요.": {
+    "en": "Take a city bus from the station·terminal to local attractions. Enter your start and destination in a map app for bus numbers and arrival times.",
+    "zh": "从车站·客运站可乘市区公交前往景点。在地图应用输入起点和终点，即可查看线路号和到站时间。",
+    "ja": "駅·ターミナルから観光地へは市内バスで行けます。地図アプリに出発地と目的地を入れると、系統番号と到着時刻が表示されます。"
+  },
+  "강릉 버스 노선·시간표": {
+    "en": "Gangneung Bus Routes·Timetables",
+    "zh": "江陵公交流线·时刻表",
+    "ja": "江陵バス路線·時刻表",
+    "tpl": {
+      "ko": "{region} 버스 노선·시간표",
+      "en": "{region} Bus Routes·Timetables",
+      "zh": "{region}公交流线·时刻表",
+      "ja": "{region}バス路線·時刻表"
+    }
+  },
+  "가까운 정류장 (네이버지도)": {
+    "en": "Nearby Stops (NAVER Map)",
+    "zh": "附近站点（NAVER 地图）",
+    "ja": "近くのバス停（NAVERマップ）"
+  },
+  "관광지를 도는 버스예요. 운행 요일·시간·요금은 해마다 바뀌니 출발 전 '최신 시간표'로 꼭 확인하세요.": {
+    "en": "This bus serves local attractions. Operating days·times·fares change each year. Check the latest timetable before you go.",
+    "zh": "公交串联各景点。运营日期·时间·票价每年可能调整，出发前请查看最新时刻表。",
+    "ja": "観光地を巡るバスです。運行日·時刻·運賃は年ごとに変わるため、出発前に最新の時刻表をご確認ください。"
+  },
+  "🚌 해안 관광 노선버스 · 강릉": {
+    "en": "🚌 Coastal Sightseeing Bus · Gangneung",
+    "zh": "🚌 海岸观光公交 · 江陵",
+    "ja": "🚌 海岸観光路線バス · 江陵",
+    "tpl": {
+      "ko": "🚌 해안 관광 노선버스 · {region}",
+      "en": "🚌 Coastal Sightseeing Bus · {region}",
+      "zh": "🚌 海岸观光公交 · {region}",
+      "ja": "🚌 海岸観光路線バス · {region}"
+    }
+  },
+  "강릉 시티(Sea Tea)버스": {
+    "en": "Gangneung Sea Tea Bus",
+    "zh": "江陵 Sea Tea 巴士",
+    "ja": "江陵 Sea Tea バス",
+    "tpl": {
+      "ko": "{region} 시티(Sea Tea)버스",
+      "en": "{region} Sea Tea Bus",
+      "zh": "{region} Sea Tea 巴士",
+      "ja": "{region} Sea Tea バス"
+    }
+  },
+  "2022 개통": {
+    "en": "Launched in 2022",
+    "zh": "2022 年开通",
+    "ja": "2022年運行開始",
+    "tpl": {
+      "ko": "{n} 개통",
+      "en": "Launched in {n}",
+      "zh": "{n} 年开通",
+      "ja": "{n}年運行開始"
+    }
+  },
+  "타는 곳": {
+    "en": "Boarding Point",
+    "zh": "上车地点",
+    "ja": "乗り場"
+  },
+  "안목 커피거리 ↔ 주문진해변": {
+    "en": "Anmok Coffee Street ↔ Jumunjin Beach",
+    "zh": "安木咖啡街 ↔ 注文津海滩",
+    "ja": "安木コーヒー通り ↔ 注文津ビーチ",
+    "tpl": {
+      "ko": "{place}",
+      "en": "{place}",
+      "zh": "{place}",
+      "ja": "{place}"
+    }
+  },
+  "운행": {
+    "en": "Service",
+    "zh": "运营",
+    "ja": "運行"
+  },
+  "매일": {
+    "en": "Daily",
+    "zh": "每天",
+    "ja": "毎日"
+  },
+  "시간": {
+    "en": "Times",
+    "zh": "时间",
+    "ja": "時刻"
+  },
+  "하루 왕복 약 16회 (배차 시간은 버스 앱에서 확인)": {
+    "en": "About 16 round trips daily (check the bus app for departure times)",
+    "zh": "每日往返约 16 班（发车时间请查公交应用）",
+    "ja": "1日約16往復（発車時刻はバスアプリで確認）",
+    "tpl": {
+      "ko": "하루 왕복 약 {n}회 (배차 시간은 버스 앱에서 확인)",
+      "en": "About {n} round trips daily (check the bus app for departure times)",
+      "zh": "每日往返约 {n} 班（发车时间请查公交应用）",
+      "ja": "1日約{n}往復（発車時刻はバスアプリで確認）"
+    }
+  },
+  "시내버스 요금(교통카드 가능)": {
+    "en": "City bus fare (transit cards accepted)",
+    "zh": "市区公交票价（可用交通卡）",
+    "ja": "市内バス運賃（交通系カード利用可）"
+  },
+  "안목 커피거리 → 송정해변 → 경포해변 → 도깨비 촬영지(영진) → 주문진해변": {
+    "en": "Anmok Coffee Street → Songjeong Beach → Gyeongpo Beach → Goblin Filming Location (Yeongjin) → Jumunjin Beach",
+    "zh": "安木咖啡街 → 松亭海滩 → 镜浦海滩 →《鬼怪》取景地（领津）→ 注文津海滩",
+    "ja": "安木コーヒー通り → 松亭ビーチ → 鏡浦ビーチ → 『トッケビ』ロケ地（領津）→ 注文津ビーチ",
+    "tpl": {
+      "ko": "{place}",
+      "en": "{place}",
+      "zh": "{place}",
+      "ja": "{place}"
+    }
+  },
+  "실시간": {
+    "en": "Live",
+    "zh": "实时",
+    "ja": "リアルタイム"
+  },
+  "● 확인 가능": {
+    "en": "● Available",
+    "zh": "● 可查看",
+    "ja": "● 確認できます"
+  },
+  "일반 시내버스 노선이라 카카오맵·네이버지도 버스 검색에서 실시간 위치·도착 시간이 나와요.": {
+    "en": "This is a regular city bus route. Search for the bus in KakaoMap·NAVER Map for live locations·arrival times.",
+    "zh": "这是普通公交线路。可在 KakaoMap·NAVER 地图查询实时位置·到站时间。",
+    "ja": "一般の市内バス路線です。KakaoMap·NAVERマップのバス検索でリアルタイムの位置·到着時刻を確認できます。"
+  },
+  "📍 실시간 위치": {
+    "en": "📍 Live Location",
+    "zh": "📍 实时位置",
+    "ja": "📍 リアルタイム位置"
+  },
+  "🕒 최신 시간표": {
+    "en": "🕒 Latest Timetable",
+    "zh": "🕒 最新时刻表",
+    "ja": "🕒 最新の時刻表"
+  },
+  "타는 곳 길찾기": {
+    "en": "Directions to Stop",
+    "zh": "导航至上车点",
+    "ja": "乗り場への経路"
+  },
+  "🚌 수요응답형 · 자율주행 실증 · 강릉": {
+    "en": "🚌 On-demand · Self-driving Pilot · Gangneung",
+    "zh": "🚌 按需响应 · 自动驾驶试点 · 江陵",
+    "ja": "🚌 オンデマンド · 自動運転実証 · 江陵",
+    "tpl": {
+      "ko": "🚌 수요응답형 · 자율주행 실증 · {region}",
+      "en": "🚌 On-demand · Self-driving Pilot · {region}",
+      "zh": "🚌 按需响应 · 自动驾驶试点 · {region}",
+      "ja": "🚌 オンデマンド · 自動運転実証 · {region}"
+    }
+  },
+  "강릉 시티콜버스 (부르는 버스)": {
+    "en": "Gangneung City Call Bus (on-demand bus)",
+    "zh": "江陵 City Call Bus（预约公交）",
+    "ja": "江陵シティコールバス（呼べるバス）",
+    "tpl": {
+      "ko": "{region} 시티콜버스 (부르는 버스)",
+      "en": "{region} City Call Bus (on-demand bus)",
+      "zh": "{region} City Call Bus（预约公交）",
+      "ja": "{region}シティコールバス（呼べるバス）"
+    }
+  },
+  "2026.8 실증 시작": {
+    "en": "Pilot began Aug 2026",
+    "zh": "2026 年 8 月开始试点",
+    "ja": "2026年8月実証開始",
+    "tpl": {
+      "ko": "{date} 실증 시작",
+      "en": "Pilot began {date}",
+      "zh": "{date}开始试点",
+      "ja": "{date}実証開始"
+    }
+  },
+  "안목해변 ~ 연곡면사무소 사이 정류장": {
+    "en": "Stops between Anmok Beach and Yeongok Township Office",
+    "zh": "安木海滩至连谷面行政办公室之间的站点",
+    "ja": "安木ビーチから連谷面役場までの停留所",
+    "tpl": {
+      "ko": "{place} 사이 정류장",
+      "en": "Stops between {place}",
+      "zh": "{place}之间的站点",
+      "ja": "{place}の間にある停留所"
+    }
+  },
+  "매일 08:00~18:00": {
+    "en": "Daily 08:00~18:00",
+    "zh": "每天 08:00~18:00",
+    "ja": "毎日 08:00~18:00",
+    "tpl": {
+      "ko": "매일 {time}",
+      "en": "Daily {time}",
+      "zh": "每天 {time}",
+      "ja": "毎日 {time}"
+    }
+  },
+  "정해진 시간표 없이 앱·전화로 불러서 타요": {
+    "en": "Request a ride by app·phone. Service runs on demand.",
+    "zh": "可通过应用·电话叫车，无固定班次。",
+    "ja": "時刻表なし。アプリ·電話で呼んで乗車できます。"
+  },
+  "실증 기간 무료": {
+    "en": "Free during the pilot",
+    "zh": "试点期间免费",
+    "ja": "実証期間中は無料"
+  },
+  "시티버스 노선 일부 구간(안목해변~연곡) 안에서 원하는 정류장끼리": {
+    "en": "Ride between any two stops on the City Bus segment from Anmok Beach to Yeongok.",
+    "zh": "可在市区公交的部分路段（安木海滩~连谷）任选两站乘车。",
+    "ja": "シティバス路線の一部（安木ビーチ~連谷）で、希望する停留所間を移動できます。",
+    "tpl": {
+      "ko": "시티버스 노선 일부 구간({place}) 안에서 원하는 정류장끼리",
+      "en": "Ride between any two stops on the City Bus segment ({place}).",
+      "zh": "可在市区公交的部分路段（{place}）任选两站乘车。",
+      "ja": "シティバス路線の一部（{place}）で、希望する停留所間を移動できます。"
+    }
+  },
+  "셔클(Shucle) 앱에서 부르면 배차된 차의 위치와 도착 예정 시간이 보여요. 전화 호출 1533-0777": {
+    "en": "Request a ride in the Shucle app to see your vehicle’s location and ETA. Phone booking 1533-0777",
+    "zh": "通过 Shucle 应用叫车后可查看车辆位置和预计到达时间。电话叫车 1533-0777",
+    "ja": "Shucleアプリで呼ぶと、配車された車両の位置と到着予定時刻が表示されます。電話予約 1533-0777",
+    "tpl": {
+      "ko": "셔클(Shucle) 앱에서 부르면 배차된 차의 위치와 도착 예정 시간이 보여요. 전화 호출 {n}",
+      "en": "Request a ride in the Shucle app to see your vehicle’s location and ETA. Phone booking {n}",
+      "zh": "通过 Shucle 应用叫车后可查看车辆位置和预计到达时间。电话叫车 {n}",
+      "ja": "Shucleアプリで呼ぶと、配車された車両の位置と到着予定時刻が表示されます。電話予約 {n}"
+    }
+  },
+  "🚌 민간 여행사 하루 버스투어 · 강릉": {
+    "en": "🚌 Private Operator Day Tour · Gangneung",
+    "zh": "🚌 旅行社一日巴士游 · 江陵",
+    "ja": "🚌 旅行会社の日帰りバスツアー · 江陵",
+    "tpl": {
+      "ko": "🚌 민간 여행사 하루 버스투어 · {region}",
+      "en": "🚌 Private Operator Day Tour · {region}",
+      "zh": "🚌 旅行社一日巴士游 · {region}",
+      "ja": "🚌 旅行会社の日帰りバスツアー · {region}"
+    }
+  },
+  "강릉 핫플버스 (민간 일일 투어)": {
+    "en": "Gangneung Hot Spot Bus (private day tour)",
+    "zh": "江陵人气景点巴士（旅行社一日游）",
+    "ja": "江陵人気スポットバス（民間の日帰りツアー）",
+    "tpl": {
+      "ko": "{region} 핫플버스 (민간 일일 투어)",
+      "en": "{region} Hot Spot Bus (private day tour)",
+      "zh": "{region}人气景点巴士（旅行社一日游）",
+      "ja": "{region}人気スポットバス（民間の日帰りツアー）"
+    }
+  },
+  "민간 상품": {
+    "en": "Private Tour",
+    "zh": "旅行社产品",
+    "ja": "民間ツアー"
+  },
+  "강릉역 2번 출구 건너편": {
+    "en": "Across from Gangneung Station Exit 2",
+    "zh": "江陵站 2 号出口对面",
+    "ja": "江陵駅2番出口の向かい",
+    "tpl": {
+      "ko": "{place} {n}번 출구 건너편",
+      "en": "Across from {place} Exit {n}",
+      "zh": "{place} {n} 号出口对面",
+      "ja": "{place}{n}番出口の向かい"
+    }
+  },
+  "출발 확정일 (최소 인원 있음)": {
+    "en": "Confirmed departures (minimum group size applies)",
+    "zh": "确认发团日期（须达到最低人数）",
+    "ja": "催行確定日（最少催行人数あり）"
+  },
+  "오전 출발 · 7~9시간": {
+    "en": "Morning departure · 7~9 hours",
+    "zh": "上午出发 · 7~9 小时",
+    "ja": "午前出発 · 7~9時間",
+    "tpl": {
+      "ko": "오전 출발 · {time}",
+      "en": "Morning departure · {time}",
+      "zh": "上午出发 · {time}",
+      "ja": "午前出発 · {time}"
+    }
+  },
+  "37,000원부터": {
+    "en": "From ₩37,000",
+    "zh": "₩37,000 起",
+    "ja": "₩37,000から",
+    "tpl": {
+      "ko": "{n}원부터",
+      "en": "From ₩{n}",
+      "zh": "₩{n} 起",
+      "ja": "₩{n}から"
+    }
+  },
+  "사근진해변·커피거리 등 감성·맛집·핫플 코스": {
+    "en": "A route for scenery·local eats·popular spots, including Sageunjin Beach·Coffee Street",
+    "zh": "沙斤津海滩·咖啡街等风景·美食·人气景点路线",
+    "ja": "沙斤津ビーチ·コーヒー通りなど、景色·グルメ·人気スポットを巡るコース",
+    "tpl": {
+      "ko": "{place} 등 감성·맛집·핫플 코스",
+      "en": "A route for scenery·local eats·popular spots, including {place}",
+      "zh": "{place}等风景·美食·人气景点路线",
+      "ja": "{place}など、景色·グルメ·人気スポットを巡るコース"
+    }
+  },
+  "실시간 위치 서비스 없음 · 정해진 시간에 출발해요": {
+    "en": "Live tracking unavailable · Departs at the scheduled time",
+    "zh": "无实时定位 · 按预定时间发车",
+    "ja": "リアルタイム位置情報なし · 定刻出発"
+  },
+  "시외버스 예매": {
+    "en": "Book Intercity Bus",
+    "zh": "预订城际巴士",
+    "ja": "市外バス予約"
+  },
+  "주문진 시외버스터미널": {
+    "en": "Jumunjin Intercity Bus Terminal",
+    "zh": "注文津城际客运站",
+    "ja": "注文津市外バスターミナル",
+    "tpl": {
+      "ko": "{region} 시외버스터미널",
+      "en": "{region} Intercity Bus Terminal",
+      "zh": "{region}城际客运站",
+      "ja": "{region}市外バスターミナル"
+    }
+  },
+  "동서울·속초·양양 등 시외 노선": {
+    "en": "Intercity routes to Dong Seoul·Sokcho·Yangyang and more",
+    "zh": "开往东首尔·束草·襄阳等地的城际线路",
+    "ja": "東ソウル·束草·襄陽などへの市外路線",
+    "tpl": {
+      "ko": "{place} 등 시외 노선",
+      "en": "Intercity routes to {place} and more",
+      "zh": "开往{place}等地的城际线路",
+      "ja": "{place}などへの市外路線"
+    }
+  },
+  "주문진수산시장·BTS 버스정류장과 가까워요.": {
+    "en": "Near Jumunjin Fish Market·BTS Bus Stop.",
+    "zh": "靠近注文津水产市场·BTS 巴士站。",
+    "ja": "注文津水産市場·BTSバス停の近くです。",
+    "tpl": {
+      "ko": "{place}와 가까워요.",
+      "en": "Near {place}.",
+      "zh": "靠近{place}。",
+      "ja": "{place}の近くです。"
+    }
+  },
+  "출발·도착 바꾸기": {
+    "en": "Swap Start·Destination",
+    "zh": "交换出发地·目的地",
+    "ja": "出発地·目的地を入れ替え"
+  },
+  "교통 종류": {
+    "en": "Transport Type",
+    "zh": "交通方式",
+    "ja": "交通手段"
+  },
+  "10월 (2026년 10/9~10/11)": {
+    "en": "October (Oct 9~11, 2026)",
+    "zh": "10 月（2026 年 10/9~10/11）",
+    "ja": "10月（2026年10/9~10/11）",
+    "tpl": {
+      "ko": "{n}월 ({date})",
+      "en": "{n} ({date})",
+      "zh": "{n} 月（{date}）",
+      "ja": "{n}月（{date}）"
+    }
+  },
+  "강릉 빵굽는 마을, 오죽": {
+    "en": "Ojuk, Gangneung’s Baking Village",
+    "zh": "江陵烘焙村，乌竹",
+    "ja": "江陵のパンの村、烏竹",
+    "tpl": {
+      "ko": "{region} 빵굽는 마을, 오죽",
+      "en": "Ojuk, {region}’s Baking Village",
+      "zh": "{region}烘焙村，乌竹",
+      "ja": "{region}のパンの村、烏竹"
+    }
+  },
+  "오죽헌 일대에서 열리는 빵 축제.": {
+    "en": "A bread festival around Ojukheon.",
+    "zh": "在乌竹轩一带举办的面包节。",
+    "ja": "烏竹軒一帯で開かれるパン祭り。",
+    "tpl": {
+      "ko": "{place} 일대에서 열리는 빵 축제.",
+      "en": "A bread festival around {place}.",
+      "zh": "在{place}一带举办的面包节。",
+      "ja": "{place}一帯で開かれるパン祭り。"
+    }
+  },
+  "10월 (2026년 10/15~10/18)": {
+    "en": "October (Oct 15~18, 2026)",
+    "zh": "10 月（2026 年 10/15~10/18）",
+    "ja": "10月（2026年10/15~10/18）",
+    "tpl": {
+      "ko": "{n}월 ({date})",
+      "en": "{n} ({date})",
+      "zh": "{n} 月（{date}）",
+      "ja": "{n}月（{date}）"
+    }
+  },
+  "강릉 장칼국수 등 국수를 맛보는 축제(월화거리 일대).": {
+    "en": "Try Gangneung Jangkalguksu (spicy knife-cut noodles) and more at the noodle festival around Wolhwa Street.",
+    "zh": "在月花街一带的面食节品尝江陵辣酱刀切面等面食。",
+    "ja": "月花通り一帯で、江陵のチャンカルグクス（辛味噌の手切り麺）などを味わえる麺の祭り。",
+    "tpl": {
+      "ko": "{region} 장칼국수 등 국수를 맛보는 축제(월화거리 일대).",
+      "en": "Try {region} Jangkalguksu (spicy knife-cut noodles) and more at the noodle festival around Wolhwa Street.",
+      "zh": "在月花街一带的面食节品尝{region}辣酱刀切面等面食。",
+      "ja": "月花通り一帯で、{region}のチャンカルグクス（辛味噌の手切り麺）などを味わえる麺の祭り。"
+    }
+  },
+  "10월 (2026년 10/21~10/25)": {
+    "en": "October (Oct 21~25, 2026)",
+    "zh": "10 月（2026 年 10/21~10/25）",
+    "ja": "10月（2026年10/21~10/25）",
+    "tpl": {
+      "ko": "{n}월 ({date})",
+      "en": "{n} ({date})",
+      "zh": "{n} 月（{date}）",
+      "ja": "{n}月（{date}）"
+    }
+  },
+  "10월 (2026년 10/23~10/25)": {
+    "en": "October (Oct 23~25, 2026)",
+    "zh": "10 月（2026 年 10/23~10/25）",
+    "ja": "10月（2026年10/23~10/25）",
+    "tpl": {
+      "ko": "{n}월 ({date})",
+      "en": "{n} ({date})",
+      "zh": "{n} 月（{date}）",
+      "ja": "{n}月（{date}）"
+    }
+  },
+  "강원한돈페스타": {
+    "en": "Gangwon Korean Pork Festival",
+    "zh": "江原韩猪肉节",
+    "ja": "江原韓国産豚肉フェスタ"
+  },
+  "강원 한돈 할인 판매·시식 행사.": {
+    "en": "Discounts·tastings of Korean pork from Gangwon.",
+    "zh": "江原韩国产猪肉优惠销售·试吃活动。",
+    "ja": "江原の韓国産豚肉の割引販売·試食イベント。",
+    "tpl": {
+      "ko": "{region} 한돈 할인 판매·시식 행사.",
+      "en": "Discounts·tastings of Korean pork from {region}.",
+      "zh": "{region}韩国产猪肉优惠销售·试吃活动。",
+      "ja": "{region}の韓国産豚肉の割引販売·試食イベント。"
+    }
+  },
+  "누르면 어디서 살 수 있는지 보여 드려요.": {
+    "en": "Tap to see where to buy it.",
+    "zh": "点击查看购买地点。",
+    "ja": "タップすると購入できる場所が表示されます。"
+  },
+  "초당두부·순두부": {
+    "en": "Chodang Tofu·Soft Tofu",
+    "zh": "草堂豆腐·嫩豆腐",
+    "ja": "草堂豆腐·スンドゥブ"
+  },
+  "강릉 커피 원두·드립백": {
+    "en": "Gangneung Coffee Beans·Drip Bags",
+    "zh": "江陵咖啡豆·挂耳咖啡",
+    "ja": "江陵のコーヒー豆·ドリップバッグ",
+    "tpl": {
+      "ko": "{region} 커피 원두·드립백",
+      "en": "{region} Coffee Beans·Drip Bags",
+      "zh": "{region}咖啡豆·挂耳咖啡",
+      "ja": "{region}のコーヒー豆·ドリップバッグ"
+    }
+  },
+  "강릉 한과(과즐)": {
+    "en": "Gangneung Hangwa (Gwajeul, traditional sweets)",
+    "zh": "江陵韩式传统点心（炸米糕）",
+    "ja": "江陵の韓菓（クァジュル）",
+    "tpl": {
+      "ko": "{region} 한과(과즐)",
+      "en": "{region} Hangwa (Gwajeul, traditional sweets)",
+      "zh": "{region}韩式传统点心（炸米糕）",
+      "ja": "{region}の韓菓（クァジュル）"
+    }
+  },
+  "커피콩빵·감자 간식": {
+    "en": "Coffee Bean Bread·Potato Snacks",
+    "zh": "咖啡豆面包·土豆零食",
+    "ja": "コーヒー豆パン·じゃがいものおやつ"
+  },
+  "주문진 건어물(오징어·황태채)": {
+    "en": "Jumunjin Dried Seafood (squid·shredded dried pollock)",
+    "zh": "注文津海产干货（鱿鱼·干明太鱼丝）",
+    "ja": "注文津の干物（イカ·干しスケトウダラの細切り）",
+    "tpl": {
+      "ko": "{region} 건어물(오징어·황태채)",
+      "en": "{region} Dried Seafood (squid·shredded dried pollock)",
+      "zh": "{region}海产干货（鱿鱼·干明太鱼丝）",
+      "ja": "{region}の干物（イカ·干しスケトウダラの細切り）"
+    }
+  },
+  "강릉 소품·굿즈(엽서·문구)": {
+    "en": "Gangneung Souvenirs·Merch (postcards·stationery)",
+    "zh": "江陵小物·周边（明信片·文具）",
+    "ja": "江陵の小物·グッズ（はがき·文具）",
+    "tpl": {
+      "ko": "{region} 소품·굿즈(엽서·문구)",
+      "en": "{region} Souvenirs·Merch (postcards·stationery)",
+      "zh": "{region}小物·周边（明信片·文具）",
+      "ja": "{region}の小物·グッズ（はがき·文具）"
+    }
+  },
+  "오징어순대·아바이순대": {
+    "en": "Ojingeo Sundae (stuffed squid)·Abai Sundae (Korean sausage)",
+    "zh": "鱿鱼米肠·阿爸米肠",
+    "ja": "イカスンデ（イカの詰め物）·アバイスンデ（韓国式ソーセージ）"
+  },
+  "속초 닭강정": {
+    "en": "Sokcho Dakgangjeong (sweet crispy chicken)",
+    "zh": "束草甜辣炸鸡（Dakgangjeong）",
+    "ja": "束草のタッカンジョン（甘辛唐揚げ）",
+    "tpl": {
+      "ko": "{region} 닭강정",
+      "en": "{region} Dakgangjeong (sweet crispy chicken)",
+      "zh": "{region}甜辣炸鸡（Dakgangjeong）",
+      "ja": "{region}のタッカンジョン（甘辛唐揚げ）"
+    }
+  },
+  "젓갈(명란·창란·오징어젓)": {
+    "en": "Jeotgal (salted pollock roe·pollock intestines·squid)",
+    "zh": "盐渍海鲜（明太鱼籽·明太鱼肠·鱿鱼）",
+    "ja": "塩辛（明太子·スケトウダラの内臓·イカ）"
+  },
+  "양양 송이버섯": {
+    "en": "Yangyang Pine Mushrooms",
+    "zh": "襄阳松茸",
+    "ja": "襄陽の松茸",
+    "tpl": {
+      "ko": "{region} 송이버섯",
+      "en": "{region} Pine Mushrooms",
+      "zh": "{region}松茸",
+      "ja": "{region}の松茸"
+    }
+  },
+  "메밀전병·수수부꾸미": {
+    "en": "Buckwheat Rolls·Sweet Sorghum Pancakes",
+    "zh": "荞麦卷·甜高粱煎饼",
+    "ja": "そば粉の包み焼き·きび粉のお焼き"
+  },
+  "묵호 오징어·피데기": {
+    "en": "Mukho Squid·Semi-dried Squid",
+    "zh": "墨湖鱿鱼·半干鱿鱼",
+    "ja": "墨湖のイカ·イカの一夜干し",
+    "tpl": {
+      "ko": "{region} 오징어·피데기",
+      "en": "{region} Squid·Semi-dried Squid",
+      "zh": "{region}鱿鱼·半干鱿鱼",
+      "ja": "{region}のイカ·イカの一夜干し"
+    }
+  },
+  "동해 바다 소품": {
+    "en": "Donghae Ocean-themed Goods",
+    "zh": "东海市海洋风小物",
+    "ja": "東海市の海モチーフ雑貨",
+    "tpl": {
+      "ko": "{region} 바다 소품",
+      "en": "{region} Ocean-themed Goods",
+      "zh": "{region}海洋风小物",
+      "ja": "{region}の海モチーフ雑貨"
+    }
+  },
+  "봉평 메밀(국수·가루·차)": {
+    "en": "Bongpyeong Buckwheat (noodles·flour·tea)",
+    "zh": "蓬坪荞麦（面条·面粉·茶）",
+    "ja": "蓬坪のそば（麺·粉·茶）",
+    "tpl": {
+      "ko": "{region} 메밀(국수·가루·차)",
+      "en": "{region} Buckwheat (noodles·flour·tea)",
+      "zh": "{region}荞麦（面条·面粉·茶）",
+      "ja": "{region}のそば（麺·粉·茶）"
+    }
+  },
+  "정선 곤드레·산나물": {
+    "en": "Jeongseon Gondre (Korean thistle)·Wild Greens",
+    "zh": "旌善山蓟菜·山野菜",
+    "ja": "旌善のコンドゥレ（高麗アザミ）·山菜",
+    "tpl": {
+      "ko": "{region} 곤드레·산나물",
+      "en": "{region} Gondre (Korean thistle)·Wild Greens",
+      "zh": "{region}山蓟菜·山野菜",
+      "ja": "{region}のコンドゥレ（高麗アザミ）·山菜"
+    }
+  },
+  "정선 황기·더덕": {
+    "en": "Jeongseon Astragalus·Deodeok (bonnet bellflower root)",
+    "zh": "旌善黄芪·沙参",
+    "ja": "旌善の黄耆·ツルニンジン",
+    "tpl": {
+      "ko": "{region} 황기·더덕",
+      "en": "{region} Astragalus·Deodeok (bonnet bellflower root)",
+      "zh": "{region}黄芪·沙参",
+      "ja": "{region}の黄耆·ツルニンジン"
+    }
+  },
+  "정선 수제 초콜릿": {
+    "en": "Jeongseon Handmade Chocolate",
+    "zh": "旌善手工巧克力",
+    "ja": "旌善の手作りチョコレート",
+    "tpl": {
+      "ko": "{region} 수제 초콜릿",
+      "en": "{region} Handmade Chocolate",
+      "zh": "{region}手工巧克力",
+      "ja": "{region}の手作りチョコレート"
+    }
+  },
+  "영월 서부시장 먹거리": {
+    "en": "Yeongwol Seobu Market Eats",
+    "zh": "宁越西部市场美食",
+    "ja": "寧越西部市場のグルメ",
+    "tpl": {
+      "ko": "{region} 서부시장 먹거리",
+      "en": "{region} Seobu Market Eats",
+      "zh": "{region}西部市场美食",
+      "ja": "{region}西部市場のグルメ"
+    }
+  },
+  "춘천 닭갈비(포장·밀키트)": {
+    "en": "Chuncheon Dakgalbi (spicy stir-fried chicken, takeaway·meal kits)",
+    "zh": "春川辣炒鸡（可打包·有料理包）",
+    "ja": "春川タッカルビ（持ち帰り·ミールキット）",
+    "tpl": {
+      "ko": "{region} 닭갈비(포장·밀키트)",
+      "en": "{region} Dakgalbi (spicy stir-fried chicken, takeaway·meal kits)",
+      "zh": "{region}辣炒鸡（可打包·有料理包）",
+      "ja": "{region}タッカルビ（持ち帰り·ミールキット）"
+    }
+  },
+  "춘천 감자빵": {
+    "en": "Chuncheon Potato Bread",
+    "zh": "春川土豆面包",
+    "ja": "春川のじゃがいもパン",
+    "tpl": {
+      "ko": "{region} 감자빵",
+      "en": "{region} Potato Bread",
+      "zh": "{region}土豆面包",
+      "ja": "{region}のじゃがいもパン"
+    }
+  },
+  "치악산 복숭아": {
+    "en": "Chiaksan Peaches",
+    "zh": "雉岳山桃子",
+    "ja": "雉岳山の桃",
+    "tpl": {
+      "ko": "{place} 복숭아",
+      "en": "{place} Peaches",
+      "zh": "{place}桃子",
+      "ja": "{place}の桃"
+    }
+  },
+  "원주 찹쌀순대": {
+    "en": "Wonju Glutinous Rice Sundae",
+    "zh": "原州糯米血肠",
+    "ja": "原州のもち米スンデ",
+    "tpl": {
+      "ko": "{region} 찹쌀순대",
+      "en": "{region} Glutinous Rice Sundae",
+      "zh": "{region}糯米血肠",
+      "ja": "{region}のもち米スンデ"
+    }
+  },
+  "인제 오미자청": {
+    "en": "Inje Omija (Schisandra) Syrup",
+    "zh": "麟蹄五味子糖浆",
+    "ja": "麟蹄の五味子シロップ",
+    "tpl": {
+      "ko": "{region} 오미자청",
+      "en": "{region} Omija (Schisandra) Syrup",
+      "zh": "{region}五味子糖浆",
+      "ja": "{region}の五味子シロップ"
+    }
+  },
+  "홍천 찰옥수수": {
+    "en": "Hongcheon Waxy Corn",
+    "zh": "洪川糯玉米",
+    "ja": "洪川のもちトウモロコシ",
+    "tpl": {
+      "ko": "{region} 찰옥수수",
+      "en": "{region} Waxy Corn",
+      "zh": "{region}糯玉米",
+      "ja": "{region}のもちトウモロコシ"
+    }
+  },
+  "홍천 잣": {
+    "en": "Hongcheon Pine Nuts",
+    "zh": "洪川松子",
+    "ja": "洪川の松の実",
+    "tpl": {
+      "ko": "{region} 잣",
+      "en": "{region} Pine Nuts",
+      "zh": "{region}松子",
+      "ja": "{region}の松の実"
+    }
+  },
+  "화천 토마토": {
+    "en": "Hwacheon Tomatoes",
+    "zh": "华川番茄",
+    "ja": "華川のトマト",
+    "tpl": {
+      "ko": "{region} 토마토",
+      "en": "{region} Tomatoes",
+      "zh": "{region}番茄",
+      "ja": "{region}のトマト"
+    }
+  },
+  "화천 산천어 기념품": {
+    "en": "Hwacheon Cherry Salmon Souvenirs",
+    "zh": "华川山川鱼纪念品",
+    "ja": "華川のヤマメのお土産",
+    "tpl": {
+      "ko": "{region} 산천어 기념품",
+      "en": "{region} Cherry Salmon Souvenirs",
+      "zh": "{region}山川鱼纪念品",
+      "ja": "{region}のヤマメのお土産"
+    }
+  },
+  "견소동": {
+    "en": "Gyeonso-dong",
+    "zh": "见召洞",
+    "ja": "見召洞"
+  },
+  "강문동": {
+    "en": "Gangmun-dong",
+    "zh": "江门洞",
+    "ja": "江門洞"
+  },
+  "사천면": {
+    "en": "Sacheon-myeon",
+    "zh": "沙川面",
+    "ja": "沙川面"
+  },
+  "지변동": {
+    "en": "Jibyeon-dong",
+    "zh": "池边洞",
+    "ja": "池辺洞"
+  },
+  "주문진읍": {
+    "en": "Jumunjin-eup",
+    "zh": "注文津邑",
+    "ja": "注文津邑"
+  },
+  "강동면": {
+    "en": "Gangdong-myeon",
+    "zh": "江东面",
+    "ja": "江東面"
+  },
+  "포남1동": {
+    "en": "Ponam 1-dong",
+    "zh": "浦南1洞",
+    "ja": "浦南1洞"
+  },
+  "초당동": {
+    "en": "Chodang-dong",
+    "zh": "草堂洞",
+    "ja": "草堂洞"
+  },
+  "포남동": {
+    "en": "Ponam-dong",
+    "zh": "浦南洞",
+    "ja": "浦南洞"
+  },
+  "옥계면": {
+    "en": "Okgye-myeon",
+    "zh": "玉溪面",
+    "ja": "玉渓面"
+  },
+  "연곡면": {
+    "en": "Yeongok-myeon",
+    "zh": "连谷面",
+    "ja": "連谷面"
+  },
+  "포남2동": {
+    "en": "Ponam 2-dong",
+    "zh": "浦南2洞",
+    "ja": "浦南2洞"
+  },
+  "교1동": {
+    "en": "Gyo 1-dong",
+    "zh": "校1洞",
+    "ja": "校1洞"
+  },
+  "경포동": {
+    "en": "Gyeongpo-dong",
+    "zh": "镜浦洞",
+    "ja": "鏡浦洞"
+  },
+  "내곡동": {
+    "en": "Naegok-dong",
+    "zh": "内谷洞",
+    "ja": "内谷洞"
+  },
+  "카카오 지도를 불러오지 못했어요(sdk). 인터넷 연결과 카카오 설정을 확인해 주세요. S Start point · blue pins = route order · red pins = closed that day · empty dots = other places · dashed line = Baekdudaegan ridge. A simplified map showing relative positions. 정확한 위치는 장소의 카카오맵·Naver Map 버튼으로 확인하세요.": {
+    "en": "KakaoMap failed to load (SDK). Check your internet connection and Kakao settings. S Start point · blue pins = route order · red pins = closed that day · empty dots = other places · dashed line = Baekdudaegan ridge. This simplified map shows relative positions. Use the KakaoMap·NAVER Map buttons on a place page for its exact location.",
+    "zh": "KakaoMap 加载失败（SDK）。请检查网络连接和 Kakao 设置。S 起点 · 蓝色图钉 = 行程顺序 · 红色图钉 = 当天不营业 · 空心圆 = 其他地点 · 虚线 = 白头大干山脊。简图仅显示相对位置。准确位置请用地点页面的 KakaoMap·NAVER 地图按钮查看。",
+    "ja": "KakaoMapを読み込めませんでした（SDK）。ネット接続とKakaoの設定をご確認ください。S 出発地点 · 青ピン＝訪問順 · 赤ピン＝当日休業 · 白丸＝その他の場所 · 破線＝白頭大幹の稜線。概略図は位置関係を示します。正確な位置は各スポットのKakaoMap·NAVERマップボタンで確認できます。"
+  },
+  "호수 둘레길(약 4.3km) 자전거, 누각에서 보는 경포호 · 운영": {
+    "en": "Cycle the lakeside loop (about 4.3 km) and enjoy views of Gyeongpo Lake from the pavilion · Hours",
+    "zh": "环湖骑行（约 4.3 公里），在凉亭欣赏镜浦湖 · 开放时间",
+    "ja": "湖畔の周回路（約4.3km）をサイクリング、東屋から眺める鏡浦湖 · 営業時間",
+    "tpl": {
+      "ko": "호수 둘레길(약 {n}km) 자전거, 누각에서 보는 {place} · 운영",
+      "en": "Cycle the lakeside loop (about {n} km) and enjoy views of {place} from the pavilion · Hours",
+      "zh": "环湖骑行（约 {n} 公里），在凉亭欣赏{place} · 开放时间",
+      "ja": "湖畔の周回路（約{n}km）をサイクリング、東屋から眺める{place} · 営業時間"
+    }
+  },
+  "지역·동행별 추천과 전체 장소": {
+    "en": "Recommendations by area·travel companions and all places",
+    "zh": "按地区·同行人推荐景点及全部地点",
+    "ja": "エリア·同行者別のおすすめと全スポット"
+  },
+  "계절 추천과 축제 일정": {
+    "en": "Seasonal Picks and Festival Dates",
+    "zh": "当季推荐和节庆日程",
+    "ja": "季節のおすすめとお祭りの日程"
+  },
+  "특산품·기념 선물": {
+    "en": "Local Specialties·Souvenirs",
+    "zh": "当地特产·纪念礼品",
+    "ja": "特産品·お土産"
+  },
+  "지역별 특산품과 살 수 있는 곳": {
+    "en": "Local Specialties and Where to Buy",
+    "zh": "各地特产及购买地点",
+    "ja": "各地の特産品と購入できる場所"
+  },
+  "야간 병원·약국": {
+    "en": "After-hours Clinics·Pharmacies",
+    "zh": "夜间医院·药店",
+    "ja": "夜間診療·薬局"
+  },
+  "지금 문 연 약국·병원 · 응급실 · 상비약 편의점": {
+    "en": "Open pharmacies·clinics · ERs · convenience stores with basic medicines",
+    "zh": "营业中的药店·医院 · 急诊室 · 有常用药的便利店",
+    "ja": "営業中の薬局·診療中の医療機関 · 救急外来 · 常備薬を扱うコンビニ"
+  },
+  "주간 날씨": {
+    "en": "Weekly Weather",
+    "zh": "一周天气",
+    "ja": "週間天気"
+  },
+  "WHERE 에서 고른 지역의 7일 날씨": {
+    "en": "7-day forecast for the area selected in WHERE",
+    "zh": "WHERE 所选地区的 7 天天气预报",
+    "ja": "WHEREで選んだエリアの7日間の天気",
+    "tpl": {
+      "ko": "WHERE 에서 고른 지역의 {n}일 날씨",
+      "en": "{n}-day forecast for the area selected in WHERE",
+      "zh": "WHERE 所选地区的 {n} 天天气预报",
+      "ja": "WHEREで選んだエリアの{n}日間の天気"
+    }
+  },
+  "강원 여행 할인 제도 · 반값여행 계산기": {
+    "en": "Gangwon Travel Discounts · Half-price Trip Calculator",
+    "zh": "江原旅行优惠政策 · 半价旅行计算器",
+    "ja": "江原旅行の割引制度 · 半額旅行計算ツール",
+    "tpl": {
+      "ko": "{region} 여행 할인 제도 · 반값여행 계산기",
+      "en": "{region} Travel Discounts · Half-price Trip Calculator",
+      "zh": "{region}旅行优惠政策 · 半价旅行计算器",
+      "ja": "{region}旅行の割引制度 · 半額旅行計算ツール"
+    }
+  },
+  "장소·음식·동네로 찾기": {
+    "en": "Find places·food·neighborhoods",
+    "zh": "搜索地点·美食·街区",
+    "ja": "場所·グルメ·エリアで探す"
+  },
+  "화면 위치 번호 보기": {
+    "en": "Show Screen Position Codes",
+    "zh": "显示界面位置编号",
+    "ja": "画面の位置番号を表示"
+  },
+  "수정 요청할 때 A1·C6 같은 번호로 위치를 말할 수 있어요": {
+    "en": "Use codes like A1·C6 to point to a location when requesting changes.",
+    "zh": "提交修改请求时，可用 A1·C6 等编号指明位置。",
+    "ja": "修正依頼の際にA1·C6などの番号で位置を伝えられます。"
+  },
+  "2명 기준 1인": {
+    "en": "Per person for 2 travelers",
+    "zh": "按 2 人计算的人均费用",
+    "ja": "2人利用時の1人分",
+    "tpl": {
+      "ko": "{n}명 기준 1인",
+      "en": "Per person for {n} travelers",
+      "zh": "按 {n} 人计算的人均费用",
+      "ja": "{n}人利用時の1人分"
+    }
+  },
+  "아직 적은 경비가 없어요.": {
+    "en": "No expenses recorded yet.",
+    "zh": "尚未记录支出。",
+    "ja": "まだ支出の記録がありません。"
+  },
+  "엑셀 양식 열: 날짜 · 분류 · 금액 · 결제 · 메모. 첫 줄은 제목 줄이에요.": {
+    "en": "Excel columns: Date · Category · Amount · Payment · Memo. Use the first row for headers.",
+    "zh": "Excel 列名：日期 · 类别 · 金额 · 支付方式 · 备注。首行为表头。",
+    "ja": "Excelの列：日付 · 分類 · 金額 · 支払方法 · メモ。1行目は見出しです。"
+  },
+  "정미년 해맞이 행사 with 주문진 도깨비 불꽃 축제": {
+    "en": "Year of the Fire Goat Sunrise Celebration with Jumunjin Goblin Fireworks Festival",
+    "zh": "丁未年迎日出活动暨注文津鬼怪烟花节",
+    "ja": "丁未年の初日の出イベント with 注文津トッケビ花火祭り",
+    "tpl": {
+      "ko": "{date} 해맞이 행사 with {place}",
+      "en": "{date} Sunrise Celebration with {place}",
+      "zh": "{date}迎日出活动暨{place}",
+      "ja": "{date}の初日の出イベント with {place}"
+    }
+  },
+  "주문진 도깨비 방파제, 경포해변, 정동진 모래시계공원": {
+    "en": "Jumunjin Goblin Breakwater, Gyeongpo Beach, Jeongdongjin Sandglass Park",
+    "zh": "注文津鬼怪防波堤、镜浦海滩、正东津沙漏公园",
+    "ja": "注文津トッケビ防波堤、鏡浦ビーチ、正東津砂時計公園",
+    "tpl": {
+      "ko": "{place}",
+      "en": "{place}",
+      "zh": "{place}",
+      "ja": "{place}"
+    }
+  },
+  "괘방산": {
+    "en": "Gwaebangsan Mountain",
+    "zh": "挂膀山",
+    "ja": "掛榜山"
+  },
+  "5일장은 날짜 끝자리로 열려요(예: 2·7일장 → 2·7·12·17·22·27일). 명절·날씨에 따라 바뀔 수 있어요.": {
+    "en": "Five-day markets run on dates ending in their market-day digits (e.g. 2·7 → 2·7·12·17·22·27). Holidays·weather may affect dates.",
+    "zh": "五日集市按日期尾数开市（如逢 2·7 → 2·7·12·17·22·27 日）。节假日·天气可能影响开市日期。",
+    "ja": "五日市は日付の末尾に合わせて開かれます（例：2·7の市 → 2·7·12·17·22·27日）。祝祭日·天候で変更になる場合があります。",
+    "tpl": {
+      "ko": "5일장은 날짜 끝자리로 열려요(예: {n}일장 → {date}). 명절·날씨에 따라 바뀔 수 있어요.",
+      "en": "Five-day markets run on dates ending in their market-day digits (e.g. {n} → {date}). Holidays·weather may affect dates.",
+      "zh": "五日集市按日期尾数开市（如逢 {n} → {date}）。节假日·天气可能影响开市日期。",
+      "ja": "五日市は日付の末尾に合わせて開かれます（例：{n}の市 → {date}）。祝祭日·天候で変更になる場合があります。"
+    }
+  },
+  "상설": {
+    "en": "Permanent Market",
+    "zh": "常设市场",
+    "ja": "常設市場"
+  },
+  "휴무 점포별 상이": {
+    "en": "Closing days vary by shop",
+    "zh": "休息日因店而异",
+    "ja": "休業日は店舗ごとに異なります"
+  },
+  "수제어묵": {
+    "en": "Handmade Fish Cakes",
+    "zh": "手工鱼糕",
+    "ja": "手作り練り物"
+  },
+  "오징어": {
+    "en": "Squid",
+    "zh": "鱿鱼",
+    "ja": "イカ"
+  },
+  "건어물": {
+    "en": "Dried Seafood",
+    "zh": "海产干货",
+    "ja": "干物"
+  },
+  "출처: 한국관광공사 · 정선군청 (2026-11 확인). 점포별 휴무가 달라요.": {
+    "en": "Sources: Korea Tourism Organization · Jeongseon County Office (checked Nov 2026). Closing days vary by shop.",
+    "zh": "来源：韩国观光公社 · 旌善郡政府（2026 年 11 月核实）。各店休息日不同。",
+    "ja": "出典：韓国観光公社 · 旌善郡庁（2026年11月確認）。休業日は店舗ごとに異なります。",
+    "tpl": {
+      "ko": "출처: 한국관광공사 · 정선군청 ({date} 확인). 점포별 휴무가 달라요.",
+      "en": "Sources: Korea Tourism Organization · Jeongseon County Office (checked {date}). Closing days vary by shop.",
+      "zh": "来源：韩国观光公社 · 旌善郡政府（{date}核实）。各店休息日不同。",
+      "ja": "出典：韓国観光公社 · 旌善郡庁（{date}確認）。休業日は店舗ごとに異なります。"
+    }
+  },
+  "강릉중앙시장 자세히": {
+    "en": "Gangneung Jungang Market Details",
+    "zh": "江陵中央市场详情",
+    "ja": "江陵中央市場の詳細",
+    "tpl": {
+      "ko": "{place} 자세히",
+      "en": "{place} Details",
+      "zh": "{place}详情",
+      "ja": "{place}の詳細"
+    }
+  },
+  "주문진수산시장 자세히": {
+    "en": "Jumunjin Fish Market Details",
+    "zh": "注文津水产市场详情",
+    "ja": "注文津水産市場の詳細",
+    "tpl": {
+      "ko": "{place} 자세히",
+      "en": "{place} Details",
+      "zh": "{place}详情",
+      "ja": "{place}の詳細"
+    }
+  },
+  "11/30 강릉 기준": {
+    "en": "Gangneung as of 11/30",
+    "zh": "江陵，截至 11/30",
+    "ja": "11/30時点の江陵",
+    "tpl": {
+      "ko": "{date} {region} 기준",
+      "en": "{region} as of {date}",
+      "zh": "{region}，截至 {date}",
+      "ja": "{date}時点の{region}"
+    }
+  },
+  "강릉역 관광통역안내센터": {
+    "en": "Gangneung Station Tourist Information & Interpretation Center",
+    "zh": "江陵站旅游咨询及口译中心",
+    "ja": "江陵駅観光通訳案内センター",
+    "tpl": {
+      "ko": "{place} 관광통역안내센터",
+      "en": "{place} Tourist Information & Interpretation Center",
+      "zh": "{place}旅游咨询及口译中心",
+      "ja": "{place}観光通訳案内センター"
+    }
+  },
+  "🕘 09:00~18:00 (휴무: 설명절당일+추석명절당일) · 🌐 영어·중국어·일본어": {
+    "en": "🕘 09:00~18:00 (closed on Lunar New Year’s Day + Chuseok Day) · 🌐 English·Chinese·Japanese",
+    "zh": "🕘 09:00~18:00（春节当天+中秋节当天休息） · 🌐 英语·中文·日语",
+    "ja": "🕘 09:00~18:00（旧正月当日+秋夕当日は休業） · 🌐 英語·中国語·日本語",
+    "tpl": {
+      "ko": "🕘 {time} (휴무: 설명절당일+추석명절당일) · 🌐 영어·중국어·일본어",
+      "en": "🕘 {time} (closed on Lunar New Year’s Day + Chuseok Day) · 🌐 English·Chinese·Japanese",
+      "zh": "🕘 {time}（春节当天+中秋节当天休息） · 🌐 英语·中文·日语",
+      "ja": "🕘 {time}（旧正月当日+秋夕当日は休業） · 🌐 英語·中国語·日本語"
+    }
+  },
+  "경포여행자센터": {
+    "en": "Gyeongpo Visitor Center",
+    "zh": "镜浦游客中心",
+    "ja": "鏡浦ビジターセンター",
+    "tpl": {
+      "ko": "{place}여행자센터",
+      "en": "{place} Visitor Center",
+      "zh": "{place}游客中心",
+      "ja": "{place}ビジターセンター"
+    }
+  },
+  "안목여행자센터": {
+    "en": "Anmok Visitor Center",
+    "zh": "安木游客中心",
+    "ja": "安木ビジターセンター",
+    "tpl": {
+      "ko": "{place}여행자센터",
+      "en": "{place} Visitor Center",
+      "zh": "{place}游客中心",
+      "ja": "{place}ビジターセンター"
+    }
+  },
+  "🕘 09:00~18:00 (휴무: 설명절당일+추석명절당일) · 🌐 영어·중국어": {
+    "en": "🕘 09:00~18:00 (closed on Lunar New Year’s Day + Chuseok Day) · 🌐 English·Chinese",
+    "zh": "🕘 09:00~18:00（春节当天+中秋节当天休息） · 🌐 英语·中文",
+    "ja": "🕘 09:00~18:00（旧正月当日+秋夕当日は休業） · 🌐 英語·中国語",
+    "tpl": {
+      "ko": "🕘 {time} (휴무: 설명절당일+추석명절당일) · 🌐 영어·중국어",
+      "en": "🕘 {time} (closed on Lunar New Year’s Day + Chuseok Day) · 🌐 English·Chinese",
+      "zh": "🕘 {time}（春节当天+中秋节当天休息） · 🌐 英语·中文",
+      "ja": "🕘 {time}（旧正月当日+秋夕当日は休業） · 🌐 英語·中国語"
+    }
+  },
+  "터미널 관광안내소": {
+    "en": "Terminal Tourist Information",
+    "zh": "客运站游客咨询处",
+    "ja": "ターミナル観光案内所"
+  },
+  ": 전국관광안내소표준데이터": {
+    "en": ": National Tourist Information Center Standard Dataset",
+    "zh": "：全国旅游咨询处标准数据",
+    "ja": "：全国観光案内所標準データ"
+  },
+  "제127회 강릉시립합창단 정기연주회: 눈 내리는 하슬라의 노래": {
+    "en": "127th Gangneung City Choir Concert: Songs of Snowy Haslla",
+    "zh": "第 127 届江陵市立合唱团定期音乐会：雪落河瑟罗之歌",
+    "ja": "第127回江陵市立合唱団定期演奏会：雪降るハスラの歌",
+    "tpl": {
+      "ko": "제{n}회 강릉시립합창단 정기연주회: 눈 내리는 하슬라의 노래",
+      "en": "{n}th Gangneung City Choir Concert: Songs of Snowy Haslla",
+      "zh": "第 {n} 届江陵市立合唱团定期音乐会：雪落河瑟罗之歌",
+      "ja": "第{n}回江陵市立合唱団定期演奏会：雪降るハスラの歌"
+    }
+  },
+  "· 강릉아트센터": {
+    "en": "· Gangneung Arts Center",
+    "zh": "· 江陵艺术中心",
+    "ja": "· 江陵アートセンター",
+    "tpl": {
+      "ko": "· {place}",
+      "en": "· {place}",
+      "zh": "· {place}",
+      "ja": "· {place}"
+    }
+  },
+  ": 문화공공데이터광장 문화예술공연": {
+    "en": ": Culture Public Data Portal Performing Arts Listings",
+    "zh": "：文化公共数据平台文艺演出数据",
+    "ja": "：文化公共データ広場の文化芸術公演情報"
+  },
+  "강원대 강릉캠퍼스, 80주년 기념 문화축제 열려": {
+    "en": "Kangwon National University’s Gangneung Campus Marks 80 Years with Cultural Festival",
+    "zh": "江原大学江陵校区举办建校 80 周年文化节",
+    "ja": "江原大学校江陵キャンパスで80周年記念文化祭",
+    "tpl": {
+      "ko": "강원대 {region}캠퍼스, {n}주년 기념 문화축제 열려",
+      "en": "Kangwon National University’s {region} Campus Marks {n} Years with Cultural Festival",
+      "zh": "江原大学{region}校区举办建校 {n} 周年文化节",
+      "ja": "江原大学校{region}キャンパスで{n}周年記念文化祭"
+    }
+  },
+  "강원대 강릉캠퍼스의 80년 역사를 기념하는 ‘시민과 함께 걷기대회&문화축제’가 29일 캠퍼스 일대와 해람문화관에서 김중남 강릉시장, 허병관 시의장, 박덕영 강릉캠 총장, 송장호 총동창회장을 비롯한 동문과 재학생 등 1000여명이 참여한 가운데 열렸다.": {
+    "en": "Around 1,000 people joined a community walk and cultural festival on the 29th to mark 80 years of Kangwon National University’s Gangneung campus. Held across the campus and at Haeram Culture Hall, it drew students, alumni, Gangneung Mayor Kim Jung-nam, city council chair Heo Byeong-gwan, campus president Park Deok-yeong and alumni association president Song Jang-ho.",
+    "zh": "为纪念江原大学江陵校区 80 年历史，29 日在校区及海岚文化馆举行了市民健走大会暨文化节。江陵市长Kim Jung-nam、市议会议长Heo Byeong-gwan、江陵校区校长Park Deok-yeong、校友总会会长Song Jang-ho及师生校友等约 1000 人参加。",
+    "ja": "江原大学校江陵キャンパスの80年を記念する「市民と歩くウォーキング大会＆文化祭」が29日、キャンパス一帯とヘラム文化館で開かれました。キム・ジュンナム江陵市長、ホ・ビョングァン市議会議長、パク・ドギョン江陵キャンパス総長、ソン・ジャンホ総同窓会長のほか、卒業生や在学生ら約1,000人が参加しました。",
+    "tpl": {
+      "ko": "강원대 강릉캠퍼스의 80년 역사를 기념하는 ‘시민과 함께 걷기대회&문화축제’가 {date} 캠퍼스 일대와 해람문화관에서 {place}을 비롯한 동문과 재학생 등 {n}여명이 참여한 가운데 열렸다.",
+      "en": "Around {n} people joined a community walk and cultural festival on {date} to mark 80 years of Kangwon National University’s Gangneung campus. Held across the campus and at Haeram Culture Hall, it drew students, alumni and guests including {place}.",
+      "zh": "为纪念江原大学江陵校区 80 年历史，{date}在校区及海岚文化馆举行了市民健走大会暨文化节。{place}及师生校友等约 {n} 人参加。",
+      "ja": "江原大学校江陵キャンパスの80年を記念する「市民と歩くウォーキング大会＆文化祭」が{date}、キャンパス一帯とヘラム文化館で開かれました。{place}のほか、卒業生や在学生ら約{n}人が参加しました。"
+    }
+  },
+  "강원도민일보 ·": {
+    "en": "Gangwon Domin Ilbo ·",
+    "zh": "江原道民日报 ·",
+    "ja": "江原道民日報 ·"
+  },
+  "강릉시, 12월 추천여행지로 ‘도깨비촬영지·정동진역’ 선정": {
+    "en": "Gangneung’s December Picks: Goblin Filming Location·Jeongdongjin Station",
+    "zh": "江陵市公布 12 月推荐景点：鬼怪取景地·正东津站",
+    "ja": "江陵市、12月のおすすめに「トッケビのロケ地·正東津駅」",
+    "tpl": {
+      "ko": "{region}시, {date} 추천여행지로 ‘도깨비촬영지·정동진역’ 선정",
+      "en": "{region}’s {date} Picks: Goblin Filming Location·Jeongdongjin Station",
+      "zh": "{region}市公布 {date}推荐景点：鬼怪取景地·正东津站",
+      "ja": "{region}市、{date}のおすすめに「トッケビのロケ地·正東津駅」"
+    }
+  },
+  "강릉해경, 주말 동해안 높은 파도에 연안 안전 비상… '주의보' 발령": {
+    "en": "Gangneung Coast Guard Issues Weekend High Surf Advisory for the East Coast",
+    "zh": "江陵海警就周末东海岸大浪发布安全预警",
+    "ja": "江陵海洋警察、週末の東海岸に高波注意報",
+    "tpl": {
+      "ko": "{region}해경, 주말 동해안 높은 파도에 연안 안전 비상… '주의보' 발령",
+      "en": "{region} Coast Guard Issues Weekend High Surf Advisory for the East Coast",
+      "zh": "{region}海警就周末东海岸大浪发布安全预警",
+      "ja": "{region}海洋警察、週末の東海岸に高波注意報"
+    }
+  },
+  "주말 동해안에 강풍과 높은 파도가 예고되면서 해안가 안전사고에 비상이 걸렸다. 강릉해양경찰서가 관광객과 낚시객의 추락·고립·익수 사고 등을 예방하기 위해 연안 안전사고 위험예보제 ‘주의보’를 발령했다.": {
+    "en": "Strong winds and high waves are forecast along the east coast this weekend. The Gangneung Coast Guard issued a coastal safety advisory to help prevent visitors and anglers from experiencing falls·stranding·drowning.",
+    "zh": "预计周末东海岸将出现强风和大浪。江陵海洋警察署发布沿岸安全预警，提醒游客及垂钓者防范坠落·受困·溺水。",
+    "ja": "週末の東海岸では強風と高波が予想されています。江陵海洋警察署は観光客や釣り人の転落·孤立·溺水を防ぐため、沿岸事故の注意報を発表しました。",
+    "tpl": {
+      "ko": "주말 동해안에 강풍과 높은 파도가 예고되면서 해안가 안전사고에 비상이 걸렸다. {region}해양경찰서가 관광객과 낚시객의 추락·고립·익수 사고 등을 예방하기 위해 연안 안전사고 위험예보제 ‘주의보’를 발령했다.",
+      "en": "Strong winds and high waves are forecast along the east coast this weekend. The {region} Coast Guard issued a coastal safety advisory to help prevent visitors and anglers from experiencing falls·stranding·drowning.",
+      "zh": "预计周末东海岸将出现强风和大浪。{region}海洋警察署发布沿岸安全预警，提醒游客及垂钓者防范坠落·受困·溺水。",
+      "ja": "週末の東海岸では強風と高波が予想されています。{region}海洋警察署は観光客や釣り人の転落·孤立·溺水を防ぐため、沿岸事故の注意報を発表しました。"
+    }
+  },
+  "강원신문 ·": {
+    "en": "Gangwon Sinmun ·",
+    "zh": "江原新闻 ·",
+    "ja": "江原新聞 ·"
+  },
+  ": 강원도민일보·강원신문 RSS": {
+    "en": ": Gangwon Domin Ilbo·Gangwon Sinmun RSS",
+    "zh": "：江原道民日报·江原新闻 RSS",
+    "ja": "：江原道民日報·江原新聞 RSS"
+  },
+  "장날": {
+    "en": "Market Days",
+    "zh": "开市日期",
+    "ja": "市の開催日"
+  },
+  "상설(매일)": {
+    "en": "Permanent (Daily)",
+    "zh": "常设（每日营业）",
+    "ja": "常設（毎日）"
+  },
+  "대표 먹거리·품목": {
+    "en": "Signature Foods·Products",
+    "zh": "招牌美食·商品",
+    "ja": "名物グルメ·商品"
+  },
+  "시장 안 가게": {
+    "en": "Shops in the Market",
+    "zh": "市场内店铺",
+    "ja": "市場内の店舗"
+  },
+  "🍗 닭강정": {
+    "en": "🍗 Dakgangjeong (Sweet Crispy Chicken)",
+    "zh": "🍗 韩式甜酱脆皮鸡（Dakgangjeong）",
+    "ja": "🍗 タッカンジョン（甘辛唐揚げ）"
+  },
+  "순한맛·매운맛·반반 닭강정, 후라이드": {
+    "en": "Mild·spicy·half-and-half Dakgangjeong, plain fried chicken",
+    "zh": "原味甜酱·辣味·双拼脆皮鸡、原味炸鸡",
+    "ja": "甘口·辛口·ハーフ＆ハーフのタッカンジョン、フライドチキン"
+  },
+  "50년 전통, 아몬드·땅콩 토핑, 3번 출입구 인근, 포장 회전율 빠름": {
+    "en": "50 years in business, almond·peanut toppings, near Entrance 3, quick takeaway service",
+    "zh": "经营 50 年，配杏仁·花生，靠近 3 号入口，打包出餐快",
+    "ja": "創業50年、アーモンド·ピーナッツがけ、3番入口近く、持ち帰りの提供が早い",
+    "tpl": {
+      "ko": "{date} 전통, 아몬드·땅콩 토핑, {n}번 출입구 인근, 포장 회전율 빠름",
+      "en": "{date} in business, almond·peanut toppings, near Entrance {n}, quick takeaway service",
+      "zh": "经营 {date}，配杏仁·花生，靠近 {n} 号入口，打包出餐快",
+      "ja": "創業{date}、アーモンド·ピーナッツがけ、{n}番入口近く、持ち帰りの提供が早い"
+    }
+  },
+  "명성 닭강정 본점": {
+    "en": "Myeongseong Dakgangjeong Main Store",
+    "zh": "明成 Dakgangjeong 总店",
+    "ja": "ミョンソン・タッカンジョン本店"
+  },
+  "전통 시장식 양념 닭강정": {
+    "en": "Traditional market-style glazed Dakgangjeong",
+    "zh": "传统市场风味裹酱脆皮鸡",
+    "ja": "昔ながらの市場風タレ付きタッカンジョン"
+  },
+  "닭강정 골목 터줏대감, 오후 늦게까지 영업해 야식 포장 용이": {
+    "en": "A long-established shop in Dakgangjeong Alley. Open into the evening for late-night takeaway.",
+    "zh": "脆皮鸡街上的老店，营业到傍晚后，适合打包当宵夜。",
+    "ja": "タッカンジョン横丁の老舗。夕方遅くまで営業しており、夜食の持ち帰りに便利です。"
+  },
+  "강릉만복래닭강정": {
+    "en": "Gangneung Manbokrae Dakgangjeong",
+    "zh": "江陵 Manbokrae 韩式脆皮鸡",
+    "ja": "江陵マンボンネ・タッカンジョン"
+  },
+  "중앙시장2길 위치, 깔끔한 맛, 매주 수요일 휴무": {
+    "en": "On Jungangsijang 2-gil. Light, balanced flavor. Closed Wednesdays.",
+    "zh": "位于中央市场 2 街，口味清爽，每周三休息。",
+    "ja": "中央市場2ギルにあり、すっきりした味わい。水曜定休。",
+    "tpl": {
+      "ko": "{place} 위치, 깔끔한 맛, 매주 수요일 휴무",
+      "en": "On {place}. Light, balanced flavor. Closed Wednesdays.",
+      "zh": "位于{place}，口味清爽，每周三休息。",
+      "ja": "{place}にあり、すっきりした味わい。水曜定休。"
+    }
+  },
+  "중앙닭강정": {
+    "en": "Jungang Dakgangjeong",
+    "zh": "中央 Dakgangjeong",
+    "ja": "中央タッカンジョン"
+  },
+  "금성로13번길 먹거리 골목 중심, 영업시간 유동적(낮 방문 권장)": {
+    "en": "In the heart of the food alley on Geumseong-ro 13beon-gil. Hours vary (daytime visits recommended).",
+    "zh": "位于锦城路 13 番街美食巷中心，营业时间不固定（建议白天前往）。",
+    "ja": "錦城路13番ギルのグルメ横丁の中心。営業時間は変動します（昼の来店がおすすめ）。",
+    "tpl": {
+      "ko": "{place} 먹거리 골목 중심, 영업시간 유동적(낮 방문 권장)",
+      "en": "In the heart of the food alley on {place}. Hours vary (daytime visits recommended).",
+      "zh": "位于{place}美食巷中心，营业时间不固定（建议白天前往）。",
+      "ja": "{place}のグルメ横丁の中心。営業時間は変動します（昼の来店がおすすめ）。"
+    }
+  },
+  "🍢 길거리 간식": {
+    "en": "🍢 Street Snacks",
+    "zh": "🍢 街头小吃",
+    "ja": "🍢 屋台のおやつ"
+  },
+  "강릉수제어묵고로케": {
+    "en": "Gangneung Handmade Fish Cake Croquettes",
+    "zh": "江陵手工鱼糕可乐饼",
+    "ja": "江陵手作りおでんコロッケ"
+  },
+  "어묵고로케 (치즈·땡초·고구마·김치·단팥)": {
+    "en": "Fish cake croquettes (cheese·hot chili·sweet potato·kimchi·sweet red bean)",
+    "zh": "鱼糕可乐饼（芝士·辣椒·红薯·泡菜·红豆沙）",
+    "ja": "おでんコロッケ（チーズ·激辛唐辛子·さつまいも·キムチ·あんこ）"
+  },
+  "쫄깃한 어묵 반죽, 치즈·땡초 인기, 테이크아웃 전용": {
+    "en": "Chewy fish cake dough. Cheese·hot chili are popular. Takeaway only.",
+    "zh": "鱼糕外皮有嚼劲，芝士·辣椒口味人气高，仅供外带。",
+    "ja": "弾力のある魚のすり身生地。チーズ·激辛唐辛子が人気。持ち帰り専門。"
+  },
+  "월화김치말이삼겹살": {
+    "en": "Wolhwa Kimchi Pork Belly Rolls",
+    "zh": "月花泡菜五花肉卷",
+    "ja": "月花キムチサムギョプサル巻き"
+  },
+  "김치말이삼겹살 (김치·양배추·깻잎·치즈)": {
+    "en": "Kimchi pork belly rolls (kimchi·cabbage·perilla leaf·cheese)",
+    "zh": "泡菜五花肉卷（泡菜·卷心菜·紫苏叶·芝士）",
+    "ja": "キムチサムギョプサル巻き（キムチ·キャベツ·エゴマの葉·チーズ）"
+  },
+  "철판 즉석 구이, 식기 전에 현장에서 바로 먹는 것을 추천": {
+    "en": "Griddled to order. Best eaten on the spot while hot.",
+    "zh": "铁板现做，建议趁热现场吃。",
+    "ja": "鉄板で焼きたてを提供。冷めないうちにその場で食べるのがおすすめ。"
+  },
+  "강릉사임당오징어순대": {
+    "en": "Gangneung Saimdang Ojingeo Sundae",
+    "zh": "江陵师任堂鱿鱼米肠",
+    "ja": "江陵師任堂イカスンデ"
+  },
+  "누룽지 오징어순대, 계란물 오징어순대, 오순카츠": {
+    "en": "Crispy-rice stuffed squid, egg-battered stuffed squid, and stuffed squid cutlets",
+    "zh": "锅巴鱿鱼米肠、蛋液煎鱿鱼米肠、炸鱿鱼米肠排",
+    "ja": "おこげ付きイカスンデ、卵衣のイカスンデ、イカスンデカツ"
+  },
+  "메인 먹거리 골목 위치, 바삭한 찹쌀 누룽지 시그니처": {
+    "en": "On the main food alley. The signature item features crispy glutinous rice.",
+    "zh": "位于主美食巷，招牌是香脆糯米锅巴。",
+    "ja": "メインのグルメ横丁にあり、カリッとしたもち米のおこげが名物。"
+  },
+  "모자호떡": {
+    "en": "Moja Hotteok",
+    "zh": "Moja 韩式糖饼",
+    "ja": "モジャ・ホットク"
+  },
+  "아이스크림 호떡, 치즈 호떡": {
+    "en": "Ice cream hotteok, cheese hotteok",
+    "zh": "冰淇淋糖饼、芝士糖饼",
+    "ja": "アイスクリームホットク、チーズホットク"
+  },
+  "달콤한 디저트 간식, 저녁 8시 30분까지 운영": {
+    "en": "Sweet dessert snacks. Open until 8:30 PM.",
+    "zh": "甜点小吃，营业至 20:30。",
+    "ja": "甘いデザート系のおやつ。20:30まで営業。",
+    "tpl": {
+      "ko": "달콤한 디저트 간식, {time}까지 운영",
+      "en": "Sweet dessert snacks. Open until {time}.",
+      "zh": "甜点小吃，营业至 {time}。",
+      "ja": "甘いデザート系のおやつ。{time}まで営業。"
+    }
+  },
+  "놀랄호떡 군만두": {
+    "en": "Nollal Hotteok & Fried Dumplings",
+    "zh": "Nollal 韩式糖饼和煎饺",
+    "ja": "ノルラル・ホットクと焼き餃子"
+  },
+  "아이스크림 호떡, 모짜렐라 치즈 호떡, 군만두": {
+    "en": "Ice cream hotteok, mozzarella hotteok, pan-fried dumplings",
+    "zh": "冰淇淋糖饼、马苏里拉芝士糖饼、煎饺",
+    "ja": "アイスクリームホットク、モッツァレラホットク、焼き餃子"
+  },
+  "호떡과 군만두를 함께 판매해 단짠 조합으로 인기": {
+    "en": "Hotteok and pan-fried dumplings make a popular sweet-and-savory combo.",
+    "zh": "糖饼配煎饺，甜咸搭配人气高。",
+    "ja": "ホットクと焼き餃子の甘じょっぱい組み合わせが人気。"
+  },
+  "강릉중화짬뽕빵": {
+    "en": "Gangneung Junghwa Jjamppong Bread",
+    "zh": "江陵中华辣海鲜面包",
+    "ja": "江陵中華チャンポンパン"
+  },
+  "불짬뽕빵, 크림짬뽕빵, 고추잡채소보루, 대파마라빵": {
+    "en": "Fiery jjamppong bread, creamy jjamppong bread, pepper stir-fry streusel buns, mala scallion bread",
+    "zh": "火辣海鲜面包、奶油海鲜面包、青椒炒肉酥皮面包、葱香麻辣面包",
+    "ja": "激辛チャンポンパン、クリームチャンポンパン、ピーマン炒めそぼろパン、長ねぎ麻辣パン"
+  },
+  "정오(12시) 오픈, 재료 소진 시 조기 마감(낮 방문 권장)": {
+    "en": "Opens at noon (12 PM). May close early when sold out (daytime visits recommended).",
+    "zh": "中午（12:00）开门，售罄可能提前打烊（建议白天前往）。",
+    "ja": "正午（12時）開店。売り切れ次第早じまいする場合あり（昼の来店がおすすめ）。",
+    "tpl": {
+      "ko": "{time} 오픈, 재료 소진 시 조기 마감(낮 방문 권장)",
+      "en": "Opens at {time}. May close early when sold out (daytime visits recommended).",
+      "zh": "{time}开门，售罄可能提前打烊（建议白天前往）。",
+      "ja": "{time}開店。売り切れ次第早じまいする場合あり（昼の来店がおすすめ）。"
+    }
+  },
+  "팡파미유 중앙시장점": {
+    "en": "Pain Famille, Jungang Market Branch",
+    "zh": "Pain Famille 中央市场店",
+    "ja": "パンファミーユ 中央市場店"
+  },
+  "육쪽 마늘빵, 마농바게트": {
+    "en": "Six-segment garlic bread, Manon baguette",
+    "zh": "六瓣蒜香面包、Manon 法棍",
+    "ja": "6つ切りガーリックパン、マノンバゲット"
+  },
+  "오전 11시~오후 3시 영업(짧은 영업시간), 수요일 휴무": {
+    "en": "Open 11 AM~3 PM (limited hours). Closed Wednesdays.",
+    "zh": "营业时间 11:00~15:00（时间较短），周三休息。",
+    "ja": "11:00~15:00営業（短時間営業）、水曜定休。",
+    "tpl": {
+      "ko": "{time} 영업(짧은 영업시간), 수요일 휴무",
+      "en": "Open {time} (limited hours). Closed Wednesdays.",
+      "zh": "营业时间 {time}（时间较短），周三休息。",
+      "ja": "{time}営業（短時間営業）、水曜定休。"
+    }
+  },
+  "팡파미유성남마늘빵전문점": {
+    "en": "Pain Famille Seongnam Garlic Bread Shop",
+    "zh": "Pain Famille 城南蒜香面包专门店",
+    "ja": "パンファミーユ 城南ガーリックパン専門店"
+  },
+  "마늘빵": {
+    "en": "Garlic Bread",
+    "zh": "蒜香面包",
+    "ja": "ガーリックパン"
+  },
+  "성남동 시장 구역 내 위치, 포장·선물용 적합, 영업 여부 사전 확인 권장": {
+    "en": "In Seongnam-dong’s market area. Good for takeaway·gifts. Check opening hours before visiting.",
+    "zh": "位于城南洞市场区，适合外带·送礼，建议提前确认是否营业。",
+    "ja": "城南洞の市場エリアにあり、持ち帰り·お土産にぴったり。営業は事前確認がおすすめ。",
+    "tpl": {
+      "ko": "{place} 시장 구역 내 위치, 포장·선물용 적합, 영업 여부 사전 확인 권장",
+      "en": "In {place}’s market area. Good for takeaway·gifts. Check opening hours before visiting.",
+      "zh": "位于{place}市场区，适合外带·送礼，建议提前确认是否营业。",
+      "ja": "{place}の市場エリアにあり、持ち帰り·お土産にぴったり。営業は事前確認がおすすめ。"
+    }
+  },
+  "🍲 한 끼 식사": {
+    "en": "🍲 Meals",
+    "zh": "🍲 正餐",
+    "ja": "🍲 食事"
+  },
+  "광덕식당 중앙시장점": {
+    "en": "Gwangdeok Restaurant, Jungang Market Branch",
+    "zh": "光德食堂中央市场店",
+    "ja": "光徳食堂 中央市場店"
+  },
+  "소머리국밥, 순대국밥, 소순이": {
+    "en": "Beef head soup with rice, Sundae soup with rice, mixed beef and Sundae soup",
+    "zh": "牛头肉汤饭、米肠汤饭、牛头肉米肠汤饭",
+    "ja": "牛頭肉クッパ、スンデクッパ、牛頭肉とスンデのクッパ"
+  },
+  "소머리국밥 골목 대표, 오전 7시 오픈(아침 식사 가능), 화요일 휴무": {
+    "en": "A local favorite on beef head soup alley. Opens at 7 AM for breakfast. Closed Tuesdays.",
+    "zh": "牛头肉汤饭街的代表店，早上 7 点营业，可吃早餐，周二休息。",
+    "ja": "牛頭肉クッパ横丁の代表店。朝7時開店で朝食にも。火曜定休。",
+    "tpl": {
+      "ko": "소머리국밥 골목 대표, {time} 오픈(아침 식사 가능), 화요일 휴무",
+      "en": "A local favorite on beef head soup alley. Opens at {time} for breakfast. Closed Tuesdays.",
+      "zh": "牛头肉汤饭街的代表店，{time}营业，可吃早餐，周二休息。",
+      "ja": "牛頭肉クッパ横丁の代表店。{time}開店で朝食にも。火曜定休。"
+    }
+  },
+  "성남칼국수": {
+    "en": "Seongnam Kalguksu",
+    "zh": "城南刀切面",
+    "ja": "城南カルグクス"
+  },
+  "장칼국수, 칼국수, 칼비빔국수": {
+    "en": "Spicy Jangkalguksu, Kalguksu noodle soup, spicy mixed knife-cut noodles",
+    "zh": "辣酱刀切面、清汤刀切面、辣拌刀切面",
+    "ja": "チャンカルグクス、カルグクス、ピリ辛混ぜカルグクス"
+  },
+  "가성비 로컬 식당, 점심 피크 대기 있음, 현금·계좌이체 위주": {
+    "en": "Good-value local diner. Expect a wait at peak lunch hours. Mainly cash·bank transfer.",
+    "zh": "实惠的本地餐馆，午餐高峰需排队，主要收现金·银行转账。",
+    "ja": "手頃な地元の食堂。昼のピークは待ち時間あり。支払いは主に現金·振込。"
+  },
+  "불개미식당": {
+    "en": "Bulgaemi Restaurant",
+    "zh": "Bulgaemi 食堂",
+    "ja": "プルゲミ食堂"
+  },
+  "한식 메뉴": {
+    "en": "Korean Dishes",
+    "zh": "韩餐",
+    "ja": "韓国料理"
+  },
+  "성남동 구역, 오전 10시~저녁 8시 30분 연중무휴": {
+    "en": "In Seongnam-dong. Open year-round, 10 AM~8:30 PM.",
+    "zh": "位于城南洞，全年无休，10:00~20:30 营业。",
+    "ja": "城南洞エリア。10:00~20:30、年中無休。",
+    "tpl": {
+      "ko": "{place} 구역, {time} 연중무휴",
+      "en": "In {place}. Open year-round, {time}.",
+      "zh": "位于{place}，全年无休，{time} 营业。",
+      "ja": "{place}エリア。{time}、年中無休。"
+    }
+  },
+  "🐟 지하 어시장": {
+    "en": "🐟 Underground Fish Market",
+    "zh": "🐟 地下鱼市场",
+    "ja": "🐟 地下鮮魚市場"
+  },
+  "원조소문난무침회": {
+    "en": "Wonjo Somunnan Muchimhoe",
+    "zh": "Wonjo Somunnan 凉拌生鱼店",
+    "ja": "元祖ソムンナン・ムチムフェ"
+  },
+  "무침회": {
+    "en": "Spicy Raw Fish Salad",
+    "zh": "辣拌生鱼",
+    "ja": "刺身のピリ辛和え"
+  },
+  "중앙시장1길 1층, 주말 오전 10시~밤 9시 운영, 저녁 안주 포장 적합": {
+    "en": "Ground floor on Jungangsijang 1-gil. Open weekends 10 AM~9 PM. Good for takeaway with evening drinks.",
+    "zh": "中央市场 1 街一楼，周末 10:00~21:00 营业，适合打包作晚间下酒菜。",
+    "ja": "中央市場1ギルの1階。週末は10:00~21:00営業。晩酌用の持ち帰りに便利。",
+    "tpl": {
+      "ko": "{place} {n}층, 주말 {time} 운영, 저녁 안주 포장 적합",
+      "en": "Floor {n} on {place}. Open weekends {time}. Good for takeaway with evening drinks.",
+      "zh": "{place} {n} 楼，周末 {time} 营业，适合打包作晚间下酒菜。",
+      "ja": "{place}の{n}階。週末は{time}営業。晩酌用の持ち帰りに便利。"
+    }
+  },
+  "칼언니횟집": {
+    "en": "Kaleonni Raw Fish Shop",
+    "zh": "Kaleonni 生鱼片店",
+    "ja": "カルオンニ刺身店"
+  },
+  "모둠회 세트 (광어·우럭·오징어·제철 회)": {
+    "en": "Assorted sashimi set (flounder·rockfish·squid·seasonal fish)",
+    "zh": "什锦生鱼片套餐（比目鱼·石斑鲉·鱿鱼·时令鱼）",
+    "ja": "刺身盛り合わせ（ヒラメ·クロソイ·イカ·旬の魚）"
+  },
+  "지하 회센터 포장 전문, 보냉 포장 지원": {
+    "en": "Takeaway specialist in the underground sashimi hall. Insulated packaging available.",
+    "zh": "地下生鱼片区的外带专门店，可提供保冷包装。",
+    "ja": "地下刺身センターの持ち帰り専門店。保冷包装対応。"
+  },
+  "고고횟집": {
+    "en": "Gogo Raw Fish Shop",
+    "zh": "Gogo 生鱼片店",
+    "ja": "ゴゴ刺身店"
+  },
+  "지하 어시장 9·10호, 주말 오전 9시~밤 9시 운영": {
+    "en": "Underground fish market stalls 9·10. Open weekends 9 AM~9 PM.",
+    "zh": "地下鱼市场 9·10 号摊位，周末 09:00~21:00 营业。",
+    "ja": "地下鮮魚市場9·10号。週末は09:00~21:00営業。",
+    "tpl": {
+      "ko": "지하 어시장 {n}호, 주말 {time} 운영",
+      "en": "Underground fish market stalls {n}. Open weekends {time}.",
+      "zh": "地下鱼市场 {n} 号摊位，周末 {time} 营业。",
+      "ja": "地下鮮魚市場{n}号。週末は{time}営業。"
+    }
+  },
+  "대게특별시": {
+    "en": "Daege Teukbyeolsi",
+    "zh": "Daege Teukbyeolsi 雪蟹店",
+    "ja": "テゲ特別市"
+  },
+  "대게 찜": {
+    "en": "Steamed Snow Crab",
+    "zh": "清蒸雪蟹",
+    "ja": "ズワイガニの蒸し物"
+  },
+  "수산 코너 중량별 시세 판매, 손질·찜 포장 및 배달 위주": {
+    "en": "Seafood section. Market price by weight. Mainly cleaned·steamed crab for takeaway and delivery.",
+    "zh": "位于水产区，按重量以市价出售，主要提供处理·蒸制后的外带及配送。",
+    "ja": "水産コーナーで重さに応じた時価販売。下処理·蒸し調理の持ち帰りと配達が中心。"
+  },
+  "4월 (2026년 4/4~4/11)": {
+    "en": "April (Apr 4~11, 2026)",
+    "zh": "4 月（2026 年 4/4~4/11）",
+    "ja": "4月（2026年4/4~4/11）",
+    "tpl": {
+      "ko": "{n}월 ({date})",
+      "en": "{n} ({date})",
+      "zh": "{n} 月（{date}）",
+      "ja": "{n}月（{date}）"
+    }
+  },
+  "강릉 경포벚꽃축제": {
+    "en": "Gangneung Gyeongpo Cherry Blossom Festival",
+    "zh": "江陵镜浦樱花节",
+    "ja": "江陵鏡浦桜祭り",
+    "tpl": {
+      "ko": "{region} 경포벚꽃축제",
+      "en": "{region} Gyeongpo Cherry Blossom Festival",
+      "zh": "{region}镜浦樱花节",
+      "ja": "{region}鏡浦桜祭り"
+    }
+  },
+  "물꼬기키즈카페": {
+    "en": "Mulkko-gi Kids Cafe",
+    "zh": "Mulkko-gi 儿童咖啡馆",
+    "ja": "ムルッコギ・キッズカフェ"
+  },
+  "만동제과": {
+    "en": "Mandong Bakery",
+    "zh": "Mandong 烘焙坊",
+    "ja": "マンドン製菓"
+  },
+  "강릉 주간 날씨": {
+    "en": "Gangneung Weekly Weather",
+    "zh": "江陵一周天气",
+    "ja": "江陵の週間天気",
+    "tpl": {
+      "ko": "{region} 주간 날씨",
+      "en": "{region} Weekly Weather",
+      "zh": "{region}一周天气",
+      "ja": "{region}の週間天気"
+    }
+  },
+  "위 WHERE 에서 지역을 바꾸면 그 지역 날씨가 나와요.": {
+    "en": "Change the area in WHERE above to see its forecast.",
+    "zh": "在上方 WHERE 切换地区，即可查看当地天气。",
+    "ja": "上のWHEREでエリアを変更すると、その地域の天気が表示されます。"
+  },
+  "📍 지금 위치를 찾는 중이에요… (최대 15초)": {
+    "en": "📍 Finding your location… (up to 15 seconds)",
+    "zh": "📍 正在定位…（最多 15 秒）",
+    "ja": "📍 現在地を取得中…（最大15秒）",
+    "tpl": {
+      "ko": "📍 지금 위치를 찾는 중이에요… (최대 {n}초)",
+      "en": "📍 Finding your location… (up to {n} seconds)",
+      "zh": "📍 正在定位…（最多 {n} 秒）",
+      "ja": "📍 現在地を取得中…（最大{n}秒）"
+    }
+  },
+  "강릉샌드 본점": {
+    "en": "Gangneung Sand Main Store",
+    "zh": "Gangneung Sand 总店",
+    "ja": "江陵サンド本店"
+  },
+  "안목 커피거리": {
+    "en": "Anmok Coffee Street",
+    "zh": "安木咖啡街",
+    "ja": "安木コーヒー通り"
+  },
+  "연곡 부연동": {
+    "en": "Buyeondong, Yeongok",
+    "zh": "连谷釜渊洞",
+    "ja": "連谷の釜淵洞"
+  },
+  "연곡 소금강": {
+    "en": "Sogeumgang, Yeongok",
+    "zh": "连谷小金刚",
+    "ja": "連谷の小金剛"
+  },
+  "안인~정동진": {
+    "en": "Anin~Jeongdongjin",
+    "zh": "安仁~正东津",
+    "ja": "安仁~正東津"
+  },
+  "성산 어흘리": {
+    "en": "Eoheul-ri, Seongsan",
+    "zh": "城山於屹里",
+    "ja": "城山の於屹里"
+  },
+  "왕산 대기리": {
+    "en": "Daegi-ri, Wangsan",
+    "zh": "旺山大基里",
+    "ja": "旺山の大基里"
+  },
+  "진고개": {
+    "en": "Jingogae Pass",
+    "zh": "珍古介山口",
+    "ja": "チンゴゲ峠"
+  },
+  "사근진": {
+    "en": "Sageunjin",
+    "zh": "沙斤津",
+    "ja": "沙斤津"
+  },
+  "남항진": {
+    "en": "Namhangjin",
+    "zh": "南项津",
+    "ja": "南項津"
+  },
+  "중앙시장": {
+    "en": "Jungang Market",
+    "zh": "中央市场",
+    "ja": "中央市場"
+  },
+  "영진": {
+    "en": "Yeongjin",
+    "zh": "领津",
+    "ja": "領津"
+  },
+  "강문": {
+    "en": "Gangmun",
+    "zh": "江门",
+    "ja": "江門"
+  },
+  "옥천동": {
+    "en": "Okcheon-dong",
+    "zh": "玉川洞",
+    "ja": "玉川洞"
+  },
+  "임당동": {
+    "en": "Imdang-dong",
+    "zh": "林塘洞",
+    "ja": "林塘洞"
+  },
+  "송정": {
+    "en": "Songjeong",
+    "zh": "松亭",
+    "ja": "松亭"
+  },
+  "강남동": {
+    "en": "Gangnam-dong",
+    "zh": "江南洞",
+    "ja": "江南洞"
+  },
+  "홍제동": {
+    "en": "Hongje-dong",
+    "zh": "洪济洞",
+    "ja": "洪済洞"
+  },
+  "입암동": {
+    "en": "Ipam-dong",
+    "zh": "笠岩洞",
+    "ja": "笠岩洞"
+  },
+  "입암": {
+    "en": "Ipam",
+    "zh": "笠岩",
+    "ja": "笠岩"
+  },
+  "명주동": {
+    "en": "Myeongju-dong",
+    "zh": "溟州洞",
+    "ja": "溟州洞"
+  },
+  "성덕": {
+    "en": "Seongdeok",
+    "zh": "城德",
+    "ja": "城徳"
+  },
+  "안현": {
+    "en": "Anhyeon",
+    "zh": "雁岘",
+    "ja": "雁峴"
+  },
+  "홍제": {
+    "en": "Hongje",
+    "zh": "洪济",
+    "ja": "洪済"
+  },
+  "용강": {
+    "en": "Yonggang",
+    "zh": "龙冈",
+    "ja": "龍岡"
+  },
+  "금학동": {
+    "en": "Geumhak-dong",
+    "zh": "锦鹤洞",
+    "ja": "錦鶴洞"
+  },
+  "주문진 교항리": {
+    "en": "Gyohang-ri, Jumunjin",
+    "zh": "注文津桥项里",
+    "ja": "注文津の橋項里"
+  },
+  "구정면": {
+    "en": "Gujeong-myeon",
+    "zh": "邱井面",
+    "ja": "邱井面"
+  },
+  "남항진 솔바람다리": {
+    "en": "Solbaram Bridge, Namhangjin",
+    "zh": "南项津松风桥",
+    "ja": "南項津ソルバラム橋"
+  },
+  "닭강정": {
+    "en": "Dakgangjeong (Sweet Crispy Chicken)",
+    "zh": "韩式甜酱脆皮鸡（Dakgangjeong）",
+    "ja": "タッカンジョン（甘辛唐揚げ）"
+  },
+  "감자전": {
+    "en": "Gamjajeon (Potato Pancake)",
+    "zh": "韩式土豆煎饼（Gamjajeon）",
+    "ja": "カムジャジョン（じゃがいものチヂミ）"
+  },
+  "모둠회": {
+    "en": "Assorted Sashimi",
+    "zh": "生鱼片拼盘",
+    "ja": "刺身盛り合わせ"
+  },
+  "사근진해변 무지개 방파제": {
+    "en": "Rainbow Breakwater, Sageunjin Beach",
+    "zh": "沙斤津海滩彩虹防波堤",
+    "ja": "沙斤津ビーチの虹色防波堤"
+  },
+  "점포별 상이": {
+    "en": "Varies by Shop",
+    "zh": "因店而异",
+    "ja": "店舗によって異なります"
+  },
+  "배니닭강정": {
+    "en": "Baeni Dakgangjeong",
+    "zh": "Baeni 韩式脆皮鸡",
+    "ja": "ペニ・タッカンジョン"
+  },
+  "활어회": {
+    "en": "Live Fish Sashimi",
+    "zh": "活鱼生鱼片",
+    "ja": "活魚の刺身"
+  },
+  "명경막국수": {
+    "en": "Myeonggyeong Makguksu",
+    "zh": "Myeonggyeong 荞麦冷面",
+    "ja": "ミョンギョン・マッククス"
+  },
+  "경포 가시연습지": {
+    "en": "Gyeongpo Prickly Water Lily Wetland",
+    "zh": "镜浦芡实湿地",
+    "ja": "鏡浦オニバス湿地"
+  },
+  "옛날초당순두부": {
+    "en": "Yetnal Chodang Soft Tofu",
+    "zh": "Yetnal 草堂嫩豆腐",
+    "ja": "イェンナル草堂スンドゥブ"
+  },
+  "경포호수광장": {
+    "en": "Gyeongpo Lake Plaza",
+    "zh": "镜浦湖广场",
+    "ja": "鏡浦湖広場"
+  },
+  "태백산맥식당": {
+    "en": "Taebaek Sanmaek Restaurant",
+    "zh": "太白山脉食堂",
+    "ja": "太白山脈食堂"
+  },
+  "닭강정은 미리 사서 숙소 야식으로. 온누리상품권 가맹점이 많다. 지하 회센터는 현지인이 많이 가요. 활어를 사서 옆 식당에 상차림비만 내고 먹어요.": {
+    "en": "Pick up Dakgangjeong early for a late-night snack back at your room. Many shops accept Onnuri gift certificates. Locals frequent the underground sashimi hall. Buy live fish and eat it at a neighboring restaurant for a table service fee.",
+    "zh": "提前买好甜酱脆皮鸡，带回住处当宵夜。许多店接受 Onnuri 礼券。当地人常去地下生鱼片区。买好活鱼后，到旁边的餐馆付餐位服务费就能吃。",
+    "ja": "タッカンジョンは早めに買って宿で夜食に。オンヌリ商品券が使える店も多く、地下刺身センターは地元客でにぎわいます。活魚を買い、隣の食堂で席料を払えばその場で食べられます。"
+  },
+  "굴리아케이크": {
+    "en": "Gulia Cake",
+    "zh": "Gulia 蛋糕",
+    "ja": "グリアケーキ"
+  },
+  "달떡볶이": {
+    "en": "Dal Tteokbokki",
+    "zh": "Dal 韩式辣炒年糕",
+    "ja": "タル・トッポッキ"
+  },
+  "강릉 중화짬뽕빵": {
+    "en": "Gangneung Junghwa Jjamppong Bread",
+    "zh": "江陵中华辣海鲜面包",
+    "ja": "江陵中華チャンポンパン"
+  },
+  "두에시스": {
+    "en": "Duesis",
+    "zh": "Duesis",
+    "ja": "ドゥエシス"
+  }
+}

@@ -4885,8 +4885,8 @@ function tile(p){
   const credit = ph ? String(ph.credit||"").replace(/\s*·\s*공공누리.*$/,"").replace(/^사진:\s*/,"") : "";
   return `<article class="tile" id="card-${esc(p.id)}">
     <button type="button" class="tmain" data-detail="p:${esc(p.id)}" aria-label="${esc(p.name)} 자세히 보기">
-      <span class="tph"><span class="te" aria-hidden="true">${catEmoji(p.cat)}</span>${ph ? `<img src="${esc(ph.url)}" alt="" loading="lazy" onerror="this.nextElementSibling&&this.nextElementSibling.remove();this.remove()"><small class="tcr">${esc(credit)}</small>` : `<small class="tnone">사진 준비 중</small>`}</span>
-      <span class="tt"><span class="tnr"><b>${esc(p.name)}</b>${curMark(p)}${cfMark(p)}${(MYPOS && p.lat) ? `<span class="tdist">${medKm(kmLine(MYPOS, p))}</span>` : ""}</span>${p.addr ? `<span class="taddr">${esc(String(p.addr).replace(/^강원(특별자치)?도\s*/,""))}</span>` : ""}<span class="tm">${(()=>{ const o = s.cls==="ok" && isToday() ? openNow(p) : null; return o && !o.always ? `<span class="pill ${o.open ? (o.soon ? "check" : "ok") : "closed"}">${esc(o.label)}</span>` : `<span class="pill ${s.cls}">${esc(s.label)}</span>`; })()}<span class="ta">${esc(p.area||"")}</span></span></span>
+      <span class="tph"><span class="te" aria-hidden="true">${catEmoji(p.cat)}</span>${ph ? `<img src="${esc(ph.url)}" alt="" loading="lazy" onerror="this.nextElementSibling&&this.nextElementSibling.remove();this.remove()"><small class="tcr" data-noi18n>${esc(credit)}</small>` : `<small class="tnone">사진 준비 중</small>`}</span>
+      <span class="tt"><span class="tnr"><b>${esc(p.name)}</b>${curMark(p)}${cfMark(p)}${(MYPOS && p.lat) ? `<span class="tdist">${medKm(kmLine(MYPOS, p))}</span>` : ""}</span>${p.addr ? `<span class="taddr" data-noi18n>${esc(String(p.addr).replace(/^강원(특별자치)?도\s*/,""))}</span>` : ""}<span class="tm">${(()=>{ const o = s.cls==="ok" && isToday() ? openNow(p) : null; return o && !o.always ? `<span class="pill ${o.open ? (o.soon ? "check" : "ok") : "closed"}">${esc(o.label)}</span>` : `<span class="pill ${s.cls}">${esc(s.label)}</span>`; })()}<span class="ta">${esc(p.area||"")}</span></span></span>
     </button>
     <span class="tov">
       <button type="button" class="${fav?"on ":""}tfav" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav?"찜 해제":"찜하기"}">${fav?ICO.heartOn:ICO.heart}</button>
@@ -4909,7 +4909,7 @@ function card(p, opt = {}){
       <dt>운영</dt><dd>${esc(p.hours)}</dd>
       <dt>휴무</dt><dd>${(p.closed||[]).length ? p.closed.map(d=>WD[d]).join("·")+"요일" + (p.closedNote?` <span class="meta">(${esc(p.closedNote)})</span>`:"") : (p.closedNote ? esc(p.closedNote) : "연중무휴")}</dd>
       <dt>요금</dt><dd>${esc(p.fee)}</dd>
-      ${p.addr?`<dt>주소</dt><dd>${esc(p.addr)}</dd>`:""}
+      ${p.addr?`<dt>주소</dt><dd data-noi18n>${esc(p.addr)}</dd>`:""}
       <dt>머무름</dt><dd>약 ${(META[p.id]||{}).stay||60}분${(META[p.id]||{}).cost ? ` · 1인 약 ${won(META[p.id].cost)}` : (["맛집","카페","숙소","소품샵"].includes(p.cat) ? "" : " · 1인 약 무료")}</dd>
       <dt>팁</dt><dd>${esc(p.tip)}</dd>
     </dl>

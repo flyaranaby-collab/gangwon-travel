@@ -700,7 +700,7 @@ function rhMarketDetail(id){
   }
   return `<div class="rh-mkd">${rhMkPhotoHtml(m, "rh-mkhero")}
     <div class="rh-mkh"><b>${esc(m.name)}</b>${on ? `<em class="rh-badge warn">오늘 장날</em>` : nx ? `<em class="rh-badge">다음 장 ${md(nx)}</em>` : `<em class="rh-badge on">${esc(m.type)}</em>`}</div>
-    <dl class="rh-mkdl"><dt>장날</dt><dd>${esc(dayTxt)}</dd>${m.closed ? `<dt>휴무</dt><dd>${esc(m.closed)}</dd>` : ""}<dt>주소</dt><dd>${esc(m.addr)}</dd></dl>
+    <dl class="rh-mkdl"><dt>장날</dt><dd>${esc(dayTxt)}</dd>${m.closed ? `<dt>휴무</dt><dd>${esc(m.closed)}</dd>` : ""}<dt>주소</dt><dd data-noi18n>${esc(m.addr)}</dd></dl>
     ${(m.foods||[]).length ? `<h4 class="rh-h4">대표 먹거리·품목</h4><div class="rh-mkf">${m.foods.map(f=>`<span>${esc(f)}</span>`).join("")}</div>` : ""}
     <div class="rh-iact">${map ? `<a class="chipbtn" href="${esc(map)}" target="_blank" rel="noopener">🗺️ <span>지도</span></a>` : ""}${to ? `<a class="chipbtn" href="${esc(to)}" target="_blank" rel="noopener">🧭 <span>길찾기</span></a>` : ""}</div>
     <h4 class="rh-h4">${head}</h4>${list}

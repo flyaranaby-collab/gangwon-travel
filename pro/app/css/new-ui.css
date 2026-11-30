@@ -178,3 +178,4 @@ body.nu .bnav .bcount { background: var(--nu-orange); font-weight: 800; }
 body.nu .rh-pick h2, body.nu .rh-pick .rh-kick { font-family: var(--nu-font); font-weight: 900; letter-spacing: -.03em; }
 body.nu .rh-pick .rh-kick { color: var(--nu-ink); }
 body.nu .rh-pick .rh-next { background: #0f172a; border-radius: 16px; }
+html:not([lang="ko"]) .nu-lht b + span { margin-left: .3em; }

@@ -26,6 +26,7 @@
     "조건에 맞는 장소가 없어요.":["No places match.","没有符合条件的地点。","条件に合う場所がありません。"],
     "오늘 휴무":["Closed today","今日休息","本日休業"],
     "여행 날짜·동행":["Trip dates & companions","旅行日期·同伴","旅行日・同行者"], "언어":["Language","语言","言語"],
+    "곳":["places","个","か所"],
     "마이페이지":["My page","我的","マイページ"], "쿠폰북":["Coupons","优惠券","クーポン"], "여행 정보":["Travel info","旅行信息","旅行情報"]
   };
   for (const k in D) if (!Object.prototype.hasOwnProperty.call(I18N_DICT, k)) I18N_DICT[k] = D[k];
@@ -147,7 +148,7 @@ function nuHomeHtml(){
       ${typeof rhNoticeHtml==="function" ? rhNoticeHtml() : ""}
       <div id="nuWx">${nuWxBanner()}</div>
       ${nuQuickHtml()}
-      <div class="nu-lh"><span class="nu-lht"><span>추천 장소</span> <b id="nuCount" data-noi18n>0</b>${LANG==="ko" ? "곳" : ""}</span>
+      <div class="nu-lh"><span class="nu-lht"><span>추천 장소</span> <b id="nuCount" data-noi18n>0</b><span>곳</span></span>
         <button type="button" class="nu-sort" data-nusort>${NU.near ? "가까운순 정렬" : "인기순 정렬"}</button></div>
       <div id="nuList" class="nu-list"></div>
       ${typeof hpBannerHtml==="function" ? `<div class="nu-promo">${hpBannerHtml()}</div>` : ""}
