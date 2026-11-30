@@ -4,12 +4,15 @@ name: 홈페이지 올리기
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'tools/site_build.py', 'tools/place_pages.js', '.github/workflows/pages.yml']
+    paths: ['web/**', 'tools/site_build.py', 'tools/place_pages.js', 'tools/pro_web_build.js', 'tools/pwa-icons/**', '.github/workflows/pages.yml']
   workflow_dispatch:
   # 관광공사 장소·사진 갱신(자동 작업이 올린 것은 push 로 잡히지 않음)이 끝나면 홈페이지도 다시 만든다
   workflow_run:
-    workflows: ['관광공사 장소 업데이트', '구글 지도 인기 장소 수집']
+    workflows: ['관광공사 장소 업데이트', '구글 지도 인기 장소 수집', 'Pro 앱 화면 자동 업데이트 목록']
     types: [completed]
+  # 새 버전 앱(pro-test)이 바뀐 것을 위 작업이 못 잡아 줄 때를 대비해 하루 한 번도 다시 올린다(한국 04:50)
+  schedule:
+    - cron: '50 19 * * *'
 permissions:
   contents: read
   pages: write
@@ -33,6 +36,13 @@ jobs:
       - run: python3 tools/site_build.py _site
       - name: 장소별 페이지 만들기
         run: node tools/place_pages.js _site
+      # 새 버전 앱(pro-test 의 pro/app)을 /pro/ 로 올린다: 설치 없이 브라우저로 열고 '홈 화면에 추가'로 앱처럼 쓴다
+      - name: 새 버전 앱(웹) 만들기
+        run: |
+          git fetch --no-tags --depth=1 origin pro-test
+          mkdir -p /tmp/proapp
+          git archive origin/pro-test pro/app | tar -x -C /tmp/proapp
+          node tools/pro_web_build.js /tmp/proapp/pro/app _site/pro
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
