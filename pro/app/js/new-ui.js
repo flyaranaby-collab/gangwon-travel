@@ -1,7 +1,8 @@
 /* 새 화면(New UI) — 홈 · 지도 · 코스 · 저장 · 더보기
  * main.js · region-home.js 다음에 읽는 classic script. 두 파일의 전역(state, PLACES, REG, photoFor, rhImg, loadKakao …)을 그대로 쓴다.
- * - 지역은 앱을 켤 때 나오는 첫 화면(지역 고르기)에서만 고른다. 홈·지도에는 지역 바꾸기 단추가 없다.
- * - 홈: 로고+검색 / 테마 아이콘 탭 / 날씨 추천 띠(실내만 보기 전환) / 지역 빠른 메뉴 / 큰 사진 카드 목록 / '지도 보기' 단추
+ * - 지역은 앱을 켤 때 나오는 첫 화면(지역 고르기)에서 고르고, 홈의 '📍 지역 변경'(A4)으로 언제든 바꾼다.
+ * - 홈: 로고+검색 / 지역 이름·지역 변경 / 오늘·내일·모레 날씨(A2) / 테마 아이콘 2줄(맛집은 한식·중식… 세부 탭) / 지역 빠른 메뉴 / 큰 사진 카드 목록 / '지도 보기' 단추
+ * - 화면 위치 번호(더보기 → 화면 위치 번호 보기): 새 화면 요소에도 data-pos(A·N·Q·M·R)를 붙여 수정 요청 때 번호로 말할 수 있게 한다.
  * - 지도: 카카오맵(앱) 또는 약도(키·도메인이 안 맞을 때) 위에 분류별 말풍선 핀, 아래 시트에 고른 장소 카드
  * 바깥에서 온 글자는 모두 esc(), 링크는 safeUrl 로 거른다. 번역은 data/i18n.js 의 MutationObserver 가 알아서 한다.
  */
@@ -27,7 +28,11 @@
     "오늘 휴무":["Closed today","今日休息","本日休業"],
     "여행 날짜·동행":["Trip dates & companions","旅行日期·同伴","旅行日・同行者"], "언어":["Language","语言","言語"],
     "곳":["places","个","か所"],
-    "마이페이지":["My page","我的","マイページ"], "쿠폰북":["Coupons","优惠券","クーポン"], "여행 정보":["Travel info","旅行信息","旅行情報"]
+    "마이페이지":["My page","我的","マイページ"], "쿠폰북":["Coupons","优惠券","クーポン"], "여행 정보":["Travel info","旅行信息","旅行情報"],
+    "빵지순례":["Bakery tour","面包巡礼","パン巡り"], "포토존":["Photo spots","拍照点","フォトスポット"], "숙소":["Stays","住宿","宿泊"], "일출·야경":["Sunrise·Night views","日出·夜景","日の出・夜景"],
+    "지역 변경":["Change area","切换地区","エリア変更"], "지금 뭐 먹지?":["What to eat now?","现在吃什么？","今なに食べる？"],
+    "스탬프":["Stamps","印章","スタンプ"], "화면 위치 번호":["Screen position numbers","画面位置编号","画面位置番号"],
+    "이 지역은 아직 정리한 숙소가 없어요.":["No stays listed for this area yet.","该地区暂无整理的住宿。","このエリアの宿泊はまだありません。"]
   };
   for (const k in D) if (!Object.prototype.hasOwnProperty.call(I18N_DICT, k)) I18N_DICT[k] = D[k];
 })();
@@ -39,22 +44,31 @@ Object.assign(PAGE_TITLES, { course:"코스", favs:"저장", transit:"교통", s
 
 const NU = {
   theme: (()=>{ try { return sessionStorage.getItem("gw_nu_theme") || "all"; } catch(_) { return "all"; } })(),
-  indoor: false, near: false, n: 12,
+  indoor: false, near: false, n: 12, fsub: "전체",
   mapKind: "all", sel: null, sheetOpen: false,
   kmap: null, kov: [], kregion: null
 };
 const NU_SCENIC = ["산","계곡","호수·강","숲·꽃","고원","자연"];
 const nuIndoor = p => !!((p.weather && (p.weather.indoor || p.weather.rainOk)) || (p.tags||[]).includes("실내") || p.cat==="카페" || p.cat==="맛집" || p.cat==="소품샵");
+const nuHasTag = (p, re) => (p.tags||[]).some(t=>re.test(t));
+// 테마 아이콘: 6개씩 2줄(위 줄 → 아래 줄 순서). 'stay'(숙소)는 PLACES 가 아니라 LODGING 목록을 보여 준다.
 const NU_THEMES = [
   ["all","전체","✨", ()=>true],
-  ["ocean","오션뷰·카페","☕", p=>p.cat==="카페" || p.cat==="바다" || (p.tags||[]).some(t=>/바다뷰|오션뷰|바다 ?전망/.test(t))],
+  ["ocean","오션뷰·카페","☕", p=>p.cat==="카페" || p.cat==="바다" || nuHasTag(p, /바다뷰|오션뷰|바다 ?전망/)],
   ["food","로컬맛집","🍜", p=>p.cat==="맛집"],
+  ["bread","빵지순례","🥐", p=>(p.tags||[]).includes("빵지순례")],
+  ["photo","포토존","📸", p=>nuHasTag(p, /포토존|셀카명소|커플사진|인생샷|촬영지|웨딩스냅/)],
+  ["stay","숙소","🛏️", ()=>false],
   ["nature","힐링자연","🌲", p=>NU_SCENIC.includes(p.cat)],
   ["act","액티비티","🏄", p=>p.cat==="체험"],
   ["indoor","실내","🏛️", p=>!!((p.weather && p.weather.indoor) || (p.tags||[]).includes("실내"))],
   ["history","역사·문화","🏯", p=>p.cat==="역사" || p.cat==="관광지"],
-  ["shop","소품샵","🛍️", p=>p.cat==="소품샵"]
+  ["shop","소품샵","🛍️", p=>p.cat==="소품샵"],
+  ["night","일출·야경","🌅", p=>nuHasTag(p, /^(야경|노을|일몰|일출|해돋이|해넘이|별|별보기|은하수|밤바다)$/) || /야경|노을|일몰|일출|해돋이/.test(String(p.sig||""))]
 ];
+// '로컬맛집'을 누르면 나오는 음식 종류 탭(main.js 의 foodSub 분류를 그대로 쓴다)
+const NU_FSUBS = [["전체","🍽️"],["한식","🍚"],["해산물·회","🐟"],["중식","🥟"],["일식","🍣"],["양식","🍝"],["분식·치킨","🍢"],["기타","🍴"]];
+const nuFsub = p => typeof foodSub==="function" ? foodSub(p) : "기타";
 // 지도 분류(핀 색)
 const NU_KIND = p => p.cat==="맛집" ? "food" : p.cat==="카페" ? "cafe" : p.cat==="체험" ? "act" : p.cat==="소품샵" ? "shop" : "sight";
 const NU_KINDS = [["all","전체","✨"],["sight","관광지","⛰️"],["cafe","카페","☕"],["food","맛집","🍜"],["act","액티비티","🏄"],["shop","소품샵","🛍️"]];
@@ -77,9 +91,18 @@ function nuSorted(list){
   const sc = new Map(list.map(p=>[p.id, nuScore(p)]));
   return list.sort((a,b)=>sc.get(b.id)-sc.get(a.id) || KO_COLL.compare(a.name, b.name));
 }
+// 맛집 테마에서 세부 종류를 고르기 전 목록(종류 탭 숫자 세기용)
+function nuFoodBase(){ return PLACES.filter(p=>inRegion(p) && !HIDDEN.has(p.id) && p.cat==="맛집"); }
+function nuStays(){
+  const list = (typeof LODGING!=="undefined" ? LODGING : []).filter(l=>inRegion(l));
+  if (NU.near && MYPOS){ const dk = l => l.lat ? kmLine(MYPOS, l) : 1e9; return list.sort((a,b)=>dk(a)-dk(b)); }
+  return list.sort((a,b)=>(typeof soloRank==="function" ? soloRank(a) - soloRank(b) : 0) || KO_COLL.compare(a.name, b.name));
+}
 function nuPlaces(){
+  if (NU.theme==="stay") return nuStays();
   const th = (NU_THEMES.find(t=>t[0]===NU.theme) || NU_THEMES[0])[3];
-  const list = PLACES.filter(p=>inRegion(p) && !HIDDEN.has(p.id) && th(p) && (!NU.indoor || nuIndoor(p)));
+  const sub = NU.theme==="food" && NU.fsub!=="전체" ? NU.fsub : null;
+  const list = PLACES.filter(p=>inRegion(p) && !HIDDEN.has(p.id) && th(p) && (!sub || nuFsub(p)===sub) && (!NU.indoor || nuIndoor(p)));
   if (NU.near && MYPOS){ const dk = p => p.lat ? kmLine(MYPOS, p) : 1e9; return list.sort((a,b)=>dk(a)-dk(b)); }
   return nuSorted(list);
 }
@@ -96,24 +119,29 @@ const nuTag = p => (p.tags||[]).find(x=>!/^(현지인맛집|리뷰많은곳|평�
 const nuSearchIco = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
 
 // ───────── 홈 ─────────
-function nuWxBanner(){
-  const d = typeof wxDay==="function" ? wxDay(new Date()) : null;
-  const wet = typeof wxWet==="function" && wxWet(d);
-  const T = WX_T[LANG] || WX_T.ko, nm = LANG==="ko" ? nuRegShort() : trStr(nuRegShort());
-  const [ico, key] = d ? wxSym(d.s) : ["🧭", ""];
-  const head = d ? `<span>오늘</span> <span data-noi18n>${esc(nm)} ${esc(T.s[key])} ${wxDeg(d.hi)}C</span> · <span>${wet ? "실내 추천" : "오션뷰·야외 추천"}</span>`
-                 : `<span data-noi18n>${esc(nm)}</span> · <span>${wet ? "실내 추천" : "오션뷰·야외 추천"}</span>`;
-  return `<button type="button" class="nu-wx${NU.indoor ? " on" : ""}${wet ? " wet" : ""}" data-nuindoor aria-pressed="${NU.indoor}">
-    <span class="nu-wxi" aria-hidden="true">${ico}</span>
-    <span class="nu-wxt"><b>${head}</b><small>${NU.indoor ? "실내 스팟만 보는 중이에요" : "비 소식이 있나요? 탭해서 실내 스팟만 보기"}</small></span>
-    <span class="nu-wxb">${NU.indoor ? "모두 보기" : "전환"}</span></button>`;
+// 날씨는 예전 상단과 같은 오늘·내일·모레 3일 칸(region-home.js 의 rhWxHtml, 누르면 주간 날씨)
+function nuWxHtml(){ return typeof rhWxHtml==="function" ? rhWxHtml() : ""; }
+function nuRegHtml(){
+  const nm = state.region==="all" ? "강원 전체" : (typeof rhName==="function" ? rhName(state.region) : nuRegShort());
+  return `<div class="nu-reg" data-pos="A3"><h2 class="nu-regname" data-noi18n>${esc(LANG==="ko" ? nm : trStr(nm))}</h2>
+    <button type="button" class="nu-regbtn" data-rhpick="1" data-pos="A4"><span aria-hidden="true">📍</span><span>지역 변경</span></button></div>`;
+}
+function nuThemesHtml(){
+  return `<nav class="nu-themes" role="tablist" aria-label="테마" data-pos="N3">${NU_THEMES.map(([k,l,i])=>`<button type="button" role="tab" data-nutheme="${k}" aria-selected="${k===NU.theme}"><span class="nu-ti" aria-hidden="true">${i}</span><span class="nu-tl">${l}</span></button>`).join("")}</nav>`;
+}
+function nuFsubHtml(){
+  if (NU.theme!=="food") return "";
+  const base = nuFoodBase(), cnt = k => k==="전체" ? base.length : base.filter(p=>nuFsub(p)===k).length;
+  return `<div class="nu-fsubs" role="group" aria-label="음식 종류" data-pos="N4">${NU_FSUBS.filter(([k])=>k==="전체" || cnt(k)).map(([k,i])=>
+      `<button type="button" data-nufsub="${esc(k)}" aria-pressed="${k===NU.fsub}"><span aria-hidden="true">${i}</span><span>${k}</span><small data-noi18n>${cnt(k)}</small></button>`).join("")}
+    <button type="button" class="nu-eat" data-detail="lunch:1"><span aria-hidden="true">🎰</span><span>지금 뭐 먹지?</span></button></div>`;
 }
 function nuQuickHtml(){
   if (typeof rhShort!=="function") return "";
   const nm = rhShort(state.region), mk = typeof rhMarketToday==="function" && rhMarketToday();
   const Q = [["📡", `${nm}${rhJosa(nm)} 지금`, `data-rhsub="now"`], ["🌟","이달의 추천",`data-rhsub="month"`], ["🧺","시장투어",`data-rhsub="market"`, mk ? "장날" : ""],
-    ["🌅","일출·야경",`data-rhsub="sun"`], ["🗺️","테마 코스",`data-rhsub="course"`], ["🏅","스탬프",`data-tab="journal"`], ["ℹ️","여행 정보",`data-rhsub="info"`]];
-  return `<nav class="nu-quick" aria-label="빠른 메뉴">${Q.map(([i,l,a,b])=>`<button type="button" ${a}><span aria-hidden="true">${i}</span><span>${l}</span>${b ? `<em>${esc(b)}</em>` : ""}</button>`).join("")}</nav>`;
+    ["🌅","일출·야경",`data-rhsub="sun"`], ["🗺️","테마 코스",`data-rhsub="course"`], ["🎰","지금 뭐 먹지?",`data-detail="lunch:1"`], ["🏅","스탬프",`data-tab="journal"`], ["ℹ️","여행 정보",`data-rhsub="info"`]];
+  return `<nav class="nu-quick" aria-label="빠른 메뉴" data-pos="C2">${Q.map(([i,l,a,b], n)=>`<button type="button" ${a} data-pos="Q${n+1}"><span aria-hidden="true">${i}</span><span>${l}</span>${b ? `<em>${esc(b)}</em>` : ""}</button>`).join("")}</nav>`;
 }
 function nuCard(p){
   const u = nuPhotoUrl(p), fav = state.favs.includes(p.id);
@@ -131,29 +159,35 @@ function nuCard(p){
 }
 function nuList(){
   const box = document.getElementById("nuList"); if (!box) return;
-  const L = nuPlaces(), shown = L.slice(0, NU.n);
+  const stay = NU.theme==="stay", L = nuPlaces(), shown = L.slice(0, NU.n);
   const cnt = document.getElementById("nuCount"); if (cnt) cnt.textContent = L.length;
-  box.innerHTML = L.length ? shown.map(nuCard).join("") + (L.length > shown.length ? `<button type="button" class="nu-more" data-numore><span>더 보기</span> · <span data-noi18n>${L.length - shown.length}</span></button>` : "")
-    : `<div class="nu-empty">조건에 맞는 장소가 없어요.</div>`;
+  const lbl = document.getElementById("nuCountLbl"); if (lbl) lbl.textContent = stay ? "숙소" : "추천 장소";
+  box.classList.toggle("stays", stay);
+  // 숙소는 예전 '숙소' 화면과 같은 카드(예약 비교·후기·지도 링크, 이 숙소에서 출발)
+  const one = stay ? (l => typeof stayCard==="function" ? stayCard(l, null) : "") : nuCard;
+  box.innerHTML = L.length ? shown.map(one).join("") + (L.length > shown.length ? `<button type="button" class="nu-more" data-numore><span>더 보기</span> · <span data-noi18n>${L.length - shown.length}</span></button>` : "")
+    : `<div class="nu-empty">${stay ? "이 지역은 아직 정리한 숙소가 없어요." : "조건에 맞는 장소가 없어요."}</div>`;
 }
 function nuHomeHtml(){
   return `<div class="nu-home">
-    <div class="nu-top">
+    <div class="nu-top" data-pos="N1">
       <div class="nu-bar"><h1 class="nu-logo" data-noi18n>강원,<span>do!</span></h1>
-        <button type="button" class="nu-search" data-nusearch>${nuSearchIco}<span>어디로 떠나볼까요? (강릉, 오션뷰…)</span></button>
-        <button type="button" class="nu-lang" data-nulang aria-label="Language" data-noi18n>${({ko:"KO",en:"EN",zh:"中",ja:"日"})[LANG] || "KO"}</button></div>
-      <nav class="nu-themes" role="tablist" aria-label="테마">${NU_THEMES.map(([k,l,i])=>`<button type="button" role="tab" data-nutheme="${k}" aria-selected="${k===NU.theme}"><span class="nu-ti" aria-hidden="true">${i}</span><span class="nu-tl">${l}</span></button>`).join("")}</nav>
+        <button type="button" class="nu-search" data-nusearch data-pos="N2">${nuSearchIco}<span>어디로 떠나볼까요? (강릉, 오션뷰…)</span></button>
+        <button type="button" class="nu-lang" data-nulang aria-label="Language" data-noi18n data-pos="A1">${({ko:"KO",en:"EN",zh:"中",ja:"日"})[LANG] || "KO"}</button></div>
     </div>
     <div class="nu-pad">
       ${typeof rhNoticeHtml==="function" ? rhNoticeHtml() : ""}
-      <div id="nuWx">${nuWxBanner()}</div>
+      <div id="nuReg">${nuRegHtml()}</div>
+      <div id="nuWx" class="nu-wx2" data-pos="A2">${nuWxHtml()}</div>
+      <div id="nuThemes">${nuThemesHtml()}</div>
+      <div id="nuFsub">${nuFsubHtml()}</div>
       ${nuQuickHtml()}
-      <div class="nu-lh"><span class="nu-lht"><span>추천 장소</span> <b id="nuCount" data-noi18n>0</b><span>곳</span></span>
+      <div class="nu-lh" data-pos="N5"><span class="nu-lht"><span id="nuCountLbl">추천 장소</span> <b id="nuCount" data-noi18n>0</b><span>곳</span></span>
         <button type="button" class="nu-sort" data-nusort>${NU.near ? "가까운순 정렬" : "인기순 정렬"}</button></div>
-      <div id="nuList" class="nu-list"></div>
+      <div id="nuList" class="nu-list" data-pos="N6"></div>
       ${typeof hpBannerHtml==="function" ? `<div class="nu-promo">${hpBannerHtml()}</div>` : ""}
     </div>
-    <button type="button" class="nu-mapbtn" data-tab="map"><span>지도 보기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+    <button type="button" class="nu-mapbtn" data-tab="map" data-pos="N7"><span>지도 보기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
   </div>`;
 }
 function nuRenderHome(){
@@ -192,14 +226,14 @@ function nuMapShell(){
   const el = document.getElementById("tab-map"); if (!el) return;
   const d = typeof wxDay==="function" ? wxDay(new Date()) : null;
   NU.kmap = null;
-  el.innerHTML = `<div class="nu-map" id="nuMap"></div>
+  el.innerHTML = `<div class="nu-map" id="nuMap" data-pos="M4"></div>
     <div class="nu-mtop">
-      <div class="nu-mbar"><button type="button" class="nu-search" data-nusearch>${nuSearchIco}<span>강원 장소, 태그 검색…</span></button>
-        <button type="button" class="nu-mwx" data-detail="wx:1" data-noi18n aria-label="weather">${d ? `${wxSym(d.s)[0]} ${wxDeg(d.hi)}` : "🧭"}</button></div>
-      <nav class="nu-mkinds" aria-label="분류">${NU_KINDS.map(([k,l,i])=>`<button type="button" data-nukind="${k}" aria-pressed="${k===NU.mapKind}"><span aria-hidden="true">${i}</span><span>${l}</span></button>`).join("")}</nav>
+      <div class="nu-mbar"><button type="button" class="nu-search" data-nusearch data-pos="M1">${nuSearchIco}<span>강원 장소, 태그 검색…</span></button>
+        <button type="button" class="nu-mwx" data-detail="wx:1" data-noi18n aria-label="weather" data-pos="M2">${d ? `${wxSym(d.s)[0]} ${wxDeg(d.hi)}` : "🧭"}</button></div>
+      <nav class="nu-mkinds" aria-label="분류" data-pos="M3">${NU_KINDS.map(([k,l,i])=>`<button type="button" data-nukind="${k}" aria-pressed="${k===NU.mapKind}"><span aria-hidden="true">${i}</span><span>${l}</span></button>`).join("")}</nav>
     </div>
-    <button type="button" class="nu-me" data-nume aria-label="내 위치"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg></button>
-    <div class="nu-sheet${NU.sheetOpen ? " open" : ""}" id="nuSheet">${nuSheetHtml()}</div>`;
+    <button type="button" class="nu-me" data-nume aria-label="내 위치" data-pos="M5"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg></button>
+    <div class="nu-sheet${NU.sheetOpen ? " open" : ""}" id="nuSheet" data-pos="M6">${nuSheetHtml()}</div>`;
   nuDrawMap();
 }
 function nuSheetRefresh(){ const s = document.getElementById("nuSheet"); if (!s) return; s.classList.toggle("open", NU.sheetOpen); s.innerHTML = nuSheetHtml(); }
@@ -273,7 +307,8 @@ renderTop = function(){
   // 하단 메뉴에 없는 화면(마이·쿠폰북·교통 …)은 '더보기'에 불을 켠다
   if (!document.querySelector(".bnav button.on")){ const mb = document.querySelector('.bnav [data-tab="more"]'); if (mb){ mb.classList.add("on"); mb.setAttribute("aria-current","page"); } }
   if (mp){ mp.hidden = tab!=="map"; if (tab==="map") requestAnimationFrame(()=>{ if (!document.getElementById("nuMap")) nuMapShell(); else { nuDrawMap(); nuSheetRefresh(); } }); }
-  const wx = document.getElementById("nuWx"); if (wx){ const h = nuWxBanner(); if (wx.dataset.h !== h){ wx.dataset.h = h; wx.innerHTML = h; } }
+  const wx = document.getElementById("nuWx"); if (wx){ const h = nuWxHtml(); if (wx.dataset.h !== h){ wx.dataset.h = h; wx.innerHTML = h; } }
+  const rg = document.getElementById("nuReg"); if (rg){ const h = nuRegHtml(); if (rg.dataset.h !== h){ rg.dataset.h = h; rg.innerHTML = h; } }
   nuMoveCond();
 };
 // 여행 날짜·동행 고르기는 '코스' 화면 맨 위로 옮긴다(홈에는 위쪽 그림 영역이 없다)
@@ -294,7 +329,8 @@ renderMore = function(){
   _nuRenderMore();
   const el = document.getElementById("tab-more"); if (!el) return;
   const top = document.createElement("div"); top.className = "nu-moretop";
-  top.innerHTML = `<div class="nu-mgrid">
+  const pos = document.body.classList.contains("showpos");
+  top.innerHTML = `<div class="nu-mgrid" data-pos="R1">
       <button type="button" data-tab="my"><span aria-hidden="true">👤</span><b>마이페이지</b></button>
       <button type="button" data-tab="coupons"><span aria-hidden="true">🎟️</span><b>쿠폰북</b></button>
       <button type="button" data-tab="transit"><span aria-hidden="true">🚄</span><b>교통</b></button>
@@ -303,17 +339,23 @@ renderMore = function(){
       <button type="button" data-tab="souv"><span aria-hidden="true">🎁</span><b>특산품·선물</b></button>
       <button type="button" data-openfac="wc"><span aria-hidden="true">🚻</span><b>공중화장실</b></button>
       <button type="button" data-openfac="pk"><span aria-hidden="true">🅿️</span><b>공영주차장</b></button>
-      <button type="button" data-rhsub="info"><span aria-hidden="true">ℹ️</span><b>여행 정보</b></button></div>
-    <div class="nu-langrow"><b>언어</b><span class="seg" role="group" aria-label="Language" data-noi18n>${Object.entries({ ko:"한국어", en:"EN", zh:"中文", ja:"日本語" }).map(([k,v])=>`<button type="button" data-lang="${k}" aria-pressed="${k===LANG}">${v}</button>`).join("")}</span></div>`;
+      <button type="button" data-rhsub="info"><span aria-hidden="true">ℹ️</span><b>여행 정보</b></button>
+      <button type="button" data-detail="lunch:1"><span aria-hidden="true">🎰</span><b>지금 뭐 먹지?</b></button>
+      <button type="button" data-tab="journal"><span aria-hidden="true">🏅</span><b>스탬프</b></button>
+      <button type="button" data-nushowpos="1" aria-pressed="${pos}"><span aria-hidden="true">🔢</span><b>화면 위치 번호</b></button></div>
+    <div class="nu-langrow" data-pos="R2"><b>언어</b><span class="seg" role="group" aria-label="Language" data-noi18n>${Object.entries({ ko:"한국어", en:"EN", zh:"中文", ja:"日本語" }).map(([k,v])=>`<button type="button" data-lang="${k}" aria-pressed="${k===LANG}">${v}</button>`).join("")}</span></div>`;
   el.prepend(top);
 };
 
 // ───────── 클릭 ─────────
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-nutheme],[data-nuindoor],[data-nusort],[data-numore],[data-nusearch],[data-nulang],[data-nukind],[data-nupin],[data-nusheet],[data-nume]"); if (!t) return;
-  if (t.dataset.nutheme){ NU.theme = t.dataset.nutheme; NU.n = 12; try { sessionStorage.setItem("gw_nu_theme", NU.theme); } catch(_) {}
-    document.querySelectorAll("[data-nutheme]").forEach(b=>b.setAttribute("aria-selected", b===t)); t.scrollIntoView({ block:"nearest", inline:"center", behavior:"smooth" }); nuList(); return; }
-  if (t.hasAttribute("data-nuindoor")){ NU.indoor = !NU.indoor; NU.n = 12; const w = document.getElementById("nuWx"); if (w){ w.dataset.h = ""; w.innerHTML = nuWxBanner(); } nuList(); return; }
+  // 더보기 격자의 "화면 위치 번호"는 아래 목록의 원래 단추(main.js 의 [data-showpos] 처리)를 대신 누른다
+  const sp = e.target.closest("[data-nushowpos]"); if (sp){ document.querySelector("#tab-more .mrow[data-showpos]")?.click(); return; }
+  const t = e.target.closest("[data-nutheme],[data-nufsub],[data-nusort],[data-numore],[data-nusearch],[data-nulang],[data-nukind],[data-nupin],[data-nusheet],[data-nume]"); if (!t) return;
+  if (t.dataset.nutheme){ NU.theme = t.dataset.nutheme; NU.n = 12; NU.fsub = "전체"; try { sessionStorage.setItem("gw_nu_theme", NU.theme); } catch(_) {}
+    document.querySelectorAll("[data-nutheme]").forEach(b=>b.setAttribute("aria-selected", b===t));
+    const fs = document.getElementById("nuFsub"); if (fs) fs.innerHTML = nuFsubHtml(); nuList(); return; }
+  if (t.dataset.nufsub){ NU.fsub = t.dataset.nufsub; NU.n = 12; document.querySelectorAll("[data-nufsub]").forEach(b=>b.setAttribute("aria-pressed", b===t)); nuList(); return; }
   if (t.hasAttribute("data-nusort")){ NU.near = !NU.near; t.textContent = NU.near ? "가까운순 정렬" : "인기순 정렬";
     if (NU.near && !MYPOS && typeof findPosForSort==="function") findPosForSort(true); nuList(); return; }
   if (t.hasAttribute("data-numore")){ NU.n += 24; nuList(); return; }
@@ -326,12 +368,10 @@ document.addEventListener("click", e=>{
     if (NU.kmap && window.kakao){ NU.kmap.setCenter(new kakao.maps.LatLng(p.lat, p.lng)); NU.kmap.setLevel(5); } nuDrawMap(); })(); return; }
 });
 
-// ───────── 지역은 앱을 켤 때 첫 화면에서만 고른다 ─────────
-// '지역 변경' 단추는 쓰지 않는다(다른 click 처리보다 먼저 막는다)
-document.addEventListener("click", e=>{ if (e.target.closest("[data-rhpick]")){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+// ───────── 지역 고르기: 앱을 켤 때 첫 화면 + 홈의 '📍 지역 변경'(A4, region-home.js 의 [data-rhpick] 처리) ─────────
 // 지역을 새로 고르면 홈 테마·지도 범위를 처음부터
 const _nuRhEnter = rhEnter;
-rhEnter = function(id){ Object.assign(NU, { theme:"all", indoor:false, n:12, sel:null, kregion:null, mapKind:"all", sheetOpen:false }); try { sessionStorage.removeItem("gw_nu_theme"); } catch(_) {} _nuRhEnter(id); };
+rhEnter = function(id){ Object.assign(NU, { theme:"all", indoor:false, n:12, fsub:"전체", sel:null, kregion:null, mapKind:"all", sheetOpen:false }); try { sessionStorage.removeItem("gw_nu_theme"); } catch(_) {} _nuRhEnter(id); };
 // 앱을 새로 켤 때마다 첫 화면에서 지역을 고른다(지난번 지역이 미리 골라져 있어 '다음'만 누르면 된다)
 try {
   if (!sessionStorage.getItem("gw_nu_pick")){

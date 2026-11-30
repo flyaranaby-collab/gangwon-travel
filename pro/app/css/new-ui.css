@@ -8,17 +8,24 @@ body.nu {
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.nu { --nu-ink: #e8edf5; --nu-sub: #94a3b8; --nu-line: #253042; --nu-soft: #1b2433; --nu-card: #141c29; --nu-bg: #0b1019; --nu-mint: #11302a; } }
 :root[data-theme="dark"] body.nu { --nu-ink: #e8edf5; --nu-sub: #94a3b8; --nu-line: #253042; --nu-soft: #1b2433; --nu-card: #141c29; --nu-bg: #0b1019; --nu-mint: #11302a; }
 
-/* 예전 상단(그림·탭 줄)과 '지역 변경' 단추는 쓰지 않는다 */
-body.nu .hero, body.nu .tabbar, body.nu .rh-pill, body.nu .rh-change, body.nu [data-rhpick] { display: none !important; }
+/* 예전 상단(그림·탭 줄)은 쓰지 않는다. 지역 변경은 홈의 .nu-regbtn(A4)으로 */
+body.nu .hero, body.nu .tabbar, body.nu .rh-pill { display: none !important; }
 body.nu main.inner { padding-bottom: 96px; }
 body.nu[data-nutab="places"] main.inner, body.nu[data-nutab="map"] main.inner { padding-top: 0; max-width: 640px; }
 body.nu .pagebar b { font-family: var(--nu-font); font-weight: 800; }
-body.nu .sidedock, body.nu[data-nutab="map"] #rhNoticeTop { display: none; }
+/* 오른쪽 슬라이드 메뉴(F1: 정보·주변·병원)는 홈에서 그대로 쓴다. 지도에서는 지도 조작과 겹쳐 숨긴다 */
+body.nu[data-nutab="map"] .sidedock, body.nu[data-nutab="map"] #rhNoticeTop { display: none; }
+
+/* 화면 위치 번호(body.showpos): app.css 가 [data-pos] 를 position:relative 로 바꾸므로, 떠 있는 새 화면 요소는 원래 자리를 지킨다 */
+body.showpos .nu-top[data-pos] { position: sticky; }
+body.showpos .nu-mapbtn[data-pos] { position: fixed; }
+body.showpos .nu-map[data-pos], body.showpos .nu-me[data-pos], body.showpos .nu-sheet[data-pos] { position: absolute; }
+body.showpos .nu-mbar [data-pos]::before, body.showpos .nu-mkinds[data-pos]::before { border-radius: 6px 0 5px 0; }
 
 /* ── 홈 ── */
 .nu-home { font-family: var(--nu-font); color: var(--nu-ink); margin: 0 -16px; }
 .nu-top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--nu-bg) 94%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--nu-line);
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 0; }
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; }
 .nu-bar { display: flex; align-items: center; gap: 10px; }
 .nu-logo { margin: 0; flex: 0 0 auto; font-family: var(--nu-font); font-size: 21px; font-weight: 900; letter-spacing: -.04em; color: var(--nu-ink); }
 .nu-logo span { color: var(--nu-blue); }
@@ -27,13 +34,43 @@ body.nu .sidedock, body.nu[data-nutab="map"] #rhNoticeTop { display: none; }
 .nu-search span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .nu-search svg { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; }
 .nu-lang { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--nu-line); background: var(--nu-card); color: var(--nu-ink); font: 800 12px var(--nu-font); cursor: pointer; }
-.nu-themes { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 12px -16px 0; padding: 0 12px; }
-.nu-themes::-webkit-scrollbar { display: none; }
-.nu-themes button { flex: 0 0 auto; display: grid; justify-items: center; gap: 4px; min-width: 66px; padding: 4px 8px 10px; border: 0; border-bottom: 2.5px solid transparent; background: none;
-  color: var(--nu-sub); font: 600 12.5px var(--nu-font); cursor: pointer; }
-.nu-themes .nu-ti { font-size: 26px; line-height: 1; }
-.nu-themes button[aria-selected="true"] { color: var(--nu-ink); font-weight: 800; border-bottom-color: var(--nu-ink); }
+/* 테마 아이콘: 6칸 × 2줄 */
+.nu-themes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 2px; margin: 16px -6px 0; }
+.nu-themes button { min-width: 0; display: grid; justify-items: center; align-content: start; gap: 5px; padding: 8px 1px 9px; border: 0; border-radius: 14px; background: none;
+  color: var(--nu-sub); font: 600 11.5px/1.2 var(--nu-font); letter-spacing: -.03em; word-break: keep-all; text-align: center; cursor: pointer; }
+.nu-themes .nu-ti { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 16px; background: var(--nu-soft); font-size: 25px; line-height: 1; transition: transform .15s; }
+.nu-themes button[aria-selected="true"] { color: var(--nu-ink); font-weight: 800; }
+.nu-themes button[aria-selected="true"] .nu-ti { background: #0f172a; box-shadow: 0 4px 12px rgba(15,23,42,.22); transform: translateY(-1px); }
+/* 맛집 → 음식 종류 */
+.nu-fsubs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 12px -16px 0; padding: 2px 16px 4px; }
+.nu-fsubs::-webkit-scrollbar { display: none; }
+.nu-fsubs button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--nu-line);
+  background: var(--nu-card); color: var(--nu-ink); font: 700 13.5px var(--nu-font); cursor: pointer; }
+.nu-fsubs button small { font-size: 11px; font-weight: 700; color: var(--nu-sub); }
+.nu-fsubs button[aria-pressed="true"] { background: var(--nu-orange); border-color: var(--nu-orange); color: #fff; }
+.nu-fsubs button[aria-pressed="true"] small { color: rgba(255,255,255,.85); }
+.nu-fsubs .nu-eat { background: linear-gradient(90deg, #ff6b35, #f59e0b); border-color: transparent; color: #fff; }
 .nu-pad { padding: 16px 16px 0; }
+/* 지역 이름 + 지역 변경(A3·A4) */
+.nu-reg { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nu-regname { margin: 0; min-width: 0; font: 900 clamp(26px, 8vw, 34px)/1.1 var(--nu-font); letter-spacing: -.04em; color: var(--nu-ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nu-regbtn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 15px; border: 0; border-radius: 999px; background: #0f172a; color: #fff;
+  font: 800 13.5px var(--nu-font); cursor: pointer; box-shadow: 0 3px 10px rgba(15,23,42,.18); }
+/* 날씨(A2): 예전 상단과 같은 오늘·내일·모레 3칸을 가로 전체 폭으로 */
+.nu-wx2 { margin-top: 12px; }
+.nu-wx2:empty { display: none; }
+.nu-wx2 .rh-wx { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: center; gap: 0; padding: 10px 4px 10px 6px; border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--nu-blue) 22%, var(--nu-line)); background: linear-gradient(110deg, #e9f5ff, var(--nu-mint)); color: var(--nu-ink); font-family: var(--nu-font); cursor: pointer; }
+:root[data-theme="dark"] .nu-wx2 .rh-wx { background: linear-gradient(110deg, #12263a, var(--nu-mint)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nu-wx2 .rh-wx { background: linear-gradient(110deg, #12263a, var(--nu-mint)); } }
+.nu-wx2 .rh-wx span { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 6px; row-gap: 2px; padding: 0 4px; }
+.nu-wx2 .rh-wx span + span { border-left: 1px solid color-mix(in srgb, var(--nu-ink) 12%, transparent); }
+.nu-wx2 .rh-wx small { grid-column: 1 / -1; text-align: center; font-size: 12px; font-weight: 700; color: var(--nu-sub); }
+.nu-wx2 .rh-wx i { font-style: normal; font-size: 22px; line-height: 1; }
+.nu-wx2 .rh-wx b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.nu-wx2 .rh-wx em { font-style: normal; font-size: 20px; color: var(--nu-sub); padding: 0 6px; }
+/* 숙소 테마: 예전 숙소 카드 */
+.nu-list.stays .card { margin: 0; }
 .nu-pad > .rh-notice, .nu-pad > .rh-ntc { margin-bottom: 12px; }
 
 .nu-wx { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--nu-blue) 22%, var(--nu-line));
@@ -179,3 +216,4 @@ body.nu .rh-pick h2, body.nu .rh-pick .rh-kick { font-family: var(--nu-font); fo
 body.nu .rh-pick .rh-kick { color: var(--nu-ink); }
 body.nu .rh-pick .rh-next { background: #0f172a; border-radius: 16px; }
 html:not([lang="ko"]) .nu-lht b + span { margin-left: .3em; }
+.nu-mgrid button[aria-pressed="true"] { border-color: #e11d48; color: #e11d48; }
