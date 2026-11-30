@@ -107,11 +107,12 @@
       "lng": "",
       "hours": "",
       "fee": "",
-      "limits": "",
+      "limits": "이용 시간·요금은 현장에서 확인하세요",
       "tel": "",
-      "source_url": "https://www.youtube.com/watch?v=2Dm7ZZku0_c",
-      "source_name": "MBC강원영동 준공 보도",
-      "status": "needs_check"
+      "source_url": "",
+      "source_name": "운영자 확인(2026-12-01)",
+      "status": "verified",
+      "note": "운영자가 보관함이 있는 것을 확인함. 처음 단서: MBC강원영동 준공 보도 https://www.youtube.com/watch?v=2Dm7ZZku0_c"
     }
   ],
   "rental": [

@@ -33,7 +33,7 @@ const liOtherReg = it => Array.isArray(it.regions) ? !it.regions.includes(state.
 const liRegOf = it => Array.isArray(it.regions) ? it.regions.map(liRegName).filter(Boolean).join("·") : liRegName(it.region);
 function liSrc(it){
   const u = safeUrl(it.source_url, "");
-  if (!u || !/^https?:/.test(u)) return "";
+  if (!u || !/^https?:/.test(u)) return it.source_name ? `<span class="li-src"><span>출처</span>: <span>${esc(it.source_name)}</span></span>` : "";
   let host = ""; try { host = new URL(u).hostname; } catch(_) {}
   return `<a class="li-src" href="${esc(u)}" target="_blank" rel="noopener"><span>출처</span>: <span data-noi18n>${esc(it.source_name || host)}</span> ↗</a>`;
 }

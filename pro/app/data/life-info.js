@@ -1,4 +1,4 @@
-/* 여행 편의·할인 정보(공식 출처로 확인된 것만). 원본: docs/research/phase2-sources.json (Codex 조사, status=verified 만)
+/* 여행 편의·할인 정보(공식 출처 또는 운영자가 확인한 것만). 원본: docs/research/phase2-sources.json (status=verified 만)
  * 다시 만들기: 원본 JSON 을 고친 뒤 같은 방식으로 이 파일을 새로 쓴다. */
 window.LIFE_INFO = {
 "checked": "2026-12-01",
@@ -41,6 +41,19 @@ window.LIFE_INFO = {
 "tel": "",
 "source_url": "https://access.visitkorea.or.kr/cos/detail.do?cotId=23419484-8525-4956-bfe8-01cb5c61d797",
 "source_name": "한국관광공사"
+},
+{
+"name": "안목여행자센터 물품보관함",
+"region": "gangneung",
+"city": "강릉시",
+"type": "tourist_center",
+"addr": "",
+"hours": "",
+"fee": "",
+"limits": "이용 시간·요금은 현장에서 확인하세요",
+"tel": "",
+"source_url": "",
+"source_name": "운영자 확인(2026-12-01)"
 }
 ],
 "rental": [
