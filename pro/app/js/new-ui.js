@@ -194,15 +194,23 @@ function nuMergeStays(list){
   });
   return n;
 }
-function nuRating(p){
+// 평점 기준: 네이버(운영자가 네이버 플레이스에서 확인해 입력한 OWNER.nrate) → 없으면 Google. [별점, 리뷰 수, 링크, 출처]
+function nuGoogleRating(p){
   if (!p) return null;
   const r = NU_RATE.byId[p.id] || (p.gid && NU_RATE.byGid[p.gid]) || NU_RATE.byGid[p.id];
-  return r && r[0] >= 1 && r[0] <= 5 ? r : null;
+  return r && r[0] >= 1 && r[0] <= 5 ? [r[0], r[1], r[2], "Google"] : null;
 }
+function nuNaverRating(p){
+  const v = p && typeof OWNER==="object" && OWNER.nrate && OWNER.nrate[p.id];
+  return v && +v[0] > 0 && +v[0] <= 5 ? [+v[0], +v[1] || 0, "", "네이버", v[2] || ""] : null;
+}
+function nuRating(p){ return nuNaverRating(p) || nuGoogleRating(p); }
 const nuRevFmt = n => n >= 10000 ? (n/1000).toFixed(0) + "k" : n >= 1000 ? (n/1000).toFixed(1).replace(/\.0$/, "") + "k" : String(n||0);
+const nuStars = (r, src) => src==="네이버" ? (Math.round(r*100)/100).toFixed(2).replace(/0$/, "") : r.toFixed(1);   // 네이버는 소수 둘째 자리까지(예: 4.62)
 function nuRateHtml(p, cls){
   const r = nuRating(p); if (!r) return "";
-  return `<span class="nu-rate ${cls||""}" data-noi18n title="Google"><i aria-hidden="true">★</i><b>${r[0].toFixed(1)}</b>${r[1] ? `<small>(${nuRevFmt(r[1])})</small>` : ""}<em>Google</em></span>`;
+  const nv = r[3]==="네이버";
+  return `<span class="nu-rate ${cls||""}${nv ? " nv" : ""}" data-noi18n title="${r[3]}"><i aria-hidden="true">★</i><b>${nuStars(r[0], r[3])}</b>${r[1] ? `<small>(${nuRevFmt(r[1])})</small>` : ""}<em>${nv ? "N" : "Google"}</em></span>`;
 }
 (async function nuRateInit(){
   try { nuRateLoadGmap(JSON.parse(localStorage.getItem("gw_gmap") || "null")); } catch(_) {}
@@ -395,6 +403,9 @@ renderTop = function(){
   if (mp){ mp.hidden = tab!=="map"; if (tab==="map") requestAnimationFrame(()=>{ if (!document.getElementById("nuMap")) nuMapShell(); else { nuDrawMap(); nuSheetRefresh(); } }); }
   const wx = document.getElementById("nuWx"); if (wx){ const h = nuWxHtml(); if (wx.dataset.h !== h){ wx.dataset.h = h; wx.innerHTML = h; } }
   const rg = document.getElementById("nuReg"); if (rg){ const h = nuRegHtml(); if (rg.dataset.h !== h){ rg.dataset.h = h; rg.innerHTML = h; } }
+  // 운영자 로그인·로그아웃 직후 더보기의 관리자 입구(R3)를 바로 바꾼다
+  const adm = document.querySelector("#tab-more .nu-admin");
+  if (adm && (adm.dataset.tab==="ops") !== !!state.isOps && typeof renderMore==="function") renderMore();
   nuMoveCond();
 };
 // 여행 날짜·동행 고르기는 '코스' 화면 맨 위로 옮긴다(홈에는 위쪽 그림 영역이 없다)
@@ -429,9 +440,118 @@ renderMore = function(){
       <button type="button" data-detail="lunch:1"><span aria-hidden="true">🎰</span><b>지금 뭐 먹지?</b></button>
       <button type="button" data-tab="journal"><span aria-hidden="true">🏅</span><b>스탬프</b></button>
       <button type="button" data-nushowpos="1" aria-pressed="${pos}"><span aria-hidden="true">🔢</span><b>화면 위치 번호</b></button></div>
-    <div class="nu-langrow" data-pos="R2"><b>언어</b><span class="seg" role="group" aria-label="Language" data-noi18n>${Object.entries({ ko:"한국어", en:"EN", zh:"中文", ja:"日本語" }).map(([k,v])=>`<button type="button" data-lang="${k}" aria-pressed="${k===LANG}">${v}</button>`).join("")}</span></div>`;
+    <div class="nu-langrow" data-pos="R2"><b>언어</b><span class="seg" role="group" aria-label="Language" data-noi18n>${Object.entries({ ko:"한국어", en:"EN", zh:"中文", ja:"日本語" }).map(([k,v])=>`<button type="button" data-lang="${k}" aria-pressed="${k===LANG}">${v}</button>`).join("")}</span></div>
+    ${window.APK_BUILD ? (state.isOps
+      ? `<button type="button" class="nu-admin on" data-tab="ops" data-pos="R3"><span aria-hidden="true">⚙️</span><span><b>관리자 메뉴</b><small>장소·네이버 평점·공지·이달의 추천·수익 설정</small></span><em>›</em></button>`
+      : `<button type="button" class="nu-admin" data-apkops="open" data-scrollentry="1" data-pos="R3"><span aria-hidden="true">🔐</span><span><b>운영자 로그인</b><small>관리자만 쓰는 메뉴예요</small></span><em>›</em></button>`) : ""}`;
   el.prepend(top);
+  // 아래 목록 정리: 위 격자와 겹치는 메뉴·새 화면에서 쓰지 않는 메뉴는 빼고, 이름을 새 화면에 맞춘다
+  const DUP = ["가볼 곳", "계절&행사", "특산품·기념 선물", "교통", "할인 방법"];
+  el.querySelectorAll(".mrow").forEach(row=>{
+    const b = row.querySelector(".mtx b"), t = b ? b.textContent.trim() : "";
+    if (DUP.includes(t) || row.hasAttribute("data-leedit")) { row.remove(); return; }
+    if (t==="오늘 점심 뭐 먹지?"){ b.textContent = "지금 뭐 먹지?"; const s = row.querySelector(".mtx small"); if (s) s.textContent = "룰렛·사다리·카드로 오늘 먹을 곳 정하기"; }
+  });
 };
+
+// ───────── 관리자 메뉴(운영 화면): 섹션 바로가기 + 네이버 평점 입력 ─────────
+// 네이버는 평점을 주는 공식 API 가 없어(지역 검색 API 에 평점·리뷰 수 항목 없음) 운영자가 네이버 플레이스에서 확인해 입력한다.
+// 저장은 장소 관리와 같은 길(pmChanged → pmSave → owner.json)로 공개된다.
+const NR = { region:null, q:"", only:false, page:0, msg:"", err:"" };
+const NR_N = 30;
+const nrToday = () => typeof isoLocal==="function" ? isoLocal(new Date()) : new Date().toISOString().slice(0, 10);
+function nrList(){
+  const reg = NR.region || (state.region!=="all" && REG[state.region] ? state.region : "gangneung");
+  const L = PLACES.filter(p=>p.region===reg && !HIDDEN.has(p.id)).concat((typeof LODGING!=="undefined" ? LODGING : []).filter(l=>l.region===reg));
+  const sc = new Map(L.map(p=>[p.id, (typeof nuScore==="function" && PLACES.includes(p) ? nuScore(p) : 0) + (nuGoogleRating(p) ? Math.log10(1 + nuGoogleRating(p)[1]) : 0)]));
+  const q = NR.q.trim().toLowerCase();
+  return L.filter(p=>(!q || String(p.name).toLowerCase().includes(q)) && (!NR.only || !nuNaverRating(p)))
+    .sort((a,b)=>sc.get(b.id) - sc.get(a.id) || KO_COLL.compare(a.name, b.name));
+}
+function nrHtml(){
+  const reg = NR.region || (state.region!=="all" && REG[state.region] ? state.region : "gangneung");
+  const all = nrList(), pages = Math.max(1, Math.ceil(all.length / NR_N)); NR.page = Math.min(NR.page, pages - 1);
+  const L = all.slice(NR.page * NR_N, NR.page * NR_N + NR_N), done = Object.keys(OWNER.nrate || {}).length;
+  const regName = id => (REG[id] || {}).name || id;
+  return `<section class="revbox pm nu-nr" id="nrBox" aria-label="네이버 평점" data-pos="R4">
+    <h2>⭐ 네이버 평점 입력</h2>
+    <p class="meta">네이버 지도 앱/웹에서 가게를 찾아 <b>별점과 리뷰 수</b>를 적어 주세요. 앱은 네이버 평점을 먼저 보여 주고, 비어 있는 곳만 Google 평점을 보여 줘요.
+      네이버 별점은 사업자가 공개한 가게에만 보여요 — 별점이 없으면 비워 두면 돼요. 지금까지 입력: <b>${done}곳</b></p>
+    <div class="filters nu-nrf"><select id="nrRegion" aria-label="지역">${REGIONS.map(r=>`<option value="${esc(r.id)}" ${r.id===reg?"selected":""}>${esc(r.name)}</option>`).join("")}</select>
+      <input id="nrQ" type="search" placeholder="가게 이름으로 찾기" value="${esc(NR.q)}">
+      <label class="pmday"><input type="checkbox" id="nrOnly" ${NR.only?"checked":""}> 아직 안 넣은 곳만</label></div>
+    <p class="meta">${esc(regName(reg))} ${all.length}곳 · ${NR.page + 1}/${pages}쪽 (인기·리뷰 많은 순)</p>
+    <ul class="nu-nrlist">${L.map(p=>{ const nv = nuNaverRating(p), gg = nuGoogleRating(p);
+      const q = (REG[p.region] ? REG[p.region].name.split("·")[0] + " " : "") + p.name;
+      const nurl = safeUrl("https://map.naver.com/p/search/" + encodeURIComponent(q), "");
+      return `<li data-nrid="${esc(p.id)}"><div class="nu-nrt"><b>${esc(p.name)}</b><small>${esc(p.cat || p.type || "")}${p.area ? " · " + esc(p.area) : ""}${gg ? ` · Google ★${gg[0].toFixed(1)} (${gg[1]})` : ""}${nv && nv[4] ? ` · 네이버 입력 ${esc(nv[4])}` : ""}</small></div>
+        <div class="nu-nri"><label>★<input type="number" inputmode="decimal" step="0.01" min="0" max="5" data-nrr value="${nv ? nv[0] : ""}" placeholder="4.52" aria-label="${esc(p.name)} 네이버 별점"></label>
+          <label>리뷰<input type="number" inputmode="numeric" step="1" min="0" data-nrn value="${nv ? nv[1] : ""}" placeholder="1234" aria-label="${esc(p.name)} 네이버 리뷰 수"></label>
+          ${nurl ? `<a class="btn ghost" href="${esc(nurl)}" target="_blank" rel="noopener">네이버 ↗</a>` : ""}</div></li>`; }).join("") || `<li class="meta">조건에 맞는 곳이 없어요.</li>`}</ul>
+    <div class="row nu-nrb"><button type="button" class="btn ghost" data-nrpage="-1" ${NR.page===0?"disabled":""}>‹ 이전</button><button type="button" class="btn ghost" data-nrpage="1" ${NR.page>=pages-1?"disabled":""}>다음 ›</button>
+      <button type="button" class="btn" data-nrsave="1" ${PM.busy?"disabled":""}>이 쪽 저장하고 공개</button></div>
+    ${NR.err ? `<p class="errline">${esc(NR.err)}</p>` : ""}${NR.msg ? `<p class="okline">${esc(NR.msg)}</p>` : ""}
+  </section>`;
+}
+function nrMount(){
+  const ops = document.getElementById("tab-ops"); if (!ops || !state.isOps || !ops.innerHTML) return;
+  let box = document.getElementById("nrBox");
+  const html = nrHtml();
+  if (box){ box.outerHTML = html; }
+  else {
+    const pm = [...ops.querySelectorAll("section")].find(s=>/장소 관리/.test((s.querySelector("h2")||{}).textContent || ""));
+    pm ? pm.insertAdjacentHTML("afterend", html) : ops.insertAdjacentHTML("beforeend", html);
+  }
+  // 섹션 바로가기: 운영 화면이 길어 원하는 칸으로 바로 간다
+  let jump = document.getElementById("opsJump");
+  const heads = [...ops.querySelectorAll("section > h2, .revbox > h2, details > summary h2")].filter(h=>h.textContent.trim());
+  if (!jump){ jump = document.createElement("nav"); jump.id = "opsJump"; jump.className = "nu-opsjump"; jump.setAttribute("aria-label", "관리자 메뉴 바로가기"); jump.dataset.pos = "R5"; ops.prepend(jump); }
+  jump.innerHTML = heads.map((h, i)=>{ h.dataset.opsh = i; return `<button type="button" data-opsjump="${i}">${esc(h.textContent.replace(/[▾▸]/g, "").trim().slice(0, 14))}</button>`; }).join("");
+}
+if (typeof renderOps==="function"){
+  const _nuRenderOps = renderOps;
+  renderOps = function(){ _nuRenderOps(); try { nrMount(); } catch(e){ console.error(e); } };
+}
+function nrSave(){
+  const box = document.getElementById("nrBox"); if (!box) return;
+  NR.err = NR.msg = "";
+  // 먼저 모두 검사하고(잘못된 줄이 하나라도 있으면 아무것도 바꾸지 않는다), 통과하면 한꺼번에 반영한다
+  const set = {}, del = [], bad = [];
+  box.querySelectorAll("[data-nrid]").forEach(li=>{
+    const id = li.dataset.nrid, rv = li.querySelector("[data-nrr]").value.trim(), cv = li.querySelector("[data-nrn]").value.trim();
+    const cur = OWNER.nrate[id];
+    if (!rv){ if (cur) del.push(id); return; }
+    const r = Math.round(parseFloat(rv) * 100) / 100, c = cv ? Math.round(+cv) : 0;
+    if (!(r > 0 && r <= 5) || !isFinite(c) || c < 0){ bad.push((li.querySelector(".nu-nrt b")||{}).textContent || id); return; }
+    if (!cur || cur[0]!==r || cur[1]!==c) set[id] = [r, c, nrToday()];
+  });
+  if (bad.length){ NR.err = `별점은 0보다 크고 5 이하로 적어 주세요(저장하지 않았어요): ${bad.slice(0, 5).join(", ")}${bad.length > 5 ? " 외" : ""}`; nrMount(); return; }
+  const n = Object.keys(set).length + del.length;
+  if (!n){ NR.msg = "바뀐 값이 없어요."; nrMount(); return; }
+  Object.assign(OWNER.nrate, set); del.forEach(id=>delete OWNER.nrate[id]);
+  NR.msg = "저장하는 중…"; nrMount();
+  if (typeof pmChanged==="function") pmChanged();
+  // 장소 관리와 같은 저장 길. 실패하면 pmSave 가 PM.err 에 까닭을 남기고, 바꾼 값은 이 휴대폰에 남아 다시 누르면 된다
+  Promise.resolve(typeof pmSave==="function" ? pmSave() : null).then(()=>{
+    if (PM.err){ NR.msg = ""; NR.err = `${n}곳을 바꿨지만 아직 공개하지 못했어요. ` + PM.err; }
+    else NR.msg = `${n}곳 저장했어요. 공개까지 길게는 5분 걸려요.`;
+    nrMount(); renderGrid();
+  });
+}
+document.addEventListener("click", e=>{
+  const j = e.target.closest("[data-opsjump]");
+  if (j){ const h = document.querySelector(`#tab-ops [data-opsh="${j.dataset.opsjump}"]`); if (h){ const bar = document.getElementById("pageBar");
+    window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 10, behavior:"smooth" }); } return; }
+  const pg = e.target.closest("[data-nrpage]"); if (pg){ NR.page = Math.max(0, NR.page + (+pg.dataset.nrpage)); NR.msg = NR.err = ""; nrMount(); document.getElementById("nrBox")?.scrollIntoView({ block:"start" }); return; }
+  if (e.target.closest("[data-nrsave]")){ nrSave(); return; }
+});
+document.addEventListener("change", e=>{
+  if (e.target.id==="nrRegion"){ NR.region = e.target.value; NR.page = 0; NR.msg = NR.err = ""; nrMount(); }
+  else if (e.target.id==="nrOnly"){ NR.only = e.target.checked; NR.page = 0; nrMount(); }
+});
+let NR_QT = 0;
+document.addEventListener("input", e=>{ if (e.target.id!=="nrQ") return; clearTimeout(NR_QT);
+  NR_QT = setTimeout(()=>{ NR.q = e.target.value; NR.page = 0; nrMount(); const i = document.getElementById("nrQ"); if (i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); });
 
 // ───────── 클릭 ─────────
 document.addEventListener("click", e=>{
@@ -463,13 +583,15 @@ if (typeof detailHtml==="function"){
   detailHtml = function(k, id){
     const d = _nuDetail(k, id); if (k!=="p" || !d || !d.html) return d;
     const p = byId(id); if (!p) return d;
-    const r = nuRating(p), reg = REG[p.region] ? REG[p.region].name.split("·")[0] : "";
+    const nv = nuNaverRating(p), gg = nuGoogleRating(p), reg = REG[p.region] ? REG[p.region].name.split("·")[0] : "";
     const q = (reg && !String(p.name).includes(reg) ? reg + " " : "") + p.name;
     const naver = safeUrl("https://map.naver.com/p/search/" + encodeURIComponent(q), "");
-    const goog = safeUrl(r && r[2] ? r[2] : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q), "");
+    const goog = safeUrl(gg && gg[2] ? gg[2] : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q), "");
+    const big = r => `<span class="nu-rate big${r[3]==="네이버" ? " nv" : ""}" data-noi18n><i aria-hidden="true">★</i><b>${nuStars(r[0], r[3])}</b><small>${r[1] ? `(${r[1].toLocaleString("en-US")})` : ""}</small><em>${r[3]==="네이버" ? "N 네이버" : "Google"}</em></span>`;
+    // 네이버 평점이 있으면 크게, Google 은 옆에 작게. 네이버가 없으면 Google 을 크게
     const bar = `<div class="nu-drate" data-pos="D5">
-      ${r ? `<span class="nu-rate big" data-noi18n><i aria-hidden="true">★</i><b>${r[0].toFixed(1)}</b><small>${r[1] ? `(${r[1].toLocaleString("en-US")})` : ""}</small><em>Google</em></span>`
-          : `<span class="nu-rate none">평점 정보 없음</span>`}
+      <span class="nu-drs">${nv ? big(nv) + (gg ? `<span class="nu-rate sub" data-noi18n>Google ${gg[0].toFixed(1)}</span>` : "") : gg ? big(gg) : `<span class="nu-rate none">평점 정보 없음</span>`}
+        ${nv && nv[4] ? `<small class="nu-rdate" data-noi18n>${esc(nv[4])}</small>` : ""}</span>
       <span class="nu-dlinks">${goog ? `<a href="${esc(goog)}" target="_blank" rel="noopener">Google 리뷰</a>` : ""}${naver ? `<a class="nv" href="${esc(naver)}" target="_blank" rel="noopener">N 네이버 리뷰 보기</a>` : ""}</span></div>`;
     const html = d.html.startsWith('<div class="dphoto">') ? d.html.replace(/^(<div class="dphoto">[\s\S]*?<\/div>)/, "$1" + bar) : bar + d.html;
     return { ...d, html };
