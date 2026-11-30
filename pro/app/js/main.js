@@ -7226,7 +7226,7 @@ function renderSearch(){
   const list = searchPlaces(q);
   el.innerHTML = list.length ? `<div class="shint" style="padding:10px 4px">${list.length===60?"60곳 이상":list.length+"곳"} 찾았어요</div>` + list.map(p=>{
       const isStay = p.cat==="숙소" && !PLACES.some(x=>x.id===p.id);
-      return `<button class="sitem" type="button" ${isStay?`data-sstay="${esc(p.id)}"`:`data-sgo="${esc(p.id)}"`}><b>${esc(p.name)}</b><span class="sgo">보기 ›</span><small>${esc(p.cat)} · ${esc((REG[p.region]||{}).name||"")} ${esc(p.area||"")}${p.sig?" · "+esc(String(p.sig).slice(0,40)):""}</small></button>`; }).join("")
+      return `<button class="sitem" type="button" ${isStay?`data-sstay="${esc(p.id)}"`:`data-sgo="${esc(p.id)}"`}><b>${esc(p.name)}</b><span class="sgo" aria-hidden="true">›</span><small>${esc(p.cat)} · ${esc((REG[p.region]||{}).name||"")} ${esc(p.area||"")}${p.sig?" · "+esc(String(p.sig).slice(0,40)):""}</small></button>`; }).join("")
     : `<div class="shint">‘${esc(q)}’에 맞는 곳이 없어요. 다른 말로 찾아보세요.</div>`;
 }
 function openSearch(push = true){
@@ -7245,14 +7245,11 @@ document.addEventListener("click", e=>{
   const c = e.target.closest("[data-sq]"); if (c){ const i = document.getElementById("searchQ"); i.value = c.dataset.sq; renderSearch(); return; }
   const g = e.target.closest("[data-sgo],[data-sstay]"); if (!g) return;
   const id = g.dataset.sgo || g.dataset.sstay, p = byId(id) || LODGING.find(l=>l.id===id);
+  // 결과를 누르면 바로 그 장소 화면을 연다. 지역은 바꾸지 않는다(지역은 첫 화면에서만 고름).
   closeSearch();
-  try { history.replaceState({ gw:"tab", tab:"places" }, "", "#places"); } catch(_) {}   // 검색 화면 자리를 결과 화면으로 바꾼다(뒤로 가면 검색 전 화면)
-  if (g.dataset.sstay){ if (p && state.region!=="all" && p.region!==state.region) state.region = p.region; state.tab = "places"; state.cat = "숙소"; render();
-    const c2 = document.getElementById("card-"+id); if (c2) c2.scrollIntoView({ block:"center" }); return; }
-  if (p && state.region!=="all" && p.region!==state.region) state.region = p.region;
-  state.tab = "places"; state.cat = "전체"; state.q = ""; state.trend = state.photo = state.summer = state.review = state.local = state.dealOnly = state.rain = state.kids = state.bread = false; render(); ensureCard(id);
-  document.getElementById("card-"+id)?.scrollIntoView({ block:"center" });
-  const card = document.getElementById("card-"+id); if (card){ card.style.transition = "box-shadow .3s"; card.style.boxShadow = "0 0 0 3px #e8a33d"; setTimeout(()=>card.style.boxShadow = "", 1800); }
+  try { history.replaceState({ gw:"tab", tab:state.tab }, "", "#" + state.tab); } catch(_) {}   // 검색 화면 자리를 지운다(뒤로 가면 검색 전 화면)
+  if (g.dataset.sstay){ if (p && typeof stayCard==="function"){ openSub(p.name, `<div class="nu-staysub">${stayCard(p, null)}</div>`, null); try { history.pushState({ gw:"stay", tab:state.tab }, "", "#" + state.tab); } catch(_) {} } return; }
+  openDetail("p", id, true);
 });
 // ───────── 쓰던 글 지키기 ─────────
 // 다른 탭에 갔다 오거나 화면이 새로 그려져도, 저장 전 입력이 지워지지 않게 한다. 저장(제출)하면 지운다.
