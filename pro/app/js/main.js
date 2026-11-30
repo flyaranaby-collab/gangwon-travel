@@ -6564,19 +6564,54 @@ function trainBox(){
         ${picked?`<div class="trbook"><p><b>${trDayLabel(d,TRN.day)} ${trT(dep)} ${esc(TRN.from)} → ${esc(TRN.to)} · ${esc(grade)} ${esc(no)}</b></p>
           <div class="trbtns">${trBookLinks(d, r)}</div></div>`:""}</li>`; }).join("")}</ol>
       <p class="meta">일반실 어른 1명 요금 · 출처: 국토교통부(TAGO) 열차정보 · 실제 운행·요금·남은 좌석은 예매 화면이 기준이에요.</p>`;
+  // 🌙 막차 알리미: 고른 날의 마지막 열차 + 캘린더 알림
+  let lastBox = "";
+  if (route && all && all.length && TRN.from !== TRN.to){
+    const last = all.reduce((a, r)=>trMin(r[0]) > trMin(a[0]) ? r : a, all[0]), lno = String(last[3]).replace(/^0+(?=\d)/,"");
+    const left = isToday ? trMin(last[0]) - nowMin : null;
+    lastBox = `<div class="trlast"><div class="trlast-h"><b>🌙 ${esc(trDayLabel(d, TRN.day))} 막차 <span data-noi18n>${trT(last[0])}</span></b><span>${esc(TRN.from)} → ${esc(TRN.to)} · ${esc(last[2])} ${esc(lno)}</span>
+      ${left == null ? "" : left > 0 ? `<small>출발까지 <span data-noi18n>${Math.floor(left/60) ? Math.floor(left/60) + "시간 " : ""}${left%60}분</span></small>` : `<small class="trgone">오늘 막차는 이미 떠났어요</small>`}</div>
+      ${left == null || left > 0 ? `<div class="trbtns"><a class="btn" href="${esc(safeUrl(trLastGcal(d, last), "#"))}" target="_blank" rel="noopener">🔔 구글 캘린더에 막차 알림</a><button type="button" class="btn ghost" data-trlast="${esc([d, last[0], last[1], last[2], lno].join("|"))}">📅 알림 파일 저장(1시간·30분 전)</button></div>` : ""}</div>`;
+  }
   const form = `<div class="eyebrow">TRAIN</div><h3>🚄 열차 시간표 · 예매</h3>
     <div class="trform"><label>출발<select id="trFrom">${opt(TRN.from)}</select></label>
       <button type="button" class="chipbtn" id="trSwap" aria-label="출발·도착 바꾸기">⇄</button>
       <label>도착<select id="trTo">${opt(TRN.to)}</select></label></div>`;
   const cnt = all && all.length ? ` (${trDayLabel(d,TRN.day)} ${all.length}편)` : "";
-  if (!TRN.open) return form + `<button type="button" class="btn trtoggle" data-tropen="1" aria-expanded="false">🕒 시간 보기${cnt}</button>`;
-  return form + `<button type="button" class="btn ghost trtoggle" data-tropen="0" aria-expanded="true">▲ 시간표 접기</button>
+  if (!TRN.open) return form + lastBox + `<button type="button" class="btn trtoggle" data-tropen="1" aria-expanded="false">🕒 시간 보기${cnt}</button>`;
+  return form + lastBox + `<button type="button" class="btn ghost trtoggle" data-tropen="0" aria-expanded="true">▲ 시간표 접기</button>
     <div class="trdays">${days.map((x,i)=>`<button type="button" class="chipbtn" data-trday="${i}" aria-pressed="${i===TRN.day}">${trDayLabel(x,i)}</button>`).join("")}</div>
     ${body}
     ${rows && rows.length ? "" : `<div class="trbtns">${trBookLinks(d, null)}</div>`}
     <p class="meta">결제·발권은 코레일 또는 코레일과 제휴한 네이버에서 해요. 이 앱은 열차 시간표를 보여 주고 예매 화면으로 연결해요(출발·도착역은 자동 입력).</p>`;
 }
 function trRefresh(){ const el = document.getElementById("trainBox"); if (el) el.innerHTML = trainBox(); }
+// 막차 알림: 한국 시간 d(YYYYMMDD) hhmm → UTC 표기
+const trUtc = (d, t, addMin = 0) => { const x = new Date(Date.UTC(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6,8), +t.slice(0,2), +t.slice(2,4) + addMin) - 9*36e5);
+  const p = n => String(n).padStart(2,"0"); return `${x.getUTCFullYear()}${p(x.getUTCMonth()+1)}${p(x.getUTCDate())}T${p(x.getUTCHours())}${p(x.getUTCMinutes())}00Z`; };
+// 구글 캘린더: 일정 시작을 출발 30분 전으로 잡아, 기본 알림만으로도 미리 울리게 한다
+function trLastGcal(d, r){
+  const no = String(r[3]).replace(/^0+(?=\d)/,"");
+  const text = `🚄 막차 ${trT(r[0])} ${TRN.from}역 출발 (${r[2]} ${no})`;
+  const details = `${TRN.from} ${trT(r[0])} → ${TRN.to} ${trT(r[1])} · ${r[2]} ${no}\n출발 30분 전부터 일정이 시작돼요. 실제 운행은 코레일에서 확인하세요.`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(text)}&dates=${trUtc(d, r[0], -30)}/${trUtc(d, r[0])}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(TRN.from + "역")}`;
+}
+function trLastIcs(d, dep, arr, grade, no){
+  const e = v => String(v).replace(/([,;\\])/g, "\\$1");
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Gangwon do//KO","METHOD:PUBLISH","BEGIN:VEVENT",
+    `UID:last-${d}-${dep}-${no}@gangwon-do`, `DTSTAMP:${trUtc(d, "0000")}`, `DTSTART:${trUtc(d, dep)}`, `DTEND:${trUtc(d, arr < dep ? "2359" : arr)}`,
+    `SUMMARY:${e(`🚄 막차 ${trT(dep)} ${TRN.from}역 출발 (${grade} ${no})`)}`, `LOCATION:${e(TRN.from + "역")}`,
+    `DESCRIPTION:${e(`${TRN.from} → ${TRN.to} · 실제 운행은 코레일에서 확인하세요.`)}`,
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:막차 1시간 전","TRIGGER:-PT60M","END:VALARM",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:막차 30분 전","TRIGGER:-PT30M","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n") + "\r\n";
+}
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-trlast]"); if (!t) return;
+  const [d, dep, arr, grade, no] = t.dataset.trlast.split("|");
+  t.disabled = true;
+  saveFile(`last-train-${d}-${dep}.ics`, "text/calendar", trLastIcs(d, dep, arr, grade, no)).then(m=>{ t.textContent = m + " 파일을 열면 캘린더에 추가돼요."; });
+});
 document.addEventListener("change", e=>{
   if (e.target.id==="trFrom"){ TRN.from = e.target.value; TRN.pick = null; trRefresh(); }
   if (e.target.id==="trTo"){ TRN.to = e.target.value; TRN.pick = null; trRefresh(); }
@@ -6699,6 +6734,13 @@ function medStatus(h, now = new Date()){
   if (t < today.s) return { open:false, txt:`${hhmm(today.s)} 문 열어요`, cls:"later" };
   return { open:false, txt:`오늘 영업 끝 (${hhmm(today.s)}~${hhmm(today.e)})`, cls:"closed" };
 }
+// 오늘(공휴일이면 공휴일 칸) 밤 10시 이후까지 여는지(자정 넘김 포함)
+function medLate(h, now = new Date()){
+  if (!h) return false;
+  const c = h.split("|")[dayIdx(now)]; if (!c) return false;
+  const [s, e] = c.split("-").map(Number);
+  return e >= 2200 || (e < s && e > 0);
+}
 async function medLoad(){
   if (MED.data || MED.loading) return; MED.loading = true; MED.err = "";
   try { const r = await fetch(GH.raw + "med.json?t=" + Date.now(), { cache:"no-store" }); if (!r.ok) throw new Error(r.status===404 ? "아직 자료가 없어요" : "HTTP " + r.status); MED.data = await r.json(); }
@@ -6724,12 +6766,15 @@ const toMap = (n, la, lo) => `<a class="btn ghost" href="https://map.kakao.com/l
 function medRows(list, kind){
   const P = MED.pos;
   let L = list.map(x=>{ const [n,type,tel,addr,la,lo,h] = kind==="ph" ? [x[0],"약국",x[1],x[2],x[3],x[4],x[5]] : x; const st = medStatus(h); return { n,type,tel,addr,la,lo,h,st, d: kmLine(P, {lat:la, lng:lo}) }; });
+  L.forEach(x=>{ x.late = medLate(x.h); });
   const all = L.length; if (MED.open) L = L.filter(x=>x.st.open);
+  if (kind==="ph" && MED.late) L = L.filter(x=>x.late);
   L.sort((a,b)=>a.d-b.d);
-  const head = `<label class="pmday medopen"><input type="checkbox" data-medopen ${MED.open?"checked":""}> 지금 문 연 곳만 (${L.length}/${all})</label>`;
-  if (!L.length) return head + `<div class="empty">지금 문 연 곳이 없어요. 체크를 풀면 운영시간과 함께 전체를 볼 수 있어요.</div>`;
+  const head = `<label class="pmday medopen"><input type="checkbox" data-medopen ${MED.open?"checked":""}> 지금 문 연 곳만 (${L.length}/${all})</label>`
+    + (kind==="ph" ? `<label class="pmday medopen"><input type="checkbox" data-medlate ${MED.late?"checked":""}> 🌙 밤 10시 이후까지 여는 약국만</label>` : "");
+  if (!L.length) return head + `<div class="empty">조건에 맞는 곳이 없어요. 체크를 풀면 운영시간과 함께 전체를 볼 수 있어요.</div>`;
   return head + `<div class="medlist">${L.slice(0,40).map(x=>`<div class="medrow">
-    <div class="medtop"><b>${esc(x.n)}</b><span class="medst ${x.st.cls}">${x.st.open?"영업 중 · ":""}${esc(x.st.txt)}</span></div>
+    <div class="medtop"><b>${esc(x.n)}</b>${x.late ? `<span class="medlate">🌙 심야</span>` : ""}${/달빛/.test(x.type||"") ? `<span class="medlate">👶 달빛어린이병원</span>` : ""}<span class="medst ${x.st.cls}">${x.st.open?"영업 중 · ":""}${esc(x.st.txt)}</span></div>
     <div class="meta">${esc(x.type||"")} · ${medKm(x.d)} · ${esc(x.addr||"")}</div>
     <div class="cbar">${telA(x.tel)}${toMap(x.n, x.la, x.lo)}</div></div>`).join("")}</div>${L.length>40?`<p class="meta">가까운 40곳만 보여요.</p>`:""}`;
 }
@@ -6745,7 +6790,7 @@ function medKakaoRows(code, label){
     <p class="meta">카카오맵 검색 결과(실시간). 영업시간은 가게마다 달라요.</p>`;
 }
 function medDetail(){
-  const tabs = [["ph","💊 약국"],["hs","🏥 야간·주말 병원"],["er","🚑 응급실"],["otc","🏪 상비약"]];
+  const tabs = [["ph","💊 약국"],["hs","🏥 야간·주말 병원"],["kid","👶 소아과"],["er","🚑 응급실"],["otc","🏪 상비약"]];
   let body = "";
   if (!MED.pos) body = `<p class="meta">📍 지금 위치를 찾는 중이에요… (최대 15초)</p>`;
   else if (MED.tab==="otc"){
@@ -6766,8 +6811,10 @@ function medDetail(){
         (MED.tab==="ph" ? `<h3 class="dh">가까운 약국 (영업시간 확인 필요)</h3>${medKakaoRows("PM9","약국")}` : `<h3 class="dh">가까운 병원 (영업시간 확인 필요)</h3>${medKakaoRows("HP8","병원")}`) +
         `<p class="meta">문 연 약국 찾기: <a href="https://www.pharm114.or.kr" target="_blank" rel="noopener">휴일지킴이약국 ↗</a> · <a href="https://www.e-gen.or.kr" target="_blank" rel="noopener">응급의료포털 ↗</a></p>`;
   } else {
-    body = MED.tab==="ph" ? medRows(MED.data.ph||[], "ph") : medRows([...(MED.data.baby||[]), ...(MED.data.hs||[])], "hs");
-    body += `<p class="meta">운영시간: 국립중앙의료원 자료(${esc(MED.data.ts)} 갱신). 실제와 다를 수 있으니 가기 전에 꼭 전화로 확인하세요.${MED.tab==="hs"?" 소아 야간 진료는 ‘달빛어린이병원’을 찾으세요.":""}</p>`;
+    // 소아과: 달빛어린이병원(평일 밤·휴일 소아 진료) + 이름에 '소아'가 든 야간·주말 병의원. 같은 곳은 한 번만.
+    const kid = () => { const seen = new Set(); return [...(MED.data.baby||[]), ...(MED.data.hs||[]).filter(x=>/소아/.test(x[0]))].filter(x=>{ const k = x[0] + "|" + x[3]; if (seen.has(k)) return false; seen.add(k); return true; }); };
+    body = MED.tab==="ph" ? medRows(MED.data.ph||[], "ph") : MED.tab==="kid" ? medRows(kid(), "hs") : medRows([...(MED.data.baby||[]), ...(MED.data.hs||[])], "hs");
+    body += `<p class="meta">운영시간: 국립중앙의료원 자료(${esc(MED.data.ts)} 갱신). 실제와 다를 수 있으니 가기 전에 꼭 전화로 확인하세요.${MED.tab==="hs"?" 소아 야간 진료는 ‘👶 소아과’ 탭의 ‘달빛어린이병원’을 찾으세요.":""}${MED.tab==="kid"?" ‘달빛어린이병원’은 평일 밤·주말·공휴일에도 아이를 진료하도록 정부가 지정한 곳이에요.":""}${MED.tab==="ph"?" 🌙 표시는 오늘 밤 10시 이후까지 여는 약국이에요.":""}</p>`;
   }
   return { title:"🌙 야간 병원 · 약국", html:`<div class="nearhead"><span class="meta">기준: ${esc(MED.src||"위치 찾는 중")} · 거리는 직선거리 <button class="linkbtn" data-medre="1">📍 위치 다시 찾기</button></span>
     <div class="seg" role="group" aria-label="종류">${tabs.map(([k,t])=>`<button data-medtab="${k}" aria-pressed="${k===MED.tab}">${t}</button>`).join("")}</div></div>${body}` };
@@ -6786,7 +6833,8 @@ document.addEventListener("click", e=>{
   if (e.target.closest("[data-medre]")){ openMed(true); return; }
   const t = e.target.closest("[data-medtab]"); if (t){ MED.tab = t.dataset.medtab; refreshDetail(); return; }
 });
-document.addEventListener("change", e=>{ if (e.target.matches("[data-medopen]")){ MED.open = e.target.checked; refreshDetail(); } });
+document.addEventListener("change", e=>{ if (e.target.matches("[data-medopen]")){ MED.open = e.target.checked; refreshDetail(); }
+  if (e.target.matches("[data-medlate]")){ MED.late = e.target.checked; refreshDetail(); } });
 // ═════════ 공중화장실 · 공영주차장 (F1 → G4) ═════════
 // 자료: 공공데이터포털 전국공중화장실·전국주차장정보 표준데이터(매주 web/facil.json — GitHub 자동 작업 ‘공중화장실·공영주차장 업데이트’)
 const FAC = { tab:"wc", pos:null, src:"", data:null, err:"", loading:false, free:false, r:3 };
@@ -6814,10 +6862,29 @@ function facRows(){
         <div class="meta">${kind?esc(kind)+" · ":""}${esc(addr||"")}${open?` · 개방 ${esc(open)}`:""}${dis?" · ♿ 장애인용":""}${baby?" · 👶 기저귀 교환대":""}</div>
         <div class="cbar"><a class="btn ghost" href="https://map.kakao.com/link/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">🧭 카카오</a><a class="btn ghost" href="${esc(nmap(q))}" target="_blank" rel="noopener">🗺️ 네이버</a></div></div>`; }
     const [n,addr,la,lo,type,fee,cnt,hours,basic,tel] = x;
-    const fc = /무료/.test(fee||"") ? "open" : "later";
-    return `<div class="medrow"><div class="medtop"><b>${esc(n)}</b><span class="medst ${fc}">${esc(fee||"요금 정보 없음")} · ${medKm(d)}</span></div>
+    const fc = /무료/.test(fee||"") ? "open" : "later", bz = pkBusy(x);
+    return `<div class="medrow"><div class="medtop"><b>${esc(n)}</b><span class="pkbusy ${bz[0]}">${bz[1]}</span><span class="medst ${fc}">${esc(fee||"요금 정보 없음")} · ${medKm(d)}</span></div>
       <div class="meta">${[type, cnt?cnt+"면":"", hours?"평일 "+hours:"", basic?"기본 "+basic:""].filter(Boolean).map(esc).join(" · ")}${addr?`<br>${esc(addr)}`:""}</div>
       <div class="cbar">${telA(tel)}${toMap(n, la, lo)}</div></div>`; }).join("")}</div>`;
+}
+// 주차장 혼잡 예상(추정) — 실시간 빈자리가 아니다. 요일·공휴일·시간대·성수기·주차면 수·인기 관광지와의 거리로 점수를 매긴다.
+const PK_HOT = { t:0, list:[] };
+function pkHotSpots(){
+  if (Date.now() - PK_HOT.t < 6e5) return PK_HOT.list;
+  PK_HOT.t = Date.now();
+  return PK_HOT.list = PLACES.filter(p=>p.lat && !["맛집","카페","숙소","소품샵"].includes(p.cat) && (((p.who && Math.max(...Object.values(p.who))) || 0) >= 3 || (p.tags||[]).includes("요즘핫플")));
+}
+function pkBusy(x, now = new Date()){
+  const [, , la, lo, , , cnt] = x, h = now.getHours(), m = now.getMonth() + 1;
+  if (h >= 21 || h < 8) return ["low", "🟢 여유 예상"];
+  const off = dayIdx(now) >= 5;   // 토·일·공휴일
+  const at = { lat:la, lng:lo }, near = la ? pkHotSpots().filter(p=>kmLine(p, at) < 0.5) : [];
+  let s = off && h >= 11 && h < 17 ? 1 : 0;                                          // 주말·공휴일 한낮
+  if (near.length) s += 1;                                                           // 인기 관광지 500m 안
+  if ((m === 7 || m === 8) && near.some(p=>p.cat==="바다" || p.cat==="계곡")) s += 1; // 여름 해변·계곡
+  if ((m === 10 || m === 1 || m === 2) && off && near.length) s += 1;                // 단풍·겨울 축제 주말
+  const n = +cnt || 0; if (n && n < 30) s += 1; else if (n >= 200) s -= 1;
+  return s >= 3 ? ["high", "🔴 혼잡 예상"] : s >= 2 ? ["mid", "🟡 보통"] : ["low", "🟢 여유 예상"];
 }
 function facWcFallback(msg){
   const q = "공중화장실";
@@ -6832,7 +6899,7 @@ function facDetail(){
   else if (!FAC.data) body = FAC.loading ? `<p class="meta">자료를 받는 중…</p>`
     : (wc ? facWcFallback(`공중화장실 목록을 아직 받지 못했어요 (${FAC.err||"준비 중"}).`) : `<p class="errline">${label} 자료를 아직 받지 못했어요 (${esc(FAC.err||"준비 중")}). <a href="${esc(nmap(label))}" target="_blank" rel="noopener">네이버지도에서 가까운 ${label} 찾기 ↗</a></p>`) +
       (state.isOps ? `<p class="meta">운영자: 공공데이터포털에서 ‘행정안전부_공중화장실정보 조회서비스’와 ‘전국주차장정보표준데이터’를 활용신청한 뒤 GitHub 작업 ‘공중화장실·공영주차장 업데이트’를 실행하세요.</p>` : "");
-  else body = facRows() + `<p class="meta">자료: 공공데이터포털 전국 표준데이터(${esc(FAC.data.ts)} 갱신) · 거리는 직선거리예요.${FAC.tab==="wc"?" 화장실 자료에는 좌표가 없어 주소로 위치를 추정했어요(‘약’ 표시는 동네 단위 추정). 지도 버튼은 정확한 주소로 찾아요.":""} 개방 시간·요금은 현장과 다를 수 있어요.</p>`;
+  else body = facRows() + `<p class="meta">자료: 공공데이터포털 전국 표준데이터(${esc(FAC.data.ts)} 갱신) · 거리는 직선거리예요.${FAC.tab==="pk"?" 🟢🟡🔴 혼잡 예상은 요일·시간대·성수기·주차면 수·근처 관광지로 계산한 추정이에요. 실시간 빈자리 정보가 아니에요.":""}${FAC.tab==="wc"?" 화장실 자료에는 좌표가 없어 주소로 위치를 추정했어요(‘약’ 표시는 동네 단위 추정). 지도 버튼은 정확한 주소로 찾아요.":""} 개방 시간·요금은 현장과 다를 수 있어요.</p>`;
   return { title: wc ? "🚻 공중화장실" : "🅿️ 공영주차장", html:`<div class="nearhead"><span class="meta">기준: ${esc(FAC.src||"위치 찾는 중")} <button class="linkbtn" data-facre="1">📍 위치 다시 찾기</button></span>
     <div class="seg" role="group" aria-label="종류"><button data-factab="wc" aria-pressed="${wc}">🚻 공중화장실</button><button data-factab="pk" aria-pressed="${!wc}">🅿️ 공영주차장</button></div></div>${body}` };
 }

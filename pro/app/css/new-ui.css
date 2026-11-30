@@ -332,3 +332,14 @@ body.nu #tab-more .mrow[data-leedit] { display: none !important; }
 
 .bus-gh { margin: 8px 2px 0; font-size: 12.5px; font-weight: 800; color: var(--nu-sub, #64748b); }
 .bus-txt { border-style: dashed; }
+
+/* ── 생활 기능: 맛집 영업시간 필터 · 심야 약국 · 주차 혼잡 예상 · 막차 알리미 ── */
+.nu-ftime { margin-top: 6px; }
+.nu-fnote { margin: 6px 2px 0; font-size: 12px; color: var(--nu-sub, #64748b); }
+.medlate { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #1e293b; color: #fde68a; font-size: 11px; font-weight: 800; vertical-align: middle; }
+.pkbusy { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+.pkbusy.low { background: #dcfce7; color: #166534; } .pkbusy.mid { background: #fef9c3; color: #854d0e; } .pkbusy.high { background: #fee2e2; color: #991b1b; }
+.trlast { margin: 10px 0; padding: 14px; border-radius: 16px; background: #0f172a; color: #f8fafc; display: grid; gap: 10px; }
+.trlast-h { display: grid; gap: 3px; } .trlast-h b { font-size: 16px; } .trlast-h span { font-size: 13px; color: #cbd5e1; } .trlast-h small { font-size: 12.5px; color: #fde68a; } .trlast .trgone { color: #fca5a5; }
+.trlast .trbtns { display: grid; gap: 6px; } .trlast .btn { width: 100%; justify-content: center; } .trlast .btn.ghost { background: transparent; color: #f8fafc; border-color: #475569; }
+.trlast a.btn { background: #fde68a; color: #0f172a; border-color: #fde68a; }

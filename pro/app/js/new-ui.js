@@ -62,7 +62,7 @@ Object.assign(PAGE_TITLES, { course:"코스", favs:"저장", transit:"교통", s
 
 const NU = {
   theme: (()=>{ try { const t = sessionStorage.getItem("gw_nu_theme"); return t && t!=="indoor" && t!=="market" ? t : "all"; } catch(_) { return "all"; } })(),
-  indoor: false, near: false, n: 12, fsub: "전체",
+  indoor: false, near: false, n: 12, fsub: "전체", ftime: "",
   mapKind: "all", sel: null, sheetOpen: false,
   kmap: null, kov: [], kregion: null
 };
@@ -120,7 +120,8 @@ function nuPlaces(){
   if (NU.theme==="stay") return nuStays();
   const th = (NU_THEMES.find(t=>t[0]===NU.theme) || NU_THEMES[0])[3];
   const sub = NU.theme==="food" && NU.fsub!=="전체" ? NU.fsub : null;
-  const list = PLACES.filter(p=>inRegion(p) && !HIDDEN.has(p.id) && th(p) && (!sub || nuFsub(p)===sub) && (!NU.indoor || nuIndoor(p)));
+  const ft = NU.theme==="food" && NU.ftime ? NU_FTIME_FN[NU.ftime] : null;
+  const list = PLACES.filter(p=>inRegion(p) && !HIDDEN.has(p.id) && th(p) && (!sub || nuFsub(p)===sub) && (!ft || ft(p)) && (!NU.indoor || nuIndoor(p)));
   if (NU.near && MYPOS){ const dk = p => p.lat ? kmLine(MYPOS, p) : 1e9; return list.sort((a,b)=>dk(a)-dk(b)); }
   return nuSorted(list);
 }
@@ -155,8 +156,19 @@ function nuFsubHtml(){
   const base = nuFoodBase(), cnt = k => k==="전체" ? base.length : base.filter(p=>nuFsub(p)===k).length;
   return `<div class="nu-fsubs" role="group" aria-label="음식 종류" data-pos="N4">${NU_FSUBS.filter(([k])=>k==="전체" || cnt(k)).map(([k,i])=>
       `<button type="button" data-nufsub="${esc(k)}" aria-pressed="${k===NU.fsub}"><span aria-hidden="true">${i}</span><span>${k}</span><small data-noi18n>${cnt(k)}</small></button>`).join("")}
-    <button type="button" class="nu-eat" data-detail="lunch:1"><span aria-hidden="true">🎰</span><span>지금 뭐 먹지?</span></button></div>`;
+    <button type="button" class="nu-eat" data-detail="lunch:1"><span aria-hidden="true">🎰</span><span>지금 뭐 먹지?</span></button></div>
+    <div class="nu-fsubs nu-ftime" role="group" aria-label="영업시간">${NU_FTIME.map(([k,i,l])=>`<button type="button" data-nuftime="${k}" aria-pressed="${k===NU.ftime}"><span aria-hidden="true">${i}</span><span>${l}</span><small data-noi18n>${base.filter(NU_FTIME_FN[k]).length}</small></button>`).join("")}</div>
+    ${NU.ftime==="nobreak" ? `<p class="nu-fnote">브레이크타임이 적혀 있지 않은 곳이에요. 가게 사정에 따라 쉴 수 있으니 오후 3~5시에는 전화로 확인하세요.</p>` : ""}`;
 }
+// 영업시간 필터(맛집 탭): 아침 일찍(8시 전 오픈) · 브레이크타임 없음(정보 기준) · 지금 영업 중
+const nuOpenMin = p => { const h = String(p.hours||""); const m = h.match(/(\d{1,2}):(\d{2})\s*[~\-–]/) || h.match(/(\d{1,2})\s*[~\-–]\s*\d{1,2}\s*시/); return m ? +m[1]*60 + (+m[2]||0) : null; };
+const NU_FTIME = [["early","🌅","아침 일찍(8시 전)"],["nobreak","⏱️","브레이크타임 없음"],["open","🕘","지금 영업 중"]];
+const NU_FTIME_FN = {
+  early: p => { const a = nuOpenMin(p); return (a != null && a < 8*60) || /아침\s*일찍|새벽/.test(String(p.hours||"")); },
+  nobreak: p => { const h = String(p.hours||""), a = nuOpenMin(p); if (a == null || /브레이크|휴게|break/i.test(h)) return false;
+    const m = h.match(/[~\-–]\s*(\d{1,2}):(\d{2})/); let b = m ? +m[1]*60 + +m[2] : null; if (b != null && b <= a) b += 1440; return b != null && a <= 14*60 && b >= 18*60; },
+  open: p => { const o = openNow(p); return !!(o && o.open); }
+};
 function nuQuickHtml(){
   if (typeof rhShort!=="function") return "";
   const nm = rhShort(state.region);
@@ -556,11 +568,12 @@ document.addEventListener("input", e=>{ if (e.target.id!=="nrQ") return; clearTi
 document.addEventListener("click", e=>{
   // 더보기 격자의 "화면 위치 번호"는 아래 목록의 원래 단추(main.js 의 [data-showpos] 처리)를 대신 누른다
   const sp = e.target.closest("[data-nushowpos]"); if (sp){ document.querySelector("#tab-more .mrow[data-showpos]")?.click(); return; }
-  const t = e.target.closest("[data-nutheme],[data-nufsub],[data-nucols],[data-nusort],[data-numore],[data-nusearch],[data-nulang],[data-nukind],[data-nupin],[data-nusheet],[data-nume]"); if (!t) return;
-  if (t.dataset.nutheme){ NU.theme = t.dataset.nutheme; NU.n = nuPage(); NU.fsub = "전체"; try { sessionStorage.setItem("gw_nu_theme", NU.theme); } catch(_) {}
+  const t = e.target.closest("[data-nutheme],[data-nufsub],[data-nuftime],[data-nucols],[data-nusort],[data-numore],[data-nusearch],[data-nulang],[data-nukind],[data-nupin],[data-nusheet],[data-nume]"); if (!t) return;
+  if (t.dataset.nutheme){ NU.theme = t.dataset.nutheme; NU.n = nuPage(); NU.fsub = "전체"; NU.ftime = ""; try { sessionStorage.setItem("gw_nu_theme", NU.theme); } catch(_) {}
     document.querySelectorAll("[data-nutheme]").forEach(b=>b.setAttribute("aria-selected", b===t));
     const fs = document.getElementById("nuFsub"); if (fs) fs.innerHTML = nuFsubHtml(); nuList(); return; }
   if (t.dataset.nufsub){ NU.fsub = t.dataset.nufsub; NU.n = nuPage(); document.querySelectorAll("[data-nufsub]").forEach(b=>b.setAttribute("aria-pressed", b===t)); nuList(); return; }
+  if (t.dataset.nuftime){ NU.ftime = NU.ftime===t.dataset.nuftime ? "" : t.dataset.nuftime; NU.n = nuPage(); const fs = document.getElementById("nuFsub"); if (fs) fs.innerHTML = nuFsubHtml(); nuList(); return; }
   if (t.dataset.nucols){ const c = +t.dataset.nucols; if (!NU_COLS.includes(c) || c===NU.cols) return;
     NU.cols = c; NU.n = Math.max(NU.n, nuPage()); try { localStorage.setItem("gw_nu_cols", String(c)); } catch(_) {}
     document.querySelectorAll("[data-nucols]").forEach(b=>b.setAttribute("aria-pressed", b===t)); nuList(); return; }
@@ -600,7 +613,7 @@ if (typeof detailHtml==="function"){
 // ───────── 지역 고르기: 앱을 켤 때 첫 화면 + 홈의 '📍 지역 변경'(A4, region-home.js 의 [data-rhpick] 처리) ─────────
 // 지역을 새로 고르면 홈 테마·지도 범위를 처음부터
 const _nuRhEnter = rhEnter;
-rhEnter = function(id){ Object.assign(NU, { theme:"all", indoor:false, n:nuPage(), fsub:"전체", sel:null, kregion:null, mapKind:"all", sheetOpen:false }); try { sessionStorage.removeItem("gw_nu_theme"); } catch(_) {} _nuRhEnter(id); };
+rhEnter = function(id){ Object.assign(NU, { theme:"all", indoor:false, n:nuPage(), fsub:"전체", ftime:"", sel:null, kregion:null, mapKind:"all", sheetOpen:false }); try { sessionStorage.removeItem("gw_nu_theme"); } catch(_) {} _nuRhEnter(id); };
 // 앱을 새로 켤 때마다 첫 화면에서 지역을 고른다(지난번 지역이 미리 골라져 있어 '다음'만 누르면 된다)
 try {
   if (!sessionStorage.getItem("gw_nu_pick")){
