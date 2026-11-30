@@ -144,7 +144,7 @@ document.addEventListener("input", e=>{ if (e.target.id!=="busQ") return; BUS.q 
 document.addEventListener("keydown", e=>{ if (e.target.id==="busQ" && e.key==="Enter"){ e.preventDefault(); e.target.blur(); } });
 document.addEventListener("change", e=>{ if (e.target.id!=="busFrom") return; BUS.from = e.target.value; if (BUS.from==="me") busLocate(); busRender(); });
 
-// ───────── 진입점: 장소 상세 '바로 길찾기' 옆 · 교통 화면 맨 위 · 홈 빠른 메뉴 · 지도 장소 카드 ─────────
+// ───────── 진입점: 장소 상세 '바로 길찾기' 옆 · 교통 화면 맨 위 · 지도 장소 카드 ─────────
 const _busDetailHtml = detailHtml;
 detailHtml = function(k, id){
   const d = _busDetailHtml(k, id);
@@ -162,10 +162,6 @@ renderTransitTab = function(){
   c.innerHTML = `<span class="bus-ci" aria-hidden="true">🚌</span><span class="bus-ct"><b>버스 길찾기</b><small>버스 번호·환승·도착 예정 시간·버스 현재 위치는 지도 앱의 대중교통 경로 화면에서 바로 볼 수 있어요.</small></span><span class="bus-cg" aria-hidden="true">›</span>`;
   el.prepend(c);
 };
-if (typeof nuQuickHtml==="function"){
-  const _busQuick = nuQuickHtml;
-  nuQuickHtml = function(){ return _busQuick().replace(/(<nav class="nu-quick"[^>]*>)/, `$1<button type="button" data-bus=""><span aria-hidden="true">🚌</span><span>버스 길찾기</span></button>`); };
-}
 if (typeof nuSheetCard==="function"){
   const _busSheet = nuSheetCard;
   nuSheetCard = function(p){ const h = _busSheet(p); return p && busOk(p) ? h.replace('<div class="nu-pcact">', `<div class="nu-pcact bus4">`).replace(/(<button type="button" class="nu-b heart)/, `<button type="button" class="nu-b busb" data-bus="${esc(p.id)}" aria-label="버스로 가기">🚌</button>$1`) : h; };
