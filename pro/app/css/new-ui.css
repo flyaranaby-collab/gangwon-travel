@@ -1,0 +1,180 @@
+/* 새 화면(New UI) — js/new-ui.js 와 짝. body.nu 일 때만 적용된다. */
+body.nu {
+  --nu-ink: #0f172a; --nu-sub: #64748b; --nu-line: #e6ebf2; --nu-soft: #f1f5f9; --nu-card: #ffffff; --nu-bg: #ffffff;
+  --nu-blue: #0ea5e9; --nu-blue-d: #0284c7; --nu-mint: #e9f8f4; --nu-green: #10b981; --nu-orange: #f97316;
+  --nu-font: "Pretendard", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  background: var(--nu-bg);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.nu { --nu-ink: #e8edf5; --nu-sub: #94a3b8; --nu-line: #253042; --nu-soft: #1b2433; --nu-card: #141c29; --nu-bg: #0b1019; --nu-mint: #11302a; } }
+:root[data-theme="dark"] body.nu { --nu-ink: #e8edf5; --nu-sub: #94a3b8; --nu-line: #253042; --nu-soft: #1b2433; --nu-card: #141c29; --nu-bg: #0b1019; --nu-mint: #11302a; }
+
+/* 예전 상단(그림·탭 줄)과 '지역 변경' 단추는 쓰지 않는다 */
+body.nu .hero, body.nu .tabbar, body.nu .rh-pill, body.nu .rh-change, body.nu [data-rhpick] { display: none !important; }
+body.nu main.inner { padding-bottom: 96px; }
+body.nu[data-nutab="places"] main.inner, body.nu[data-nutab="map"] main.inner { padding-top: 0; max-width: 640px; }
+body.nu .pagebar b { font-family: var(--nu-font); font-weight: 800; }
+body.nu .sidedock, body.nu[data-nutab="map"] #rhNoticeTop { display: none; }
+
+/* ── 홈 ── */
+.nu-home { font-family: var(--nu-font); color: var(--nu-ink); margin: 0 -16px; }
+.nu-top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--nu-bg) 94%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--nu-line);
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 0; }
+.nu-bar { display: flex; align-items: center; gap: 10px; }
+.nu-logo { margin: 0; flex: 0 0 auto; font-family: var(--nu-font); font-size: 21px; font-weight: 900; letter-spacing: -.04em; color: var(--nu-ink); }
+.nu-logo span { color: var(--nu-blue); }
+.nu-search { flex: 1 1 auto; min-width: 0; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid var(--nu-line); border-radius: 999px;
+  background: var(--nu-soft); color: var(--nu-sub); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.nu-search span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nu-search svg { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; }
+.nu-lang { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--nu-line); background: var(--nu-card); color: var(--nu-ink); font: 800 12px var(--nu-font); cursor: pointer; }
+.nu-themes { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 12px -16px 0; padding: 0 12px; }
+.nu-themes::-webkit-scrollbar { display: none; }
+.nu-themes button { flex: 0 0 auto; display: grid; justify-items: center; gap: 4px; min-width: 66px; padding: 4px 8px 10px; border: 0; border-bottom: 2.5px solid transparent; background: none;
+  color: var(--nu-sub); font: 600 12.5px var(--nu-font); cursor: pointer; }
+.nu-themes .nu-ti { font-size: 26px; line-height: 1; }
+.nu-themes button[aria-selected="true"] { color: var(--nu-ink); font-weight: 800; border-bottom-color: var(--nu-ink); }
+.nu-pad { padding: 16px 16px 0; }
+.nu-pad > .rh-notice, .nu-pad > .rh-ntc { margin-bottom: 12px; }
+
+.nu-wx { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--nu-blue) 22%, var(--nu-line));
+  background: linear-gradient(110deg, #e9f5ff, var(--nu-mint)); color: var(--nu-ink); font: inherit; text-align: left; cursor: pointer; }
+:root[data-theme="dark"] .nu-wx { background: linear-gradient(110deg, #12263a, var(--nu-mint)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nu-wx { background: linear-gradient(110deg, #12263a, var(--nu-mint)); } }
+.nu-wx.on { border-color: var(--nu-green); }
+.nu-wxi { font-size: 30px; line-height: 1; flex: 0 0 auto; }
+.nu-wxt { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; }
+.nu-wxt b { font-size: 14px; font-weight: 800; line-height: 1.35; }
+.nu-wxt small { font-size: 12px; color: var(--nu-sub); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nu-wxb { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; background: var(--nu-card); color: var(--nu-blue-d); font-size: 12.5px; font-weight: 800; box-shadow: 0 1px 4px rgba(15,23,42,.08); }
+
+.nu-quick { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 16px -16px 0; padding: 0 16px 2px; }
+.nu-quick::-webkit-scrollbar { display: none; }
+.nu-quick button { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--nu-line); background: var(--nu-card); color: var(--nu-ink); font: 700 14px var(--nu-font); cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.04); }
+.nu-quick button em { font-style: normal; font-size: 10.5px; padding: 2px 6px; border-radius: 999px; background: var(--nu-orange); color: #fff; }
+
+.nu-lh { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 10px; font-size: 14px; color: var(--nu-sub); }
+.nu-lht b { color: var(--nu-ink); font-weight: 800; }
+.nu-sort { border: 0; background: none; color: var(--nu-sub); font: 600 13px var(--nu-font); cursor: pointer; padding: 6px 0; }
+.nu-list { display: grid; gap: 18px; }
+@media (min-width: 600px) { .nu-list { grid-template-columns: 1fr 1fr; } }
+.nu-card { position: relative; border-radius: 24px; overflow: hidden; background: var(--nu-card); box-shadow: 0 6px 22px rgba(15,23,42,.08); border: 1px solid var(--nu-line); }
+.nu-cmain { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.nu-cph { position: relative; display: block; aspect-ratio: 4 / 3; background: linear-gradient(135deg, #cfe9ff, #d9f5ea); overflow: hidden; }
+.nu-cph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nu-cemo { position: absolute; inset: 0; display: grid; place-items: center; font-size: 54px; font-style: normal; opacity: .55; }
+.nu-ctop { position: absolute; top: 14px; left: 14px; right: 66px; display: flex; flex-wrap: wrap; gap: 6px; }
+.nu-tag { font-style: normal; font-size: 12.5px; font-weight: 800; color: #0f172a; background: rgba(255,255,255,.88); padding: 5px 10px; border-radius: 999px; backdrop-filter: blur(4px); }
+.nu-badge { font-style: normal; font-size: 12px; font-weight: 800; color: #fff; background: var(--nu-green); padding: 5px 10px; border-radius: 999px; }
+.nu-badge.off { background: #ef4444; }
+.nu-cbody { display: grid; gap: 4px; padding: 14px 16px 16px; }
+.nu-cname { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+.nu-cmeta { font-size: 12.5px; color: var(--nu-sub); }
+.nu-csig { font-size: 13px; color: var(--nu-ink); opacity: .8; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nu-fav { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.92); color: #94a3b8; cursor: pointer; box-shadow: 0 2px 8px rgba(15,23,42,.15); }
+.nu-fav.on { color: #f43f5e; }
+.nu-fav svg { width: 22px; height: 22px; }
+.nu-more { width: 100%; height: 48px; border-radius: 16px; border: 1px solid var(--nu-line); background: var(--nu-soft); color: var(--nu-ink); font: 700 14px var(--nu-font); cursor: pointer; }
+@media (min-width: 600px) { .nu-more { grid-column: 1 / -1; } }
+.nu-empty { padding: 36px 12px; text-align: center; color: var(--nu-sub); font-size: 14px; }
+.nu-promo { margin-top: 20px; }
+.nu-mapbtn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 39; display: inline-flex; align-items: center; gap: 8px;
+  height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #0f172a; color: #fff; font: 800 15px var(--nu-font); box-shadow: 0 8px 24px rgba(15,23,42,.3); cursor: pointer; }
+.nu-mapbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+body.nu:not([data-nutab="places"]) .nu-mapbtn { display: none; }
+
+/* ── 지도 ── */
+#tab-map { position: fixed; inset: 0 0 calc(64px + env(safe-area-inset-bottom, 0px)) 0; z-index: 20; margin: 0; padding: 0; font-family: var(--nu-font); color: var(--nu-ink); background: #e8f3ee; }
+#tab-map[hidden] { display: none; }
+.nu-map { position: absolute; inset: 0; }
+.nu-sketch { position: absolute; inset: 0; overflow: hidden;
+  background: radial-gradient(circle at 20% 30%, #d4efdf 0 12%, transparent 13%), radial-gradient(circle at 45% 70%, #d9f0e2 0 14%, transparent 15%), linear-gradient(160deg, #eef7f1, #e3f2ea); }
+.nu-sketch.sea::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 20%;
+  background: linear-gradient(90deg, rgba(125,211,252,.0), #7dd3fc 35%, #38bdf8); clip-path: polygon(40% 0, 100% 0, 100% 100%, 0 100%, 25% 70%, 10% 45%, 30% 20%); }
+.nu-seal { position: absolute; right: 5%; top: 40%; z-index: 1; color: #fff; font-weight: 800; letter-spacing: .3em; font-size: 14px; }
+.nu-pin { position: absolute; transform: translate(-50%, -100%); display: inline-flex; align-items: center; gap: 4px; padding: 6px 11px 6px 7px; border: 2px solid #fff; border-radius: 999px;
+  background: var(--c); color: #fff; font: 800 12.5px var(--nu-font); white-space: nowrap; box-shadow: 0 4px 12px rgba(15,23,42,.22); cursor: pointer; z-index: 2; }
+.nu-map.live .nu-pin { position: relative; transform: none; }
+.nu-pin::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; background: inherit; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateX(-50%) rotate(45deg); }
+.nu-pin i { font-style: normal; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.95); font-size: 13px; }
+.nu-pin.dot { width: 14px; height: 14px; min-height: 0 !important; min-width: 0 !important; padding: 0; gap: 0; border-width: 2px; transform: translate(-50%, -50%); z-index: 1; }
+.nu-map.live .nu-pin.dot { transform: translateY(14px); }
+.nu-pin.dot i, .nu-pin.dot span, .nu-pin.dot::after { display: none; }
+.nu-pin.on { background: #0f172a; z-index: 5; font-size: 14px; padding: 8px 14px 8px 8px; }
+.nu-mypos { position: absolute; transform: translate(-50%, -30%); display: grid; justify-items: center; gap: 4px; z-index: 3; pointer-events: none; }
+.nu-map.live .nu-mypos { position: relative; transform: none; }
+.nu-mypos i { width: 16px; height: 16px; border-radius: 50%; background: var(--nu-blue); border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(14,165,233,.25); }
+.nu-mypos span { font-size: 11px; font-weight: 800; color: #fff; background: #0f172a; padding: 3px 7px; border-radius: 6px; }
+.nu-mtop { position: absolute; left: 0; right: 0; top: 0; z-index: 4; padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 0; pointer-events: none; }
+.nu-mtop > * { pointer-events: auto; }
+.nu-mbar { display: flex; gap: 8px; }
+.nu-mbar .nu-search { background: var(--nu-card); border-color: transparent; box-shadow: 0 4px 16px rgba(15,23,42,.12); height: 50px; border-radius: 18px; }
+.nu-mbar .nu-search svg { color: var(--nu-blue); }
+.nu-mwx { flex: 0 0 auto; height: 50px; padding: 0 14px; border: 0; border-radius: 18px; background: var(--nu-card); color: var(--nu-ink); font: 800 14px var(--nu-font); box-shadow: 0 4px 16px rgba(15,23,42,.12); cursor: pointer; }
+.nu-mkinds { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 10px -10px 0; padding: 2px 10px 8px; }
+.nu-mkinds::-webkit-scrollbar { display: none; }
+.nu-mkinds button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.7);
+  background: rgba(255,255,255,.82); backdrop-filter: blur(6px); color: #0f172a; font: 700 13.5px var(--nu-font); cursor: pointer; box-shadow: 0 2px 8px rgba(15,23,42,.08); }
+.nu-mkinds button[aria-pressed="true"] { background: #0f172a; color: #fff; border-color: #0f172a; }
+.nu-me { position: absolute; right: 12px; bottom: 236px; z-index: 4; width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--nu-card); color: var(--nu-blue); box-shadow: 0 4px 14px rgba(15,23,42,.18); cursor: pointer; }
+.nu-me svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+.nu-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; max-height: 72%; display: flex; flex-direction: column; padding: 6px 16px 14px; border-radius: 26px 26px 0 0;
+  background: var(--nu-card); box-shadow: 0 -8px 28px rgba(15,23,42,.14); }
+.nu-grip { appearance: none; min-height: 0 !important; min-width: 0 !important; max-height: 5px; box-sizing: content-box; display: block; flex: 0 0 auto; width: 44px; height: 5px; margin: 4px auto 10px; padding: 0; border: 0; border-radius: 3px; background: #cbd5e1; cursor: pointer; }
+.nu-sh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.nu-sh b { font-size: 14.5px; font-weight: 800; }
+.nu-sh button { border: 0; background: none; color: var(--nu-blue-d); font: 800 13px var(--nu-font); cursor: pointer; }
+.nu-pc { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--nu-line); border-radius: 20px; }
+.nu-pcrow { display: flex; gap: 14px; align-items: center; }
+.nu-pcph { position: relative; flex: 0 0 104px; height: 84px; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #cfe9ff, #d9f5ea); cursor: pointer; }
+.nu-pcph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nu-pcph i { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-style: normal; opacity: .6; }
+.nu-pctx { min-width: 0; display: grid; gap: 4px; }
+.nu-pctx small { font-size: 12.5px; font-weight: 800; }
+.nu-pctx b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nu-pctags { display: flex; flex-wrap: wrap; gap: 5px; }
+.nu-pctags em { font-style: normal; font-size: 12px; color: var(--nu-sub); border: 1px solid var(--nu-line); padding: 3px 8px; border-radius: 8px; }
+.nu-pctags .nu-badge { font-size: 11.5px; padding: 3px 8px; color: #fff; border: 0; }
+.nu-pcact { display: grid; grid-template-columns: 1fr 1fr 48px; gap: 8px; }
+.nu-b { height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 14px; font: 800 14.5px var(--nu-font); text-decoration: none; cursor: pointer; }
+.nu-b svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+.nu-b.heart svg { width: 22px; height: 22px; }
+.nu-b.dark { background: #0f172a; color: #fff; }
+.nu-b.blue { background: var(--nu-blue); color: #fff; }
+.nu-b.heart { background: var(--nu-card); color: #94a3b8; border: 1px solid var(--nu-line); }
+.nu-b.heart.on { color: #f43f5e; }
+.nu-shlist { overflow-y: auto; display: grid; gap: 6px; padding-bottom: 6px; }
+.nu-shrow { display: grid; grid-template-columns: 32px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--nu-line); border-radius: 14px;
+  background: var(--nu-card); color: var(--nu-ink); font: inherit; text-align: left; cursor: pointer; }
+.nu-shrow.on { border-color: var(--nu-ink); }
+.nu-shrow i { grid-row: 1 / 3; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: 15px; }
+.nu-shrow b { font-size: 14.5px; font-weight: 800; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.nu-shrow small { font-size: 12px; color: var(--nu-sub); }
+
+/* ── 하단 메뉴 ── */
+body.nu .bnav { background: var(--nu-card); border-top: 1px solid var(--nu-line); box-shadow: 0 -2px 14px rgba(15,23,42,.06); }
+body.nu .bnav button { font-family: var(--nu-font); font-size: 11.5px; font-weight: 700; color: #94a3b8; min-height: 64px; }
+body.nu .bnav button.on { color: var(--nu-blue); }
+body.nu .bnav button.on::before { display: none; }
+body.nu .bnav .bcount { background: var(--nu-orange); font-weight: 800; }
+
+/* ── 코스: 여행 날짜·동행 ── */
+.nu-cond { margin: 0 0 16px; padding: 14px; border-radius: 18px; border: 1px solid var(--nu-line); background: var(--nu-card); font-family: var(--nu-font); }
+.nu-cond h3 { margin: 0 0 10px; font-size: 15px; font-weight: 800; }
+.nu-cond .cond { display: grid; gap: 10px; }
+.nu-cond #dayChips { margin-top: 10px; }
+
+/* ── 더보기 위쪽 ── */
+.nu-moretop { font-family: var(--nu-font); margin-bottom: 18px; }
+.nu-mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nu-mgrid button { display: grid; justify-items: center; gap: 6px; padding: 14px 6px; border: 1px solid var(--nu-line); border-radius: 16px; background: var(--nu-card); color: var(--nu-ink); font: inherit; cursor: pointer; }
+.nu-mgrid span { font-size: 24px; }
+.nu-mgrid b { font-size: 13px; font-weight: 700; }
+.nu-langrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--nu-line); border-radius: 16px; background: var(--nu-card); }
+.nu-langrow b { font-size: 14px; }
+
+/* ── 첫 화면(지역 고르기) 글꼴만 새 화면과 맞춘다 ── */
+body.nu .rh-pick h2, body.nu .rh-pick .rh-kick { font-family: var(--nu-font); font-weight: 900; letter-spacing: -.03em; }
+body.nu .rh-pick .rh-kick { color: var(--nu-ink); }
+body.nu .rh-pick .rh-next { background: #0f172a; border-radius: 16px; }
