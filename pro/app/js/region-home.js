@@ -670,6 +670,26 @@ function rhMkPhoto(m){
   return x ? ok(x.p) : null;
 }
 const rhMkPhotoHtml = (m, cls) => { const u = rhMkPhoto(m); return u ? `<span class="${cls}">${rhImg(u, m.name)}</span>` : ""; };
+const rhShopName = x => String(x||"").replace(/\(.*?\)|\s|본점|중앙시장점/g, "");
+function rhMarketShopPlace(m, shop){
+  const name = rhShopName(shop.name);
+  return PLACES.find(p=>p.region===m.region && rhShopName(p.name) &&
+    (rhShopName(p.name)===name || rhShopName(p.name).startsWith(name) || name.startsWith(rhShopName(p.name))) &&
+    (!p.lat || !+m.lat || kmLine(m, p) < 0.4));
+}
+function rhMarketShopDetail(id, index){
+  const m = MARKETS.find(x=>x.id===id), shop = m && (MARKET_SHOPS[m.id]||[])[index]; if (!m || !shop) return "";
+  const p = rhMarketShopPlace(m, shop), ph = p && photoFor(p), icon = RH_MKCAT_IC[shop.cat] || "🏪";
+  const day = m.days && m.days.length ? `${m.days.map(x=>x||10).sort((a,b)=>a-b).join("·")}일장` : "상설(매일)";
+  const query = `${rhShort(m.region) || "강원"} ${shop.name}`;
+  const to = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/to/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : rhHref("https://map.kakao.com/link/search/" + encodeURIComponent(query));
+  const map = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/map/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : rhHref("https://map.kakao.com/link/search/" + encodeURIComponent(query));
+  return `<div class="rh-mkd rh-shopd">${ph && ph.url && !ph.example ? `<span class="rh-mkhero">${rhImg(ph.url, shop.name)}</span>` : `<span class="rh-shopicon" aria-hidden="true">${icon}</span>`}
+    <div class="rh-mkh"><b>${esc(shop.name)}</b><em class="rh-badge on">${esc(shop.cat || "가게")}</em></div>
+    ${shop.menu ? `<p class="rh-shopt"><b>대표 메뉴</b><br>${esc(shop.menu)}</p>` : ""}${shop.tip ? `<p class="rh-shopt"><b>한마디</b><br>${esc(shop.tip)}</p>` : ""}
+    <dl class="rh-mkdl"><dt>시장</dt><dd>${esc(m.name)}</dd><dt>장날</dt><dd>${esc(day)}</dd>${m.closed ? `<dt>휴무</dt><dd>${esc(m.closed)}</dd>` : ""}</dl>
+    <div class="rh-iact">${to ? `<a class="chipbtn" href="${esc(to)}" target="_blank" rel="noopener">🧭 <span>길찾기</span></a>` : ""}${map ? `<a class="chipbtn" href="${esc(map)}" target="_blank" rel="noopener">🗺️ <span>지도에서 보기</span></a>` : ""}<button type="button" class="chipbtn" data-rhmk="${esc(m.id)}">시장 전체 보기</button>${p ? `<button type="button" class="chipbtn" data-detail="p:${esc(p.id)}">앱 상세 정보 보기</button>` : ""}</div></div>`;
+}
 function rhMarketDetail(id){
   const m = MARKETS.find(x=>x.id===id); if (!m) return "";
   const today = new Date(), on = rhMarketDay(m, today), nx = rhNextMarket(m, tripDay() > today ? tripDay() : today), md = d => `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`;
@@ -677,19 +697,17 @@ function rhMarketDetail(id){
   const core = m.name.replace(/\(.*?\)/g, "").replace(/\s/g, "");
   const map = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/map/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : "";
   const to = map ? rhHref(`https://map.kakao.com/link/to/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : "";
-  const nm = x => String(x||"").replace(/\(.*?\)|\s|본점|중앙시장점/g, "");
   const shops = MARKET_SHOPS[m.id];
   let list, head;
   if (shops && shops.length){
     head = `시장 안 가게 <small>(${shops.length}곳)</small>`;
     const groups = {}; shops.forEach(x=>{ (groups[x.cat] ||= []).push(x); });
     list = Object.entries(groups).map(([cat, xs])=>`<h5 class="rh-mkg">${RH_MKCAT_IC[cat] || "🏪"} ${esc(cat)}</h5><ul class="rh-mklist">${xs.map(x=>{
-      const p = PLACES.find(q=>q.region===m.region && nm(q.name) && (nm(q.name)===nm(x.name) || nm(q.name).startsWith(nm(x.name)) || nm(x.name).startsWith(nm(q.name))) && (!q.lat || !+m.lat || kmLine(m, q) < 0.4));
+      const p = rhMarketShopPlace(m, x), index = shops.indexOf(x);
       const ph = p ? photoFor(p) : null;
       const inner = `<span class="rh-mkl-ph">${ph && ph.url && !ph.example ? rhImg(ph.url, "") : `<i aria-hidden="true">${RH_MKCAT_IC[cat] || "🏪"}</i>`}</span>
         <span class="rh-mkl-tx"><b>${esc(x.name)}</b><small>${esc(x.menu)}</small><small class="rh-mkl-tip">${esc(x.tip)}</small></span>`;
-      const q = rhHref("https://map.kakao.com/link/search/" + encodeURIComponent((rhShort(m.region) || "") + " " + x.name));
-      return `<li>${p ? `<button type="button" data-detail="p:${esc(p.id)}">${inner}<em>›</em></button>` : `<a href="${esc(q)}" target="_blank" rel="noopener">${inner}<em>🗺️</em></a>`}</li>`; }).join("")}</ul>`).join("");
+      return `<li><button type="button" data-rhshop="${esc(m.id)}|${index}">${inner}<em>›</em></button></li>`; }).join("")}</ul>`).join("");
   } else {
     const inside = rhMkInside(m);
     head = `시장 안 가게 <small>(앱에 등록된 곳)</small>`;
@@ -815,7 +833,10 @@ function rhOpenPick(closable){
     try { history.pushState({ gw:"rhpick", tab:state.tab }, "", location.hash || "#"+state.tab); } catch(_) {} }   // 안드로이드 뒤로 가기 = 닫기
 }
 window.addEventListener("popstate", e=>{ const ov = document.getElementById("rhPick"); if (ov && ov.dataset.closable==="1") rhClosePick();
-  const st = e.state || {}; if (st.gw==="rhsub" && st.kind) rhOpenSub(st.kind, true); });   // 시장 상세에서 뒤로 → 시장 목록
+  const st = e.state || {};
+  if (st.gw==="rhshop" && st.market) openSub(st.title || "시장 가게", `<div class="rh-card rh-insub" data-pos="S12">${rhMarketShopDetail(st.market, st.index)}</div>`, null);
+  else if (st.gw==="rhmk" && st.market){ const m = MARKETS.find(x=>x.id===st.market); if (m) openSub(m.name, `<div class="rh-card rh-insub" data-pos="S3">${rhMarketDetail(m.id)}</div>`, null); }
+  else if (st.gw==="rhsub" && st.kind) rhOpenSub(st.kind, true); });
 function rhClosePick(){ const ov = document.getElementById("rhPick"); if (ov) ov.remove(); document.body.classList.remove("rh-picking"); }
 function rhEnter(id){
   if (id!=="all" && !REG[id]) return;
@@ -831,12 +852,15 @@ function rhEnter(id){
   try { if (typeof trackEvent==="function") trackEvent("region_pick", { region:id }); } catch(_) {}
 }
 document.addEventListener("click", e=>{
-  const t = e.target.closest("[data-rhsel],[data-rhnext],[data-rhall],[data-rhclose],[data-rhpick],[data-lang],[data-rhscroll],[data-rhgo],[data-rhhub],[data-rhsub],[data-rhcond],[data-rhopen],[data-rhmk]"); if (!t) return;
+  const t = e.target.closest("[data-rhsel],[data-rhnext],[data-rhall],[data-rhclose],[data-rhpick],[data-lang],[data-rhscroll],[data-rhgo],[data-rhhub],[data-rhsub],[data-rhcond],[data-rhopen],[data-rhmk],[data-rhshop]"); if (!t) return;
   if (t.dataset.rhopen){ state.openNow = true; state.cat = "전체"; renderPlaces(); }
   if (t.hasAttribute("data-rhcond")){ const o = document.body.classList.toggle("rh-cond-open"); t.setAttribute("aria-expanded", o); return; }
+  if (t.dataset.rhshop){ const [market, raw] = t.dataset.rhshop.split("|"), index = +raw, m = MARKETS.find(x=>x.id===market), shop = m && (MARKET_SHOPS[market]||[])[index]; if (!shop) return;
+    openSub(shop.name, `<div class="rh-card rh-insub" data-pos="S12">${rhMarketShopDetail(market, index)}</div>`, null);
+    try { history.pushState({ gw:"rhshop", market, index, title:shop.name, tab:state.tab }, "", "#" + state.tab); } catch(_) {} return; }
   if (t.dataset.rhmk){ const m = MARKETS.find(x=>x.id===t.dataset.rhmk); if (!m) return;
     openSub(m.name, `<div class="rh-card rh-insub" data-pos="S3">${rhMarketDetail(m.id)}</div>`, null);
-    try { history.pushState({ gw:"rhmk", tab:state.tab }, "", "#" + state.tab); } catch(_) {} return; }
+    try { history.pushState({ gw:"rhmk", market:m.id, tab:state.tab }, "", "#" + state.tab); } catch(_) {} return; }
   if (t.dataset.rhsub){ const dock = document.getElementById("sideDock"); if (dock){ dock.classList.remove("open"); document.getElementById("sdHandle")?.setAttribute("aria-expanded", false); } rhOpenSub(t.dataset.rhsub); return; }
   if (t.dataset.rhhub){ RH_HUB = t.dataset.rhhub; try { sessionStorage.setItem("gw_rhhub", RH_HUB); } catch(_) {}
     const hub = document.getElementById("rhHub"); if (hub){ hub.innerHTML = rhHubHtml(); hub.querySelector(`[data-rhhub="${RH_HUB}"]`)?.focus({ preventScroll:true }); }

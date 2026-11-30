@@ -139,8 +139,10 @@ function weMount(){ if (WE.mode==="roulette") weDrawWheel(); else if (WE.mode===
 function weDrawWheel(){
   const cv = document.getElementById("weWheel"); if (!cv) return;
   const L = weGameList(), n = L.length; if (n < 2) return;
-  const box = cv.parentElement.getBoundingClientRect(), size = Math.max(220, Math.min(box.width, box.height || box.width) - 4), dpr = window.devicePixelRatio || 1;
-  cv.width = size * dpr; cv.height = size * dpr; cv.style.width = cv.style.height = size + "px";
+  // 크기는 폭이 CSS 로 고정된 바깥 틀(.we-wheel)에서 잰다. 캔버스를 감싼 원판(.we-disc)에서 재면
+  // 캔버스가 원판을 밀어 내 돌릴 때마다(매 프레임) 조금씩 커지는 문제가 있었다.
+  const wheel = cv.closest(".we-wheel"), size = Math.max(200, Math.floor((wheel ? wheel.clientWidth : 300) - 12)), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(size * dpr)){ cv.width = cv.height = Math.round(size * dpr); cv.style.width = cv.style.height = size + "px"; }
   const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const cx = size / 2, r = size / 2 - 4, sl = Math.PI * 2 / n;
   c.clearRect(0, 0, size, size);

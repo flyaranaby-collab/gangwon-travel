@@ -31,3 +31,11 @@
     return _tr(s);
   };
 })();
+
+// 상호명은 한 문장 안에서도 그대로 쓰이므로, 번역 사전의 상위 항목을 여기서 바로잡는다.
+Object.assign(I18N_DICT, {
+  "가보자순대국": ["Gaboja Sundae Soup", "加博扎血肠汤饭", "カボジャ・スンデクッパ"],
+  "금학칼국수": ["Geumhak Kalguksu", "金鹤刀削面", "クムハクカルグクス"],
+  "강릉만복래닭강정": ["Gangneung Manbokrae Dakgangjeong", "江陵万福来韩式甜辣炸鸡", "江陵マンボンネ・タッカンジョン"],
+  "엄지네포장마차 (본점)": ["Eomjine Pojangmacha (Main Branch)", "拇指家大排档（本店）", "オムジネ屋台（本店）"]
+});

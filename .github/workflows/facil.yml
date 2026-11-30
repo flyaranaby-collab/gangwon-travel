@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: 자료 받기
         env: { KTO_KEY: "${{ secrets.KTO_KEY }}" }
+        # 화장실은 인증키 없는 행정안전부 표준 CSV를 우선 사용하고,
+        # KTO_KEY는 공영주차장과 화장실 CSV 장애 시 API 대체 경로에 쓴다.
         run: python3 tools/facil_sync.py --key "$KTO_KEY" --out web/facil.json
       - name: 저장소에 올리기
         run: |

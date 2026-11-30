@@ -53,13 +53,79 @@ function i18nRules(t, l){
     .replace(/(\d+)\s?시/g, (_,n)=> `${n}:00`)
     .replace(/(\d+)\s?일/g, (_,n)=> l==="en" ? `${n} days` : l==="zh" ? `${n}天` : `${n}日`);
 }
+// 국어의 로마자 표기법(개정 로마자) 기반 한글 음절 로마자 변환기 — 미등록 짧은 상호·지명 폴백용
+const RR_CHO = ["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"];
+const RR_JUNG = ["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"];
+const RR_JONG = ["","k","k","k","n","n","n","t","l","k","m","p","l","l","p","l","m","p","p","t","t","ng","t","t","k","t","p","t"];
+// 다음 음절 초성이 'ㅇ'일 때 연음되는 받침 표기
+const RR_LIAISON = ["","g","kk","ks","n","nj","n","d","r","lg","lm","lb","ls","lt","lp","r","m","b","ps","s","ss","ng","j","ch","k","t","p",""];
+function romanizeKo(s){
+  let out = "", prevKo = false;
+  for (let i = 0; i < s.length; i++){
+    const code = s.charCodeAt(i);
+    if (code < 0xAC00 || code > 0xD7A3){ out += s[i]; prevKo = false; continue; }
+    const idx = code - 0xAC00;
+    let cho = (idx / 588) | 0;
+    const jung = ((idx % 588) / 28) | 0;
+    const jong = idx % 28;
+    // 이전 음절의 비음화·유음화에 따른 초성 보정(ㅁ/ㅇ+ㄹ→n, ㄴ/ㄹ+ㄹ→l, ㄹ+ㄴ→l)
+    if (prevKo){
+      const pCode = s.charCodeAt(i - 1) - 0xAC00;
+      const pJong = pCode % 28;
+      if (cho === 5 && (pJong === 16 || pJong === 21 || pJong === 1 || pJong === 2 || pJong === 24 || pJong === 17 || pJong === 26)) cho = 2;
+      else if (cho === 5 && (pJong === 4 || pJong === 8)) cho = -1; // 'l'
+      else if (cho === 2 && pJong === 8) cho = -1; // 'l'
+    }
+    let cStr = cho === -1 ? "l" : RR_CHO[cho];
+    const vStr = RR_JUNG[jung];
+    let fStr = RR_JONG[jong];
+    // 다음 음절이 한글일 때 연음·자음동화 적용
+    if (jong > 0 && i + 1 < s.length){
+      const nCode = s.charCodeAt(i + 1);
+      if (nCode >= 0xAC00 && nCode <= 0xD7A3){
+        const nCho = ((nCode - 0xAC00) / 588) | 0;
+        if (nCho === 11) fStr = RR_LIAISON[jong];
+        else if ((jong === 1 || jong === 2 || jong === 24) && (nCho === 2 || nCho === 6 || nCho === 5)) fStr = "ng";
+        else if ((jong === 17 || jong === 26) && (nCho === 2 || nCho === 6 || nCho === 5)) fStr = "m";
+        else if ((jong === 7 || jong === 19 || jong === 20 || jong === 22 || jong === 23 || jong === 25) && (nCho === 2 || nCho === 6)) fStr = "n";
+        else if (jong === 4 && nCho === 5) fStr = "l";
+      }
+    }
+    let syl = cStr + vStr + fStr;
+    if (!prevKo && syl) syl = syl[0].toUpperCase() + syl.slice(1);
+    out += syl;
+    prevKo = true;
+  }
+  return out;
+}
+function koCount(s){
+  let n = 0;
+  for (let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); if (c >= 0xAC00 && c <= 0xD7A3) n++; }
+  return n;
+}
+function trExactHit(s, tk, val){
+  return tk.length === s.length ? val : s.replace(tk, () => val);
+}
+/* 번역 혼합 출력 가드 규칙:
+ * 1) I18N_DICT(런타임 UI 사전) → I18N_EXACT(장소·숙소·축제·시장) → 조각 치환 순서로 적용한다.
+ * 2) 조각 치환 뒤에도 한글이 남아 있으면(예: "엄지네Pocha"처럼 일부만 치환되거나 미등록 상호인 경우):
+ *    - 문장 부호(. ! ? 。 ！ ？)가 없고 길이 30자 이하인 짧은 이름 형태면 en/zh/ja 모두 원문을 개정 로마자로 표기한다.
+ *    - 그보다 긴 문장이면 남은 한글이 원문 한글의 절반을 넘을 때(remKo > origKo / 2) 차라리 한국어 원문을 유지하고,
+ *      절반 이상 번역되었으면 번역 결과를 유지한다.
+ */
 function trStr(s){
   if (LANG==="ko" || !s || !/[가-힣]/.test(s)) return s;
   const i = LANG_IDX[LANG];
-  const tk = s.trim(); if (I18N_DICT[tk]) return s.replace(tk, I18N_DICT[tk][i]);
+  const tk = s.trim();
+  // 런타임 UI 사전(예: '곳')은 장소 이름 완전일치 사전보다 우선한다.
+  if (Object.prototype.hasOwnProperty.call(I18N_DICT, tk)) return trExactHit(s, tk, I18N_DICT[tk][i]);
+  if (typeof I18N_EXACT !== "undefined" && Object.prototype.hasOwnProperty.call(I18N_EXACT, tk)) return trExactHit(s, tk, I18N_EXACT[tk][i]);
   let out = i18nPre(s, LANG).replace(i18nRegex(), m => (I18N_DICT[m] && I18N_DICT[m][i]) || m);
   out = i18nRules(out, LANG);
-  return out;
+  if (!/[가-힣]/.test(out)) return out;
+  if (tk.length <= 30 && !/[.!?。！？]/.test(tk)) return romanizeKo(s);
+  const remKo = koCount(out), origKo = koCount(s);
+  return remKo * 2 > origKo ? s : out;
 }
 const I18N_ATTRS = ["placeholder","aria-label","title","alt"];
 function i18nApply(root){

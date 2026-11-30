@@ -335,3 +335,9 @@ body.le-edit .gwnote { display: none !important; }   /* 편집 막대가 하단 
 .rh-mkg { margin: 10px 0 4px; font-size: 13.5px; color: var(--ink); }
 .rh-mklist a { width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; }
 .rh-mkl-tx .rh-mkl-tip { white-space: normal; color: var(--muted); font-size: 11.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* 시장 가게 상세 */
+.rh-shopd { gap: 12px; }
+.rh-shopicon { height: 132px; display: grid; place-items: center; border-radius: 14px; background: var(--sea-soft); font-size: 52px; }
+.rh-shopt { margin: 0; padding: 11px 12px; border-radius: 12px; background: var(--sea-soft); font-size: 13.5px; line-height: 1.55; }
+.rh-shopt b { font-size: 12px; color: var(--muted); }

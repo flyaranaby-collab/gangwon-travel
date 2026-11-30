@@ -132,3 +132,6 @@
 .we-form input, .we-form select { height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #fed7aa; background: var(--nu-card, #fff); color: inherit; font: inherit; font-size: 14px; }
 .we-confetti { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
 .we-confetti[hidden] { display: none; }
+/* 룰렛 원판: 캔버스가 틀을 밀어 내지 않게 */
+.we-disc { overflow: hidden; min-width: 0; min-height: 0; }
+.we-disc canvas { max-width: 100%; max-height: 100%; }

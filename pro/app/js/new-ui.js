@@ -43,7 +43,7 @@ document.body.classList.add("nu");
 Object.assign(PAGE_TITLES, { course:"코스", favs:"저장", transit:"교통", season:"계절 & 행사", deals:"할인 방법", pack:"준비물", souv:"특산품·선물", ops:"운영" });
 
 const NU = {
-  theme: (()=>{ try { return sessionStorage.getItem("gw_nu_theme") || "all"; } catch(_) { return "all"; } })(),
+  theme: (()=>{ try { const t = sessionStorage.getItem("gw_nu_theme"); return t && t!=="indoor" && t!=="market" ? t : "all"; } catch(_) { return "all"; } })(),
   indoor: false, near: false, n: 12, fsub: "전체",
   mapKind: "all", sel: null, sheetOpen: false,
   kmap: null, kov: [], kregion: null
@@ -57,11 +57,11 @@ const NU_THEMES = [
   ["ocean","오션뷰·카페","☕", p=>p.cat==="카페" || p.cat==="바다" || nuHasTag(p, /바다뷰|오션뷰|바다 ?전망/)],
   ["food","로컬맛집","🍜", p=>p.cat==="맛집"],
   ["bread","빵지순례","🥐", p=>(p.tags||[]).includes("빵지순례")],
-  ["photo","포토존","📸", p=>nuHasTag(p, /포토존|셀카명소|커플사진|인생샷|촬영지|웨딩스냅/)],
+  ["market","시장투어","🧺", null],   // 목록을 거르지 않고 시장투어 화면(region-home.js rhOpenSub("market"))을 연다
   ["stay","숙소","🛏️", ()=>false],
   ["nature","힐링자연","🌲", p=>NU_SCENIC.includes(p.cat)],
   ["act","액티비티","🏄", p=>p.cat==="체험"],
-  ["indoor","실내","🏛️", p=>!!((p.weather && p.weather.indoor) || (p.tags||[]).includes("실내"))],
+  ["photo","포토존","📸", p=>nuHasTag(p, /포토존|셀카명소|커플사진|인생샷|촬영지|웨딩스냅/)],
   ["history","역사·문화","🏯", p=>p.cat==="역사" || p.cat==="관광지"],
   ["shop","소품샵","🛍️", p=>p.cat==="소품샵"],
   ["night","일출·야경","🌅", p=>nuHasTag(p, /^(야경|노을|일몰|일출|해돋이|해넘이|별|별보기|은하수|밤바다)$/) || /야경|노을|일몰|일출|해돋이/.test(String(p.sig||""))]
@@ -127,7 +127,11 @@ function nuRegHtml(){
     <button type="button" class="nu-regbtn" data-rhpick="1" data-pos="A4"><span aria-hidden="true">📍</span><span>지역 변경</span></button></div>`;
 }
 function nuThemesHtml(){
-  return `<nav class="nu-themes" role="tablist" aria-label="테마" data-pos="N3">${NU_THEMES.map(([k,l,i])=>`<button type="button" role="tab" data-nutheme="${k}" aria-selected="${k===NU.theme}"><span class="nu-ti" aria-hidden="true">${i}</span><span class="nu-tl">${l}</span></button>`).join("")}</nav>`;
+  // 시장투어 칸은 목록 거르기가 아니라 시장투어 화면을 연다(예전 빠른 메뉴 Q3 자리에서 옮겨 옴). 장날이면 배지
+  const mk = typeof rhMarketToday==="function" && rhMarketToday();
+  return `<nav class="nu-themes" role="tablist" aria-label="테마" data-pos="N3">${NU_THEMES.map(([k,l,i])=>k==="market"
+    ? `<button type="button" data-rhsub="market"><span class="nu-ti" aria-hidden="true">${i}${mk ? `<em class="nu-tbadge">장날</em>` : ""}</span><span class="nu-tl">${l}</span></button>`
+    : `<button type="button" role="tab" data-nutheme="${k}" aria-selected="${k===NU.theme}"><span class="nu-ti" aria-hidden="true">${i}</span><span class="nu-tl">${l}</span></button>`).join("")}</nav>`;
 }
 function nuFsubHtml(){
   if (NU.theme!=="food") return "";
@@ -138,8 +142,9 @@ function nuFsubHtml(){
 }
 function nuQuickHtml(){
   if (typeof rhShort!=="function") return "";
-  const nm = rhShort(state.region), mk = typeof rhMarketToday==="function" && rhMarketToday();
-  const Q = [["📡", `${nm}${rhJosa(nm)} 지금`, `data-rhsub="now"`], ["🌟","이달의 추천",`data-rhsub="month"`], ["🧺","시장투어",`data-rhsub="market"`, mk ? "장날" : ""],
+  const nm = rhShort(state.region);
+  // 시장투어는 테마 칸(N3)으로 옮겼다
+  const Q = [["📡", `${nm}${rhJosa(nm)} 지금`, `data-rhsub="now"`], ["🌟","이달의 추천",`data-rhsub="month"`],
     ["🌅","일출·야경",`data-rhsub="sun"`], ["🗺️","테마 코스",`data-rhsub="course"`], ["🎰","지금 뭐 먹지?",`data-detail="lunch:1"`], ["🏅","스탬프",`data-tab="journal"`], ["ℹ️","여행 정보",`data-rhsub="info"`]];
   return `<nav class="nu-quick" aria-label="빠른 메뉴" data-pos="C2">${Q.map(([i,l,a,b], n)=>`<button type="button" ${a} data-pos="Q${n+1}"><span aria-hidden="true">${i}</span><span>${l}</span>${b ? `<em>${esc(b)}</em>` : ""}</button>`).join("")}</nav>`;
 }

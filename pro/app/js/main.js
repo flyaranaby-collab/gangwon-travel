@@ -6800,7 +6800,10 @@ function facRows(){
   L.sort((a,b)=>a.d-b.d);
   const head = `<div class="seg" role="group" aria-label="거리">${[1,3,10].map(r=>`<button data-facr="${r}" aria-pressed="${r===FAC.r}">${r}km</button>`).join("")}</div>` +
     (wc ? "" : `<label class="pmday medopen"><input type="checkbox" data-facfree ${FAC.free?"checked":""}> 무료 주차장만</label>`);
-  if (!L.length) return head + `<div class="empty">${FAC.r}km 안에 ${wc?"공중화장실":"공영주차장"} 자료가 없어요. 거리를 넓혀 보세요.</div>`;
+  if (!L.length){
+    if (wc && (!FAC.data || !Array.isArray(FAC.data.wc) || !FAC.data.wc.length)) return head + facWcFallback("공중화장실 목록을 아직 받지 못했어요.");
+    return head + `<div class="empty">${FAC.r}km 안에 ${wc?"공중화장실":"공영주차장"} 자료가 없어요. 거리를 넓혀 보세요.</div>`;
+  }
   return head + `<p class="meta">${FAC.r}km 안 ${L.length}곳${L.length>40?" · 가까운 40곳만 보여요":""}</p><div class="medlist">${L.slice(0,40).map(({x,d})=>{
     if (wc){ const [n,addr,la,lo,open,dis,baby,acc,kind] = x;
       const q = (addr||"").replace(/\s*\(.*\)\s*$/,"");
@@ -6813,12 +6816,18 @@ function facRows(){
       <div class="meta">${[type, cnt?cnt+"면":"", hours?"평일 "+hours:"", basic?"기본 "+basic:""].filter(Boolean).map(esc).join(" · ")}${addr?`<br>${esc(addr)}`:""}</div>
       <div class="cbar">${telA(tel)}${toMap(n, la, lo)}</div></div>`; }).join("")}</div>`;
 }
+function facWcFallback(msg){
+  const q = "공중화장실";
+  const kakao = safeUrl("https://map.kakao.com/link/search/" + encodeURIComponent(q), "");
+  const naver = safeUrl(nmap(q), "");
+  return `<div class="empty fac-wc-fallback"><b>${esc(msg)}</b><p>지금 위치 주변은 지도에서 바로 찾아볼 수 있어요.</p><div class="cbar">${kakao ? `<a class="chipbtn" href="${esc(kakao)}" target="_blank" rel="noopener">🗺️ 카카오맵에서 찾기</a>` : ""}${naver ? `<a class="chipbtn" href="${esc(naver)}" target="_blank" rel="noopener">🧭 네이버지도에서 찾기</a>` : ""}</div><small>공영주차장은 위 탭에서 계속 볼 수 있어요.</small></div>`;
+}
 function facDetail(){
   const wc = FAC.tab==="wc", label = wc ? "공중화장실" : "공영주차장";
   let body = "";
   if (!FAC.pos) body = `<p class="meta">📍 지금 위치를 찾는 중이에요… (최대 15초)</p>`;
   else if (!FAC.data) body = FAC.loading ? `<p class="meta">자료를 받는 중…</p>`
-    : `<p class="errline">${label} 자료를 아직 받지 못했어요 (${esc(FAC.err||"준비 중")}). <a href="${esc(nmap(label))}" target="_blank" rel="noopener">네이버지도에서 가까운 ${label} 찾기 ↗</a></p>` +
+    : (wc ? facWcFallback(`공중화장실 목록을 아직 받지 못했어요 (${FAC.err||"준비 중"}).`) : `<p class="errline">${label} 자료를 아직 받지 못했어요 (${esc(FAC.err||"준비 중")}). <a href="${esc(nmap(label))}" target="_blank" rel="noopener">네이버지도에서 가까운 ${label} 찾기 ↗</a></p>`) +
       (state.isOps ? `<p class="meta">운영자: 공공데이터포털에서 ‘행정안전부_공중화장실정보 조회서비스’와 ‘전국주차장정보표준데이터’를 활용신청한 뒤 GitHub 작업 ‘공중화장실·공영주차장 업데이트’를 실행하세요.</p>` : "");
   else body = facRows() + `<p class="meta">자료: 공공데이터포털 전국 표준데이터(${esc(FAC.data.ts)} 갱신) · 거리는 직선거리예요.${FAC.tab==="wc"?" 화장실 자료에는 좌표가 없어 주소로 위치를 추정했어요(‘약’ 표시는 동네 단위 추정). 지도 버튼은 정확한 주소로 찾아요.":""} 개방 시간·요금은 현장과 다를 수 있어요.</p>`;
   return { title: wc ? "🚻 공중화장실" : "🅿️ 공영주차장", html:`<div class="nearhead"><span class="meta">기준: ${esc(FAC.src||"위치 찾는 중")} <button class="linkbtn" data-facre="1">📍 위치 다시 찾기</button></span>
