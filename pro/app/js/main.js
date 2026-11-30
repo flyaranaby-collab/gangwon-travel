@@ -6925,7 +6925,7 @@ function refreshDetail(){ if (!SUB.k || SUB.k==="rc") return; const sp = documen
 document.addEventListener("click", e=>{
   const b = e.target.closest("[data-detail]"); if (b){ const [k, ...rest] = b.dataset.detail.split(":");
     // 장소·축제·특산품을 열면 뒤에 깔리는 기본 화면은 '가볼 곳'(뒤로 가면 가볼 곳)
-    if (["p","f","s","slist"].includes(k) && state.tab!=="places" && document.getElementById("subPage").hidden){
+    if (["p","f","s","slist"].includes(k) && state.tab!=="places" && state.tab!=="map" && document.getElementById("subPage").hidden){
       state.tab = "places"; navPush(true); renderTop(); window.scrollTo({ top:0, behavior:"instant" }); }
     openDetail(k, rest.join(":"), true); return; }
   if (e.target.closest("#subBack")){ history.state && history.state.gw==="detail" ? history.back() : closeSub(); }
