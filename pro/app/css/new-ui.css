@@ -365,3 +365,10 @@ body.nu #tab-more .mrow[data-leedit] { display: none !important; }
 .li-foot { margin: 10px 0 0; font-size: 11.5px; color: var(--nu-sub, #64748b); }
 .li-pbox { margin: 0 0 14px; padding: 12px; border-radius: 16px; background: #fff7ed; border: 1px solid #fed7aa; }
 .li-pbox > b { font-size: 14px; }
+
+/* ── 생활 정보(js/local-life.js) ── */
+.ll-lead { margin: 0 0 10px; font-size: 13px; color: var(--nu-sub, #64748b); }
+.ll-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.ll-menu { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.ll-menu > span { font-size: 12.5px; padding: 3px 8px; border-radius: 8px; background: var(--nu-soft, #f1f5f9); }
+.ll-menu b { color: #c2410c; }
