@@ -329,3 +329,6 @@ body.nu #tab-more .mrow[data-leedit] { display: none !important; }
 .bus-cg { font-size: 22px; color: #64748b; }
 .nu-pcact.bus4 { grid-template-columns: 1fr 1fr 48px 48px; }
 .nu-b.busb { background: var(--nu-card, #fff); border: 1px solid var(--nu-line, #e6ebf2); font-size: 20px; }
+
+.bus-gh { margin: 8px 2px 0; font-size: 12.5px; font-weight: 800; color: var(--nu-sub, #64748b); }
+.bus-txt { border-style: dashed; }
