@@ -130,7 +130,6 @@ function nuOpenBadge(p){
   if (s.cls==="closed") return `<em class="nu-badge off">오늘 휴무</em>`;
   const o = isToday() ? openNow(p) : null;
   if (o && !o.always) return `<em class="nu-badge ${o.open ? "on" : "off"}">${esc(o.label)}</em>`;
-  if (p.weather && p.weather.indoor) return `<em class="nu-badge on">실내</em>`;
   return "";
 }
 const nuTag = p => (p.tags||[]).find(x=>!/^(현지인맛집|리뷰많은곳|평점높은곳|요즘핫플)$/.test(x)) || p.cat;
