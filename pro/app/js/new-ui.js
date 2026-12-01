@@ -251,7 +251,7 @@ function nuCard(p){
   const sig = (p.cat==="맛집" || p.cat==="카페") && typeof sigShort==="function" ? sigShort(p) : String(p.sig||"").split(/[,，]/)[0].trim();
   return `<article class="nu-card">
     <button type="button" class="nu-cmain" data-detail="p:${esc(p.id)}" aria-label="${esc(p.name)} 자세히 보기">
-      <span class="nu-cph"><i class="nu-cemo" aria-hidden="true">${catEmoji(p.cat)}</i>${u ? rhImg(u, "") : ""}
+      <span class="nu-cph${u ? "" : " noimg"}" data-pc="${esc(p.cat||"")}"><i class="nu-cemo" aria-hidden="true">${catEmoji(p.cat)}</i>${u ? rhImg(u, "") : ""}
         <span class="nu-ctop"><em class="nu-tag">#${esc(nuTag(p))}</em>${nuOpenBadge(p)}</span>${nuRateHtml(p, "ph")}</span>
       <span class="nu-cbody"><b class="nu-cname">${esc(p.name)}</b>
         <small class="nu-cmeta"><span>${esc(nuRegOf(p))}</span> · <span>${esc(p.cat)}</span>${p.area ? ` · <span>${esc(p.area)}</span>` : ""}${(MYPOS && p.lat) ? ` · <span data-noi18n>${esc(medKm(kmLine(MYPOS, p)))}</span>` : ""}</small>
@@ -311,7 +311,7 @@ function nuSheetCard(p){
   const dir = typeof kakaoDir==="function" ? safeUrl(kakaoDir(p), "") : "";
   return `<div class="nu-pc">
     <div class="nu-pcrow">
-      <button type="button" class="nu-pcph" data-detail="p:${esc(p.id)}" aria-label="${esc(p.name)} 자세히 보기"><i aria-hidden="true">${catEmoji(p.cat)}</i>${u ? rhImg(u, "") : ""}</button>
+      <button type="button" class="nu-pcph${u ? "" : " noimg"}" data-pc="${esc(p.cat||"")}" data-detail="p:${esc(p.id)}" aria-label="${esc(p.name)} 자세히 보기"><i aria-hidden="true">${catEmoji(p.cat)}</i>${u ? rhImg(u, "") : ""}</button>
       <div class="nu-pctx"><small style="color:${NU_KCOLOR[k]}"><span>${esc(nuRegOf(p))}</span> · <span>${esc(p.cat)}</span></small>
         <b>${esc(p.name)}</b>
         <span class="nu-pctags">${(p.tags||[]).slice(0, 2).map(t=>`<em>#${esc(t)}</em>`).join("")}${nuOpenBadge(p)}</span></div></div>
