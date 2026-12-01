@@ -1550,10 +1550,10 @@ function rhLoadShopPhotos(){
 }
 function rhShopPhoto(m, shop){
   const p = rhMarketShopPlace(m, shop), ph = p && photoFor(p);
-  if (ph && ph.url && !ph.example) return { url:ph.url, by:"" };
+  if (ph && ph.url && !ph.example) return { url:ph.url, cr:String(ph.credit || "").replace(/\s*·\s*$/, "") };
   rhLoadShopPhotos();
   const g = RH_MKPH.data && RH_MKPH.data[m.id + "|" + shop.name];
-  return g && /^https:\/\/lh3\.googleusercontent\.com\//.test(String(g.url || "")) ? { url:g.url, by:String(g.by || "") } : null;
+  return g && /^https:\/\/lh3\.googleusercontent\.com\//.test(String(g.url || "")) ? { url:g.url, cr:`사진: ${String(g.by || "Google 지도 사용자")} · Google 지도` } : null;
 }
 function rhMarketShopDetail(id, index){
   const m = MARKETS.find(x=>x.id===id), shop = m && (MARKET_SHOPS[m.id]||[])[index]; if (!m || !shop) return "";
@@ -1562,7 +1562,7 @@ function rhMarketShopDetail(id, index){
   const query = `${rhShort(m.region) || "강원"} ${shop.name}`;
   const to = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/to/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : rhHref("https://map.kakao.com/link/search/" + encodeURIComponent(query));
   const map = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/map/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : rhHref("https://map.kakao.com/link/search/" + encodeURIComponent(query));
-  return `<div class="rh-mkd rh-shopd">${ph ? `<span class="rh-mkhero">${rhImg(ph.url, shop.name)}${ph.by ? `<small class="rh-phcr" data-noi18n>사진: ${esc(ph.by)} · Google 지도</small>` : ""}</span>` : `<span class="rh-shopicon" aria-hidden="true">${icon}</span>`}
+  return `<div class="rh-mkd rh-shopd">${ph ? `<span class="rh-mkhero">${rhImg(ph.url, shop.name)}${ph.cr ? `<small class="rh-phcr" data-noi18n>${esc(ph.cr)}</small>` : ""}</span>` : `<span class="rh-shopicon" aria-hidden="true">${icon}</span>`}
     <div class="rh-mkh"><b>${esc(shop.name)}</b><em class="rh-badge on">${esc(shop.cat || "가게")}</em></div>
     ${shop.menu ? `<p class="rh-shopt"><b>대표 메뉴</b><br>${esc(shop.menu)}</p>` : ""}${shop.tip ? `<p class="rh-shopt"><b>한마디</b><br>${esc(shop.tip)}</p>` : ""}
     <dl class="rh-mkdl"><dt>시장</dt><dd>${esc(m.name)}</dd><dt>장날</dt><dd>${esc(day)}</dd>${m.closed ? `<dt>휴무</dt><dd>${esc(m.closed)}</dd>` : ""}</dl>
