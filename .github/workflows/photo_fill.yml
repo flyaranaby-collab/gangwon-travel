@@ -4,6 +4,10 @@ name: 사진 없는 곳 사진 채우기
 on:
   workflow_dispatch:
     inputs:
+      targets:
+        description: 대상 목록 경로
+        type: string
+        default: tools/photo_targets.json
       force:
         description: "이미 채운 곳도 다시 찾기"
         type: boolean
@@ -24,11 +28,11 @@ jobs:
       - name: 오프라인 자체 점검
         run: python3 tools/photo_fill.py --key x --targets x --out x --self-test
       - name: 구글 장소 사진 찾기
-        env: { GOOGLE_PLACES_KEY: "${{ secrets.GOOGLE_PLACES_KEY }}" }
+        env: { GOOGLE_PLACES_KEY: "${{ secrets.GOOGLE_PLACES_KEY }}", TARGETS: "${{ inputs.targets }}" }
         run: |
           if [ -z "$GOOGLE_PLACES_KEY" ]; then echo "::error::GOOGLE_PLACES_KEY가 없습니다"; exit 1; fi
           FORCE=""; if [ "${{ github.event.inputs.force }}" = "true" ]; then FORCE="--force"; fi
-          python3 tools/photo_fill.py --key "$GOOGLE_PLACES_KEY" --targets tools/photo_targets.json --out web/audit.json --max-requests 1500 $FORCE
+          python3 tools/photo_fill.py --key "$GOOGLE_PLACES_KEY" --targets "$TARGETS" --out web/audit.json --max-requests 1500 $FORCE
       - name: 변경 내용 저장
         run: |
           git config user.name "gangwon-bot"
