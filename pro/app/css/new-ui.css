@@ -372,3 +372,7 @@ body.nu #tab-more .mrow[data-leedit] { display: none !important; }
 .ll-menu { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .ll-menu > span { font-size: 12.5px; padding: 3px 8px; border-radius: 8px; background: var(--nu-soft, #f1f5f9); }
 .ll-menu b { color: #c2410c; }
+/* 장소 점검(R6): 삭제는 눈에 띄는 빨강, 나머지는 평범하게 */
+.nu-au .nu-nri .btn { color: var(--ink, #0f172a); border-color: var(--line, #cbd5e1); }
+.nu-au .nu-nri .btn[data-audel] { background: #e11d48; border-color: #e11d48; color: #fff; }
+.nu-au details summary { cursor: pointer; padding: 8px 0; font-weight: 700; font-size: 13.5px; }

@@ -1,0 +1,54 @@
+name: 장소 점검(폐업·사진·주소)
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "최근 21일 이내 점검 장소도 다시 조회"
+        type: boolean
+        default: false
+  schedule:
+    - cron: '47 18 * * 0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 오프라인 자체 점검
+        run: python3 tools/place_audit.py --key x --src x --out x --self-test
+      - name: pro-test 장소 목록 가져오기
+        run: |
+          git fetch --no-tags origin pro-test
+          git show origin/pro-test:pro/app/js/main.js > /tmp/main.js
+      - name: Google Places 장소 점검
+        env:
+          GOOGLE_PLACES_KEY: "${{ secrets.GOOGLE_PLACES_KEY }}"
+        run: |
+          if [ -z "$GOOGLE_PLACES_KEY" ]; then echo "::error::GOOGLE_PLACES_KEY가 없습니다"; exit 1; fi
+          FORCE=""
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then FORCE="--force"; fi
+          python3 tools/place_audit.py --key "$GOOGLE_PLACES_KEY" --src /tmp/main.js --kto web/kto.json --owner web/owner.json --out web/audit.json --max-requests 250 $FORCE
+      - name: 변경 내용 저장
+        run: |
+          git config user.name "gangwon-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add web/audit.json
+          git diff --cached --quiet && echo "바뀐 내용 없음" && exit 0
+          git commit -m "Google Places 장소 점검 업데이트 (자동)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main && git push && exit 0
+            echo "재시도 $i"; sleep $((i*10))
+          done
+          exit 1

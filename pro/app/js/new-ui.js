@@ -513,6 +513,7 @@ function nrMount(){
     const pm = [...ops.querySelectorAll("section")].find(s=>/장소 관리/.test((s.querySelector("h2")||{}).textContent || ""));
     pm ? pm.insertAdjacentHTML("afterend", html) : ops.insertAdjacentHTML("beforeend", html);
   }
+  auMount(ops);   // 폐업 후보·확인 필요(R6): 바로가기 줄을 만들기 전에 넣는다
   // 섹션 바로가기: 운영 화면이 길어 원하는 칸으로 바로 간다
   let jump = document.getElementById("opsJump");
   const heads = [...ops.querySelectorAll("section > h2, .revbox > h2, details > summary h2")].filter(h=>h.textContent.trim());
@@ -563,6 +564,74 @@ document.addEventListener("change", e=>{
 let NR_QT = 0;
 document.addEventListener("input", e=>{ if (e.target.id!=="nrQ") return; clearTimeout(NR_QT);
   NR_QT = setTimeout(()=>{ NR.q = e.target.value; NR.page = 0; nrMount(); const i = document.getElementById("nrQ"); if (i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); });
+
+// ───────── 자동 점검 결과(web/audit.json, tools/place_audit.py 가 매주 만든다) ─────────
+// - 사진·주소가 비어 있던 곳은 구글에서 같은 가게로 확인된 값으로 채운다(앱 화면에서만, 원본 자료는 그대로).
+// - 폐업 후보·확인 필요 목록은 관리자 메뉴에 보여 주고, 지우기는 운영자가 직접 누를 때만 한다(자동 삭제 없음).
+const AU = { data:null, msg:"", err:"", dirty:0, open:false };
+function auItem(id){ return (typeof byId==="function" && byId(id)) || (typeof LODGING!=="undefined" && LODGING.find(l=>l.id===id)) || null; }
+function auApply(){
+  const f = AU.data && AU.data.fill; if (!f) return 0; let n = 0;
+  if (f.addr && typeof f.addr==="object") for (const [id, a] of Object.entries(f.addr)){ const p = auItem(id); if (p && !String(p.addr||"").trim() && typeof a==="string" && a.includes("강원")){ p.addr = a.slice(0, 120); n++; } }
+  if (f.photo && typeof f.photo==="object") for (const [id, ph] of Object.entries(f.photo)){ const p = auItem(id);
+    if (p && ph && typeof ph.url==="string" && /^https:\/\//.test(ph.url) && !(typeof photoFor==="function" && photoFor(p))){ p.gphoto = { url:ph.url, by:String(ph.by || "Google").slice(0, 60) }; n++; } }
+  return n;
+}
+function auRows(list){
+  return (Array.isArray(list) ? list : []).filter(x=>x && x.id && auItem(x.id) && !(typeof DELETED!=="undefined" && DELETED.has(x.id)) && !(OWNER.auditok && OWNER.auditok[x.id]));
+}
+(async function auInit(){
+  try { const r = await fetch(GH.raw + "audit.json?t=" + Math.floor(Date.now() / 36e5), { cache:"no-store" }); if (!r.ok) return; AU.data = await r.json(); } catch(_) { return; }
+  if (auApply()) { try { nuList(); } catch(_) {} }
+  if (state.isOps) { try { renderOps(); } catch(_) {} }
+})();
+const auDate = ms => { const d = new Date(+ms || 0); return +ms ? `${d.getMonth() + 1}/${d.getDate()}` : "-"; };
+function auRowHtml(x, closed){
+  const p = auItem(x.id), reg = p && REG[p.region] ? REG[p.region].name.split("·")[0] : "", q = (reg ? reg + " " : "") + (p ? p.name : x.name);
+  const nurl = safeUrl("https://map.naver.com/p/search/" + encodeURIComponent(q), ""), gurl = safeUrl("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q), "");
+  return `<li data-auid="${esc(x.id)}"><div class="nu-nrt"><b>${esc(p ? p.name : x.name)}</b><small>${esc(p ? (p.cat || p.type || "") : "")}${p && p.area ? " · " + esc(p.area) : ""} · ${esc(x.reason || "")}${x.at ? " · " + auDate(x.at) : ""}</small></div>
+    <div class="nu-nri">${nurl ? `<a class="btn ghost" href="${esc(nurl)}" target="_blank" rel="noopener">네이버 ↗</a>` : ""}${gurl ? `<a class="btn ghost" href="${esc(gurl)}" target="_blank" rel="noopener">Google ↗</a>` : ""}
+      ${closed ? `<button type="button" class="btn" data-audel="${esc(x.id)}">삭제</button>` : ""}<button type="button" class="btn ghost" data-auok="${esc(x.id)}">${closed ? "폐업 아님" : "확인함"}</button></div></li>`;
+}
+function auHtml(){
+  const d = AU.data, closed = auRows(d && d.closed), review = auRows(d && d.review);
+  const nf = d && d.fill ? Object.keys(d.fill.addr || {}).length + Object.keys(d.fill.photo || {}).length : 0;
+  const head = `<h2>🔎 장소 점검</h2>`;
+  if (!d) return `<section class="revbox pm nu-au" id="auBox" data-pos="R6">${head}<p class="meta">아직 점검 결과가 없어요. 매주 일요일 새벽에 자동으로 점검해요. (GitHub 작업 ‘장소 점검’을 직접 실행해도 돼요)</p></section>`;
+  const checked = Object.keys(d.checked || {}).length;
+  return `<section class="revbox pm nu-au" id="auBox" data-pos="R6">${head}
+    <p class="meta">구글 정보로 매주 자동 점검해요(AI 비용 없음). 마지막 점검 ${auDate(d.rev)} · 확인한 장소 ${checked}곳 · 빈 사진·주소 채움 ${nf}건.
+      <b>폐업 후보라도 자동으로 지우지 않아요</b> — 직접 확인한 뒤 ‘삭제’를 눌러 주세요. 지운 뒤에는 아래 ‘저장하고 공개’를 눌러야 다른 휴대폰에도 반영돼요.</p>
+    <h3 class="dh">폐업 후보 <small>(${closed.length})</small></h3>
+    <ul class="nu-nrlist">${closed.map(x=>auRowHtml(x, true)).join("") || `<li class="meta">폐업 후보가 없어요.</li>`}</ul>
+    <h3 class="dh">확인 필요 <small>(${review.length})</small></h3>
+    ${review.length ? `<details ${AU.open ? "open" : ""} id="auRev"><summary>임시 휴업·구글에서 못 찾은 곳 보기</summary><ul class="nu-nrlist">${review.slice(0, 100).map(x=>auRowHtml(x, false)).join("")}</ul>${review.length > 100 ? `<p class="meta">100곳까지만 보여요.</p>` : ""}</details>` : `<p class="meta">확인할 곳이 없어요.</p>`}
+    <div class="row nu-nrb"><button type="button" class="btn" data-ausave="1" ${AU.dirty && !PM.busy ? "" : "disabled"}>${AU.dirty ? `바뀐 ${AU.dirty}건 ` : ""}저장하고 공개</button></div>
+    ${AU.err ? `<p class="errline">${esc(AU.err)}</p>` : ""}${AU.msg ? `<p class="okline">${esc(AU.msg)}</p>` : ""}</section>`;
+}
+function auMount(ops){
+  if (!ops || !state.isOps) return;
+  const html = auHtml(), box = document.getElementById("auBox");
+  if (box){ const open = document.getElementById("auRev"); if (open) AU.open = open.open; box.outerHTML = auHtml(); return; }
+  const nr = document.getElementById("nrBox"); nr ? nr.insertAdjacentHTML("afterend", html) : ops.insertAdjacentHTML("beforeend", html);
+}
+function auPublish(msgOk){
+  if (typeof pmChanged==="function") pmChanged();
+  AU.msg = "저장하는 중…"; AU.err = ""; auMount(document.getElementById("tab-ops"));
+  Promise.resolve(typeof pmSave==="function" ? pmSave() : null).then(()=>{
+    if (PM.err){ AU.msg = ""; AU.err = "아직 공개하지 못했어요. " + PM.err; }
+    else { AU.msg = msgOk; AU.dirty = 0; }
+    auMount(document.getElementById("tab-ops")); try { renderGrid(); renderTop(); } catch(_) {}
+  });
+}
+document.addEventListener("click", e=>{
+  const del = e.target.closest("[data-audel]");
+  if (del){ const id = del.dataset.audel, p = auItem(id); if (!p || !confirm(`‘${p.name}’을(를) 지울까요?\n(폐업이 맞는지 네이버·Google 로 먼저 확인해 주세요)`)) return;
+    pmDelete(id); AU.dirty++; AU.msg = `‘${p.name}’을(를) 지웠어요. 아래 ‘저장하고 공개’를 눌러 주세요.`; AU.err = ""; auMount(document.getElementById("tab-ops")); renderGrid(); return; }
+  const ok = e.target.closest("[data-auok]");
+  if (ok){ OWNER.auditok[ok.dataset.auok] = nrToday(); AU.dirty++; AU.msg = ""; auMount(document.getElementById("tab-ops")); return; }
+  if (e.target.closest("[data-ausave]")){ auPublish("저장했어요. 공개까지 길게는 5분 걸려요."); return; }
+});
 
 // ───────── 클릭 ─────────
 document.addEventListener("click", e=>{

@@ -1,0 +1,25 @@
+/* 오래된 휴대폰 WebView(크롬 87 이하) 대비 — 이 파일은 맨 마지막에 읽는다.
+ * aspect-ratio(가로세로 비율)를 모르는 WebView 에서는 사진칸 높이가 0 이 되어 목록 썸네일이 안 보였다(상세 화면 사진은 이 기능을 안 써서 보였다).
+ * 그런 WebView 에서만 높이를 padding-top 비율로 대신 잡는다. 최신 WebView 에는 아무 영향이 없다.
+ */
+@supports not (aspect-ratio: 1 / 1) {
+  /* 4:3 사진칸 */
+  .nu-cph, .rh-rph, .rh-fph, .rh-cph, .tph { height: 0 !important; padding-top: 75%; }
+  /* 1:1 사진칸(2·4장 보기, 작은 사진) */
+  .nu-list.c2 .nu-cph, .nu-list.c4 .nu-cph, .sth { padding-top: 100%; height: 0 !important; }
+  .spick .ph { height: 0; padding-top: 62.5%; position: relative; }
+  .thumb { height: auto; min-height: 120px; }
+  .hot li .hp { height: auto; min-height: 120px; }
+  .we-wheel { height: 0; padding-top: min(100%, 340px); }
+  .we-disc { position: absolute; top: 0; left: 0; }
+  /* 높이 0 칸 안에서 가운데에 있던 이모지·글자는 절대 위치로 가운데에 둔다 */
+  .tph .te, .sth i, .rh-fph i, .rh-cph i, .spick .ph > * { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+}
+
+/* inset(위·오른쪽·아래·왼쪽 한 번에) 을 모르는 WebView: 하나씩 풀어 쓴다 */
+@supports not (inset: 0) {
+  .nu-cph img, .nu-cemo, .nu-pcph img, .nu-pcph i, .rh-rph img, .rh-fph img, .rh-cph img, .rh-cph2 img, .tph img, .sth img,
+  .nu-map, .nu-sketch, .rh-art, .rh-art-img, .rh-art::after, .rh-mkopen, .we-cf, .we-cb, .we-modal, .we-confetti { top: 0; right: 0; bottom: 0; left: 0; }
+  .rh-pick, .splash { top: 0; right: 0; bottom: 0; left: 0; }
+  #tab-map { top: 0; right: 0; left: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+}
