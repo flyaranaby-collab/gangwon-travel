@@ -88,18 +88,27 @@ def parse_places(src):
 
 
 def normal(text):
-    return re.sub(r"[\s()\[\]&\-_.,']", "", str(text or "")).lower()
+    return re.sub(r"[\s()\[\]&\-_.,'·/~]", "", str(text or "")).lower()
+
+
+# 이름의 일반 낱말(이것만 겹쳐서는 같은 곳으로 보지 않는다)
+GENERIC = {"맛집", "카페", "시장", "본점", "강원", "거리", "마을", "해변", "해수욕장", "호텔", "모텔", "펜션", "리조트", "게스트하우스",
+           "캠핑장", "공원", "체험", "체험장", "농장", "계곡", "폭포", "식당", "횟집", "전망대", "박물관", "미술관", "축제", "센터", "관광지",
+           "휴양림", "수목원", "산", "사", "길", "항", "점", "강릉", "속초", "양양", "고성", "동해", "삼척", "평창", "정선", "영월", "춘천",
+           "원주", "인제", "홍천", "화천", "태백", "횡성", "철원", "양구"}
+SPLIT = r"[\s()\[\]&\-_.,'·/~]+"
 
 
 def same_name(wanted, displayed):
-    wanted, displayed = normal(wanted), normal(displayed)
-    if not wanted or not displayed:
+    # 가운뎃점(·)·괄호로 나뉜 이름(예: '강문해변 · 솟대다리', '번영수퍼 (북평)')은 조각마다 비교한다
+    w, d = normal(wanted), normal(displayed)
+    if not w or not d:
         return False
-    if wanted in displayed or displayed in wanted:
+    if w in d or d in w:
         return True
-    generic = {"맛집", "카페", "시장", "본점", "강원", "거리", "마을"}
-    for token in re.split(r"[\s()\[\]&\-_.,']+", str(wanted)):
-        if len(token) >= 2 and token not in generic and normal(token) in displayed:
+    for token in re.split(SPLIT, str(wanted)):
+        t = normal(token)
+        if len(t) >= 2 and token.strip() not in GENERIC and t not in GENERIC and t in d:
             return True
     return False
 
@@ -153,7 +162,9 @@ def photo_of(key, place):
     url = f"https://places.googleapis.com/v1/{photos[0]['name']}/media?maxWidthPx=800&key={urllib.parse.quote(key)}&skipHttpRedirect=true"
     ok, data, _ = request_json(urllib.request.Request(url))
     uri = (data or {}).get("photoUri") if ok else None
-    return {"url": uri, "by": "Google"} if uri else None
+    # 구글 약관: 사진을 찍은 사람 이름을 함께 보여야 한다
+    attr = (photos[0].get("authorAttributions") or [{}])[0].get("displayName") or "Google 지도 사용자"
+    return {"url": uri, "by": attr} if uri else None
 
 
 def ids(value):
@@ -189,6 +200,11 @@ def self_test():
     row = {"id": "a", "name": "테스트 카페", "lat": 37.0, "lng": 128.0}
     assert same_name("테스트 카페", "테스트카페 강릉점")
     assert not same_name("테스트 카페", "다른 식당")
+    assert same_name("강문해변 · 솟대다리", "강문해변")                 # 가운뎃점으로 나뉜 이름
+    assert same_name("번영수퍼 (북평)", "번영수퍼")                       # 괄호 안 지명
+    assert not same_name("경포 해변", "안목 해변")                        # 일반 낱말(해변)만 겹치면 다른 곳
+    assert not same_name("하조대 펜션", "바다 펜션")
+    assert not same_name("강릉 호텔", "강릉 시티 호텔")
     assert acceptable(row, {"displayName": {"text": "테스트카페"}, "location": {"latitude": 37.0, "longitude": 128.0}})
     assert not acceptable(row, {"displayName": {"text": "테스트카페"}, "location": {"latitude": 37.01, "longitude": 128.0}})
     assert suggestion(row, "error", 1) is None

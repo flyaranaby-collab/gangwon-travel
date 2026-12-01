@@ -580,6 +580,15 @@ function auApply(){
 function auRows(list){
   return (Array.isArray(list) ? list : []).filter(x=>x && x.id && auItem(x.id) && !(typeof DELETED!=="undefined" && DELETED.has(x.id)) && !(OWNER.auditok && OWNER.auditok[x.id]));
 }
+// 위키미디어 공용 자유 이용 사진(data/photos-extra.json): 사진이 하나도 없는 명소에만 쓴다. 출처·라이선스는 photoFor 가 그대로 표시한다
+(async function nuPhotoExtra(){
+  try { const r = await fetch("data/photos-extra.json", { cache:"no-cache" }); if (!r.ok) return; const x = await r.json(); let n = 0;
+    for (const [id, v] of Object.entries(x || {})){ const p = typeof byId==="function" && byId(id);
+      if (!p || !v || typeof v.url!=="string" || !/^https:\/\/upload\.wikimedia\.org\//.test(v.url) || photoFor(p)) continue;
+      PHOTOS[id] = { url:v.url, artist:String(v.artist||"작가 미상").slice(0, 80), license:String(v.license||"").slice(0, 40), page:/^https:\/\/commons\.wikimedia\.org\//.test(v.page||"") ? v.page : "" }; n++; }
+    if (n) { try { nuList(); } catch(_) {} }
+  } catch(_) {}
+})();
 (async function auInit(){
   try { const r = await fetch(GH.raw + "audit.json?t=" + Math.floor(Date.now() / 36e5), { cache:"no-store" }); if (!r.ok) return; AU.data = await r.json(); } catch(_) { return; }
   if (auApply()) { try { nuList(); } catch(_) {} }

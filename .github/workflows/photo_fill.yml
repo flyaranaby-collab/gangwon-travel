@@ -1,0 +1,43 @@
+name: 사진 없는 곳 사진 채우기
+# tools/photo_targets.json(사진이 없는 장소 목록)의 사진을 구글 장소 사진으로 찾아 web/audit.json 의 fill.photo 에 더한다.
+# 이름이 맞고 500m 안일 때만 쓴다. 이미 채운 곳은 다시 요청하지 않는다(force 로 다시). 수동 실행만.
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "이미 채운 곳도 다시 찾기"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: audit
+  cancel-in-progress: false
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 오프라인 자체 점검
+        run: python3 tools/photo_fill.py --key x --targets x --out x --self-test
+      - name: 구글 장소 사진 찾기
+        env: { GOOGLE_PLACES_KEY: "${{ secrets.GOOGLE_PLACES_KEY }}" }
+        run: |
+          if [ -z "$GOOGLE_PLACES_KEY" ]; then echo "::error::GOOGLE_PLACES_KEY가 없습니다"; exit 1; fi
+          FORCE=""; if [ "${{ github.event.inputs.force }}" = "true" ]; then FORCE="--force"; fi
+          python3 tools/photo_fill.py --key "$GOOGLE_PLACES_KEY" --targets tools/photo_targets.json --out web/audit.json --max-requests 1500 $FORCE
+      - name: 변경 내용 저장
+        run: |
+          git config user.name "gangwon-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add web/audit.json
+          git diff --cached --quiet && echo "바뀐 내용 없음" && exit 0
+          git commit -m "사진 없는 곳 사진 채우기 (자동)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin main && git push && exit 0
+            echo "재시도 $i"; sleep $((i*10))
+          done
+          exit 1
