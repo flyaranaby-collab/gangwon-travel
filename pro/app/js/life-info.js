@@ -101,4 +101,4 @@ detailHtml = function(k, id){
   }
   return d;
 };
-try { render(); } catch(_) {}
+try { (window.gwRenderSoon || render)(); } catch(_) {}   // 여러 파일이 각자 다시 그리지 않게 한 번으로 묶는다

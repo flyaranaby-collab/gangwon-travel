@@ -700,6 +700,9 @@ try {
   }
 } catch(_) {}
 
+// 뒤에 읽는 기능 파일(버스·여행 정보·생활 정보)이 각자 render() 하지 않고 다음 화면 한 번에 묶어 그리게 한다(앱 켤 때 속도)
+let GW_RS = 0;
+window.gwRenderSoon = function(){ if (GW_RS) return; GW_RS = requestAnimationFrame(()=>{ GW_RS = 0; try { render(); } catch(_) {} }); };
 render();
 document.body.classList.add("nu-ready");   // 새 화면을 다 그린 뒤에 본문을 보여 준다(예전 화면이 잠깐 비치지 않게)
 

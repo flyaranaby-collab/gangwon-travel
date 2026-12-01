@@ -166,4 +166,4 @@ if (typeof nuSheetCard==="function"){
   const _busSheet = nuSheetCard;
   nuSheetCard = function(p){ const h = _busSheet(p); return p && busOk(p) ? h.replace('<div class="nu-pcact">', `<div class="nu-pcact bus4">`).replace(/(<button type="button" class="nu-b heart)/, `<button type="button" class="nu-b busb" data-bus="${esc(p.id)}" aria-label="버스로 가기">🚌</button>$1`) : h; };
 }
-try { render(); } catch(_) {}
+try { (window.gwRenderSoon || render)(); } catch(_) {}   // 여러 파일이 각자 다시 그리지 않게 한 번으로 묶는다

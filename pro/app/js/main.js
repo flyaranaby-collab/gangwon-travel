@@ -4191,6 +4191,8 @@ function mergeKto(items){
   [...PLACES, ...LODGING].forEach(x=>{ if (x.source!=="kto"){ mine.set(normName(x.name), x); if (!mine.has(baseName(x.name))) mine.set(baseName(x.name), x); } });
   // 관광공사 '쇼핑'에는 편의점·마트·일반 매장이 많아, 시장·특산물·공방 같은 여행객용 매장만 남긴다
   const shopOk = t => /시장|장터|오일장|5일장|고개|상회|건어물|약과|한과|특산|로컬|공방|기념품|아울렛|면세|양조|와이너리|치즈|초콜릿|커피|빵|떡|황태|젓갈|수산|어시장|농원|농장/.test(t) && !/마트|편의점|이마트|GS25|CU|세븐일레븐|다이소|안경|의료기|복권/.test(t);
+  // 이미 있는 장소 번호(속도: 장소마다 전체 목록을 다시 훑지 않게 미리 모아 둔다)
+  const ids = new Set([...PLACES, ...LODGING].map(y=>y.id));
   items.forEach(it=>{
     if (String(it.contenttypeid)==="38" && !shopOk(String(it.title||""))) return;
     const x = String(it.contenttypeid)==="32" ? ktoToStay(it) : ktoToPlace(it);
@@ -4202,8 +4204,8 @@ function mergeKto(items){
     }
     // 계곡·해변처럼 넓은 곳은 출발점 좌표가 달라 3km를 넘기도 한다: 같은 지역·같은 이름이면 같은 곳으로 본다(가게는 지점이 달라 제외)
     const sameSpot = twin && (km(twin, x) < 3 || (twin.region===x.region && !["맛집","카페","숙소"].includes(twin.cat) && km(twin, x) < 20));
-    if (!x || names.has(normName(x.name)) || sameSpot || [...PLACES, ...LODGING].some(y=>y.id===x.id)) return;
-    names.add(normName(x.name)); n++;
+    if (!x || names.has(normName(x.name)) || sameSpot || ids.has(x.id)) return;
+    names.add(normName(x.name)); ids.add(x.id); n++;
     if (x.type) LODGING.push(x); else { PLACES.push(x); META[x.id] = { o:null, c:null, stay:60, cost:0 }; }
   });
   return n;
@@ -4480,19 +4482,30 @@ function gmapToPlace(it){
 function mergeGmap(items){
   let n = 0;
   const all = new Map(); [...PLACES, ...LODGING].forEach(x=>{ all.set(normName(x.name), x); if (!all.has(baseName(x.name))) all.set(baseName(x.name), x); });
+  // ‘사근진해수욕장’과 ‘사근진해변 무지개 방파제’처럼 표기가 달라도 앞부분 지명이 같으면 같은 곳으로 본다
+  const core = n => baseName(n).replace(/해수욕장|해변|해안|바다/g,"").replace(/(본점|점)$/,"");
+  // 속도: 비교 대상의 핵심 이름을 한 번만 만들어 두고(정규식 반복 제거), 새로 넣은 장소도 뒤에 붙인다
+  // 위경도 바둑판(약 2km 칸)에 나눠 두고, 같은 칸과 둘레 8칸만 본다. 원래 목록 순서(i)대로 찾아 결과는 그대로다.
+  const cellKey = (a, b) => Math.floor(a / 0.02) + ":" + Math.floor(b / 0.025), grid = new Map();
+  const addCand = (y, i) => { const o = { y, c:core(y.name), i }; const k = cellKey(+y.lat||0, +y.lng||0); (grid.get(k) || grid.set(k, []).get(k)).push(o); return o; };
+  const cand = [...PLACES, ...LODGING].map((y, i)=>addCand(y, i));
+  const near9 = x => { const a = Math.floor(x.lat / 0.02), b = Math.floor(x.lng / 0.025), out = [];
+    for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++){ const g = grid.get((a+da) + ":" + (b+db)); if (g) out.push(...g); }
+    return out.sort((p, q)=>p.i - q.i); };
   (items||[]).forEach(it=>{
     const x = gmapToPlace(it); if (!x || DELETED.has(x.id)) return;
     let twin = all.get(normName(x.name)) || all.get(baseName(x.name));
     // 이름이 조금 달라도(‘노인봉’과 ‘오대산 노인봉’) 아주 가까이 있고 한쪽 이름이 다른 쪽에 들어 있으면 같은 곳으로 본다
     if (!twin){ const shop = x.cat==="맛집"||x.cat==="카페"||x.cat==="소품샵", near = shop ? 0.15 : 1.5;
-      // ‘사근진해수욕장’과 ‘사근진해변 무지개 방파제’처럼 표기가 달라도 앞부분 지명이 같으면 같은 곳으로 본다
-      const core = n => baseName(n).replace(/해수욕장|해변|해안|바다/g,"").replace(/(본점|점)$/,"");
       const nx = core(x.name);
-      twin = nx.length >= 2 ? [...PLACES, ...LODGING].find(y=>{ const ny = core(y.name); if (ny.length < 2) return false;
+      // 아래 조건은 모두 1.5km 안이라, 위경도 차이가 약 2km 넘는 곳은 거리 계산 없이 건너뛴다(결과는 같다)
+      const box = y => Math.abs((+y.lat||0) - x.lat) < 0.02 && Math.abs((+y.lng||0) - x.lng) < 0.025;
+      const hit = nx.length >= 2 ? near9(x).find(({ y, c:ny })=>{ if (ny.length < 2 || !box(y)) return false;
         if ((ny.includes(nx) || nx.includes(ny)) && km(y, x) < near) return true;
         // 가게: 이름의 한쪽이 다른 쪽에 들어 있고(‘독도네꼬막’ ⊂ ‘강릉꼬막집독도네’ 처럼 핵심어 3글자 이상 공유) 30m 안이면 같은 가게
         if (shop && km(y, x) < 0.03 && [...Array(Math.max(0, nx.length-2)).keys()].some(i=>ny.includes(nx.slice(i, i+3)))) return true;
         return !shop && y.cat===x.cat && km(y, x) < 0.4 && nx.slice(0,2)===ny.slice(0,2); }) : null;
+      twin = hit ? hit.y : null;
       if (twin){ if (!twin.gid) twin.gid = x.gid; (it.tags||[]).forEach(t=>{ if (Array.isArray(twin.tags) && !twin.tags.includes(t)) twin.tags.push(t); }); return; } }
     // 이미 있는 곳이면 새로 만들지 않고, 구글 지도 링크와 ‘리뷰많은곳’ 표시만 더해 준다
     if (twin && (km(twin, x) < 3 || (twin.region===x.region && !["맛집","카페","숙소"].includes(twin.cat) && km(twin, x) < 20))){
@@ -4502,7 +4515,7 @@ function mergeGmap(items){
     }
     if (twin && normName(twin.name)===normName(x.name)) return;   // 같은 이름의 다른 지점은 헷갈리지 않게 넣지 않는다
     all.set(normName(x.name), x); if (!all.has(baseName(x.name))) all.set(baseName(x.name), x); n++;
-    PLACES.push(x); META[x.id] = { o:null, c:null, stay:60, cost:0 };
+    PLACES.push(x); cand.push(addCand(x, cand.length)); META[x.id] = { o:null, c:null, stay:60, cost:0 };
   });
   return n;
 }

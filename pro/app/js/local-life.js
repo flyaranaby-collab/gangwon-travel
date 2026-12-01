@@ -148,4 +148,4 @@ document.addEventListener("click", e=>{
   if (t.dataset.lpcat){ LP.cat = t.dataset.lpcat; lpRender(); return; }
   if (t.dataset.gdkind){ GD.kind = t.dataset.gdkind; gdRender(); return; }
 });
-try { render(); } catch(_) {}
+try { (window.gwRenderSoon || render)(); } catch(_) {}   // 여러 파일이 각자 다시 그리지 않게 한 번으로 묶는다
