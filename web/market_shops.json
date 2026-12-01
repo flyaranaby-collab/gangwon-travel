@@ -209,7 +209,8 @@
    "city": "강릉",
    "addr": "강원특별자치도 강릉시 금성로 21",
    "lat": 37.753997,
-   "lng": 128.898632
+   "lng": 128.898632,
+   "hint": "수산"
   },
   {
    "market": "gn-jungang",
@@ -222,7 +223,8 @@
    "city": "강릉",
    "addr": "강원특별자치도 강릉시 금성로 21",
    "lat": 37.753997,
-   "lng": 128.898632
+   "lng": 128.898632,
+   "hint": "수산"
   },
   {
    "market": "gn-jungang",
@@ -235,7 +237,8 @@
    "city": "강릉",
    "addr": "강원특별자치도 강릉시 금성로 21",
    "lat": 37.753997,
-   "lng": 128.898632
+   "lng": 128.898632,
+   "hint": "수산"
   },
   {
    "market": "gn-jungang",
@@ -248,7 +251,8 @@
    "city": "강릉",
    "addr": "강원특별자치도 강릉시 금성로 21",
    "lat": 37.753997,
-   "lng": 128.898632
+   "lng": 128.898632,
+   "hint": "수산"
   },
   {
    "market": "gn-jumunjin",
@@ -261,7 +265,9 @@
    "city": "강릉",
    "addr": "강원특별자치도 강릉시 주문진읍 시장길 38",
    "lat": 37.89137,
-   "lng": 128.827945
+   "lng": 128.827945,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "gn-jumunjin",
@@ -274,7 +280,9 @@
    "city": "강릉",
    "addr": "강원특별자치도 강릉시 주문진읍 시장길 38",
    "lat": 37.89137,
-   "lng": 128.827945
+   "lng": 128.827945,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "gn-jumunjin",
@@ -287,7 +295,9 @@
    "city": "강릉",
    "addr": "강원특별자치도 강릉시 주문진읍 시장길 38",
    "lat": 37.89137,
-   "lng": 128.827945
+   "lng": 128.827945,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "gn-jumunjin",
@@ -300,7 +310,9 @@
    "city": "강릉",
    "addr": "강원특별자치도 강릉시 주문진읍 시장길 38",
    "lat": 37.89137,
-   "lng": 128.827945
+   "lng": 128.827945,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "gn-jumunjin",
@@ -313,7 +325,9 @@
    "city": "강릉",
    "addr": "강원특별자치도 강릉시 주문진읍 시장길 38",
    "lat": 37.89137,
-   "lng": 128.827945
+   "lng": 128.827945,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "gn-jumunjin",
@@ -326,7 +340,8 @@
    "city": "강릉",
    "addr": "강원특별자치도 강릉시 주문진읍 시장길 38",
    "lat": 37.89137,
-   "lng": 128.827945
+   "lng": 128.827945,
+   "radius": 0.8
   },
   {
    "market": "gn-jumunjin",
@@ -339,7 +354,9 @@
    "city": "강릉",
    "addr": "강원특별자치도 강릉시 주문진읍 시장길 38",
    "lat": 37.89137,
-   "lng": 128.827945
+   "lng": 128.827945,
+   "hint": "건어물",
+   "radius": 0.8
   },
   {
    "market": "gn-jumunjin-jonghap",
@@ -417,7 +434,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 중앙로147번길 12",
    "lat": 38.203936,
-   "lng": 128.590523
+   "lng": 128.590523,
+   "radius": 0.8
   },
   {
    "market": "sc-susan",
@@ -430,7 +448,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 중앙로147번길 12",
    "lat": 38.203936,
-   "lng": 128.590523
+   "lng": 128.590523,
+   "radius": 0.8
   },
   {
    "market": "sc-susan",
@@ -443,7 +462,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 중앙로147번길 12",
    "lat": 38.203936,
-   "lng": 128.590523
+   "lng": 128.590523,
+   "radius": 0.8
   },
   {
    "market": "sc-susan",
@@ -456,7 +476,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 중앙로147번길 12",
    "lat": 38.203936,
-   "lng": 128.590523
+   "lng": 128.590523,
+   "radius": 0.8
   },
   {
    "market": "sc-susan",
@@ -469,7 +490,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 중앙로147번길 12",
    "lat": 38.203936,
-   "lng": 128.590523
+   "lng": 128.590523,
+   "radius": 0.8
   },
   {
    "market": "sc-susan",
@@ -482,7 +504,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 중앙로147번길 12",
    "lat": 38.203936,
-   "lng": 128.590523
+   "lng": 128.590523,
+   "radius": 0.8
   },
   {
    "market": "sc-susan",
@@ -495,7 +518,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 중앙로147번길 12",
    "lat": 38.203936,
-   "lng": 128.590523
+   "lng": 128.590523,
+   "radius": 0.8
   },
   {
    "market": "sc-susan",
@@ -508,7 +532,9 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 중앙로147번길 12",
    "lat": 38.203936,
-   "lng": 128.590523
+   "lng": 128.590523,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "sc-susan",
@@ -521,7 +547,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 중앙로147번길 12",
    "lat": 38.203936,
-   "lng": 128.590523
+   "lng": 128.590523,
+   "radius": 0.8
   },
   {
    "market": "sc-susan",
@@ -534,7 +561,9 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 중앙로147번길 12",
    "lat": 38.203936,
-   "lng": 128.590523
+   "lng": 128.590523,
+   "hint": "건어물",
+   "radius": 0.8
   },
   {
    "market": "sc-daepo",
@@ -547,7 +576,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 대포항희망길 55",
    "lat": 38.173507,
-   "lng": 128.60574
+   "lng": 128.60574,
+   "radius": 0.8
   },
   {
    "market": "sc-daepo",
@@ -560,7 +590,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 대포항희망길 55",
    "lat": 38.173507,
-   "lng": 128.60574
+   "lng": 128.60574,
+   "radius": 0.8
   },
   {
    "market": "sc-daepo",
@@ -573,7 +604,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 대포항희망길 55",
    "lat": 38.173507,
-   "lng": 128.60574
+   "lng": 128.60574,
+   "radius": 0.8
   },
   {
    "market": "sc-daepo",
@@ -586,7 +618,8 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 대포항희망길 55",
    "lat": 38.173507,
-   "lng": 128.60574
+   "lng": 128.60574,
+   "radius": 0.8
   },
   {
    "market": "sc-daepo",
@@ -599,7 +632,9 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 대포항희망길 55",
    "lat": 38.173507,
-   "lng": 128.60574
+   "lng": 128.60574,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "sc-daepo",
@@ -612,7 +647,9 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 대포항희망길 55",
    "lat": 38.173507,
-   "lng": 128.60574
+   "lng": 128.60574,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "sc-daepo",
@@ -625,7 +662,9 @@
    "city": "속초·고성",
    "addr": "강원특별자치도 속초시 대포항희망길 55",
    "lat": 38.173507,
-   "lng": 128.60574
+   "lng": 128.60574,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "sc-ganseong",
@@ -846,7 +885,9 @@
    "city": "동해·삼척",
    "addr": "강원특별자치도 동해시 일출로 67",
    "lat": 37.552345,
-   "lng": 129.114878
+   "lng": 129.114878,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "dh-mukho",
@@ -859,7 +900,9 @@
    "city": "동해·삼척",
    "addr": "강원특별자치도 동해시 일출로 67",
    "lat": 37.552345,
-   "lng": 129.114878
+   "lng": 129.114878,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "dh-mukho",
@@ -872,7 +915,9 @@
    "city": "동해·삼척",
    "addr": "강원특별자치도 동해시 일출로 67",
    "lat": 37.552345,
-   "lng": 129.114878
+   "lng": 129.114878,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "dh-mukho",
@@ -885,7 +930,9 @@
    "city": "동해·삼척",
    "addr": "강원특별자치도 동해시 일출로 67",
    "lat": 37.552345,
-   "lng": 129.114878
+   "lng": 129.114878,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "dh-mukho",
@@ -898,7 +945,9 @@
    "city": "동해·삼척",
    "addr": "강원특별자치도 동해시 일출로 67",
    "lat": 37.552345,
-   "lng": 129.114878
+   "lng": 129.114878,
+   "hint": "횟집",
+   "radius": 0.8
   },
   {
    "market": "dh-mukho",
@@ -911,7 +960,8 @@
    "city": "동해·삼척",
    "addr": "강원특별자치도 동해시 일출로 67",
    "lat": 37.552345,
-   "lng": 129.114878
+   "lng": 129.114878,
+   "radius": 0.8
   },
   {
    "market": "dh-samcheok",
@@ -1991,6 +2041,443 @@
    "addr": "강원특별자치도 화천군 화천읍 중앙로4길 12",
    "lat": 38.1039,
    "lng": 127.705235
+  },
+  {
+   "key": "gn-jungang|@시장",
+   "market": "gn-jungang",
+   "idx": -1,
+   "name": "강릉중앙시장",
+   "aliases": [],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "gangneung",
+   "city": "강릉",
+   "addr": "강원특별자치도 강릉시 금성로 21",
+   "lat": 37.753997,
+   "lng": 128.898632,
+   "radius": 0.5
+  },
+  {
+   "key": "gn-jumunjin|@시장",
+   "market": "gn-jumunjin",
+   "idx": -1,
+   "name": "주문진수산시장",
+   "aliases": [],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "gangneung",
+   "city": "강릉",
+   "addr": "강원특별자치도 강릉시 주문진읍 시장길 38",
+   "lat": 37.89137,
+   "lng": 128.827945,
+   "radius": 0.5
+  },
+  {
+   "key": "gn-jumunjin-jonghap|@시장",
+   "market": "gn-jumunjin-jonghap",
+   "idx": -1,
+   "name": "주문진종합시장",
+   "aliases": [
+    "주문진시장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "gangneung",
+   "city": "강릉",
+   "addr": "강원특별자치도 강릉시 주문진읍 구시장길 11-3",
+   "lat": 37.8912,
+   "lng": 128.8269,
+   "radius": 0.5
+  },
+  {
+   "key": "sc-susan|@시장",
+   "market": "sc-susan",
+   "idx": -1,
+   "name": "속초관광수산시장",
+   "aliases": [],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "sokcho",
+   "city": "속초·고성",
+   "addr": "강원특별자치도 속초시 중앙로147번길 12",
+   "lat": 38.203936,
+   "lng": 128.590523,
+   "radius": 0.5
+  },
+  {
+   "key": "sc-daepo|@시장",
+   "market": "sc-daepo",
+   "idx": -1,
+   "name": "대포항관광수산시장",
+   "aliases": [
+    "대포항"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "sokcho",
+   "city": "속초·고성",
+   "addr": "강원특별자치도 속초시 대포항희망길 55",
+   "lat": 38.173507,
+   "lng": 128.60574,
+   "radius": 0.5
+  },
+  {
+   "key": "sc-ganseong|@시장",
+   "market": "sc-ganseong",
+   "idx": -1,
+   "name": "간성전통시장",
+   "aliases": [
+    "간성시장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "sokcho",
+   "city": "속초·고성",
+   "addr": "강원특별자치도 고성군 간성읍 간성시장2길 9-3",
+   "lat": 38.380158,
+   "lng": 128.469695,
+   "radius": 0.5
+  },
+  {
+   "key": "yy-jeontong|@시장",
+   "market": "yy-jeontong",
+   "idx": -1,
+   "name": "양양전통시장",
+   "aliases": [
+    "양양시장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "yangyang",
+   "city": "양양",
+   "addr": "강원특별자치도 양양군 양양읍 남문5길 9",
+   "lat": 38.075075,
+   "lng": 128.62331,
+   "radius": 0.5
+  },
+  {
+   "key": "dh-bukpyeong|@시장",
+   "market": "dh-bukpyeong",
+   "idx": -1,
+   "name": "북평민속오일장",
+   "aliases": [
+    "북평민속5일장",
+    "북평오일장",
+    "북평5일장",
+    "북평장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "donghae",
+   "city": "동해·삼척",
+   "addr": "강원특별자치도 동해시 오일장길 32",
+   "lat": 37.482479,
+   "lng": 129.126033,
+   "radius": 0.5
+  },
+  {
+   "key": "dh-mukho|@시장",
+   "market": "dh-mukho",
+   "idx": -1,
+   "name": "묵호시장",
+   "aliases": [],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "donghae",
+   "city": "동해·삼척",
+   "addr": "강원특별자치도 동해시 일출로 67",
+   "lat": 37.552345,
+   "lng": 129.114878,
+   "radius": 0.5
+  },
+  {
+   "key": "dh-samcheok|@시장",
+   "market": "dh-samcheok",
+   "idx": -1,
+   "name": "삼척중앙시장",
+   "aliases": [],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "donghae",
+   "city": "동해·삼척",
+   "addr": "강원특별자치도 삼척시 진주로 12-21",
+   "lat": 37.441805,
+   "lng": 129.165048,
+   "radius": 0.5
+  },
+  {
+   "key": "pc-bongpyeong|@시장",
+   "market": "pc-bongpyeong",
+   "idx": -1,
+   "name": "봉평전통시장",
+   "aliases": [
+    "봉평5일장",
+    "봉평시장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "pyeongchang",
+   "city": "평창",
+   "addr": "강원특별자치도 평창군 봉평면 창동리 280-6",
+   "lat": 37.615404,
+   "lng": 128.377634,
+   "radius": 0.5
+  },
+  {
+   "key": "pc-jinbu|@시장",
+   "market": "pc-jinbu",
+   "idx": -1,
+   "name": "진부전통시장",
+   "aliases": [
+    "진부시장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "pyeongchang",
+   "city": "평창",
+   "addr": "강원특별자치도 평창군 진부면 진부시장안길 23",
+   "lat": 37.637775,
+   "lng": 128.558272,
+   "radius": 0.5
+  },
+  {
+   "key": "pc-olympic|@시장",
+   "market": "pc-olympic",
+   "idx": -1,
+   "name": "평창올림픽시장",
+   "aliases": [],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "pyeongchang",
+   "city": "평창",
+   "addr": "강원특별자치도 평창군 평창읍 평창시장1길 8-1",
+   "lat": 37.36675,
+   "lng": 128.394612,
+   "radius": 0.5
+  },
+  {
+   "key": "js-arirang|@시장",
+   "market": "js-arirang",
+   "idx": -1,
+   "name": "정선아리랑시장",
+   "aliases": [
+    "정선5일장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "jeongseon",
+   "city": "정선·영월",
+   "addr": "강원특별자치도 정선군 정선읍 봉양7길 39",
+   "lat": 37.380531,
+   "lng": 128.664791,
+   "radius": 0.5
+  },
+  {
+   "key": "yw-seobu|@시장",
+   "market": "yw-seobu",
+   "idx": -1,
+   "name": "영월서부시장",
+   "aliases": [],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "jeongseon",
+   "city": "정선·영월",
+   "addr": "강원특별자치도 영월군 영월읍 중앙로 30-1",
+   "lat": 37.183288,
+   "lng": 128.466716,
+   "radius": 0.5
+  },
+  {
+   "key": "cc-pungmul|@시장",
+   "market": "cc-pungmul",
+   "idx": -1,
+   "name": "춘천풍물시장",
+   "aliases": [],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "chuncheon",
+   "city": "춘천",
+   "addr": "강원특별자치도 춘천시 영서로 2352-21",
+   "lat": 37.868227,
+   "lng": 127.716955,
+   "radius": 0.5
+  },
+  {
+   "key": "cc-jungang|@시장",
+   "market": "cc-jungang",
+   "idx": -1,
+   "name": "춘천중앙시장",
+   "aliases": [
+    "낭만시장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "chuncheon",
+   "city": "춘천",
+   "addr": "강원특별자치도 춘천시 명동길 34",
+   "lat": 37.878075,
+   "lng": 127.725553,
+   "radius": 0.5
+  },
+  {
+   "key": "wj-jungang|@시장",
+   "market": "wj-jungang",
+   "idx": -1,
+   "name": "원주중앙시장",
+   "aliases": [
+    "미로예술시장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "wonju",
+   "city": "원주",
+   "addr": "강원특별자치도 원주시 중앙시장길 2",
+   "lat": 37.350073,
+   "lng": 127.94878,
+   "radius": 0.5
+  },
+  {
+   "key": "wj-jayu|@시장",
+   "market": "wj-jayu",
+   "idx": -1,
+   "name": "원주자유시장",
+   "aliases": [],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "wonju",
+   "city": "원주",
+   "addr": "강원특별자치도 원주시 중앙시장길 11",
+   "lat": 37.350205,
+   "lng": 127.948643,
+   "radius": 0.5
+  },
+  {
+   "key": "ij-wontong|@시장",
+   "market": "ij-wontong",
+   "idx": -1,
+   "name": "원통전통시장",
+   "aliases": [
+    "원통장",
+    "원통시장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "inje",
+   "city": "인제",
+   "addr": "강원특별자치도 인제군 북면 원통리 647-6",
+   "lat": 38.122566,
+   "lng": 128.204435,
+   "radius": 0.5
+  },
+  {
+   "key": "ij-inje|@시장",
+   "market": "ij-inje",
+   "idx": -1,
+   "name": "인제전통시장",
+   "aliases": [
+    "인제시장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "inje",
+   "city": "인제",
+   "addr": "강원특별자치도 인제군 인제읍 인제로178번길 14",
+   "lat": 38.067099,
+   "lng": 128.171077,
+   "radius": 0.5
+  },
+  {
+   "key": "hc-jungang|@시장",
+   "market": "hc-jungang",
+   "idx": -1,
+   "name": "홍천중앙시장",
+   "aliases": [],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "hongcheon",
+   "city": "홍천",
+   "addr": "강원특별자치도 홍천군 홍천읍 홍천로8길 17",
+   "lat": 37.691024,
+   "lng": 127.886107,
+   "radius": 0.5
+  },
+  {
+   "key": "hw-hwacheon|@시장",
+   "market": "hw-hwacheon",
+   "idx": -1,
+   "name": "화천시장",
+   "aliases": [],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "hwacheon",
+   "city": "화천",
+   "addr": "강원특별자치도 화천군 화천읍 중앙로4길 12",
+   "lat": 38.1039,
+   "lng": 127.705235,
+   "radius": 0.5
+  },
+  {
+   "key": "yw-5il|@시장",
+   "market": "yw-5il",
+   "idx": -1,
+   "name": "영월민속오일장",
+   "aliases": [
+    "영월오일장",
+    "영월5일장",
+    "덕포시장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "jeongseon",
+   "city": "영월",
+   "addr": "강원특별자치도 영월군 영월읍 덕포리",
+   "lat": 37.1816,
+   "lng": 128.4764,
+   "radius": 0.5
+  },
+  {
+   "key": "wj-pungmul|@시장",
+   "market": "wj-pungmul",
+   "idx": -1,
+   "name": "원주민속풍물시장",
+   "aliases": [
+    "원주풍물시장",
+    "원주민속풍물5일장"
+   ],
+   "cat": "시장",
+   "kind": "market",
+   "market_name": "",
+   "region": "wonju",
+   "city": "원주",
+   "addr": "강원특별자치도 원주시 풍물시장길 30",
+   "lat": 37.348987,
+   "lng": 127.954117,
+   "radius": 0.5
   }
- ]
+ ],
+ "markets": 25
 }

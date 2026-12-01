@@ -58,24 +58,31 @@ def distance_km(lat, lng, location):
     return 6371 * 2 * math.asin(math.sqrt(min(1.0, a)))
 
 
-def find_place(requests, key, shop):
+def find_place(requests, key, shop, radius=0.4):
+    """가게(또는 시장 자체)를 찾는다. 이름(별칭 포함)이 맞고 시장 좌표에서 radius km 안일 때만 받아들인다."""
     lat, lng = float(shop["lat"]), float(shop["lng"])
     if not (-90 <= lat <= 90 and -180 <= lng <= 180):
         raise ValueError("시장 좌표 범위 오류")
-    name = shop["name"]
-    queries = dict.fromkeys(
-        f"{area} {name}".strip()
-        for area in (shop.get("market_name"), shop.get("city"))
-        if area
-    )
+    radius = float(shop.get("radius") or radius)
+    names = [shop["name"]] + [a for a in (shop.get("aliases") or []) if a and a != shop["name"]]
+    hint = shop.get("hint") or ""   # 예: 수산 가게는 '횟집'을 붙여 한 번 더 찾는다
+    queries = []
+    for nm in names:
+        for area in (shop.get("market_name"), shop.get("city")):
+            if area and area != nm:
+                queries.append(f"{area} {nm}".strip())
+        if hint:
+            queries.append(f"{shop.get('city') or ''} {nm} {hint}".strip())
+        queries.append(nm)
+    queries = list(dict.fromkeys(queries))
     status = "name"
-    for query in queries or (name,):
+    for query in queries:
         body = {
             "textQuery": query,
             "languageCode": "ko",
             "locationBias": {"circle": {
                 "center": {"latitude": lat, "longitude": lng},
-                "radius": 600.0,
+                "radius": max(600.0, radius * 1500),
             }},
         }
         request = Request(
@@ -87,9 +94,9 @@ def find_place(requests, key, shop):
         )
         for place in requests.json(request).get("places", []):
             display = (place.get("displayName") or {}).get("text", "")
-            if not same_name(name, display):
+            if not any(same_name(nm, display) for nm in names):
                 continue
-            if distance_km(lat, lng, place.get("location") or {}) <= 0.4:
+            if distance_km(lat, lng, place.get("location") or {}) <= radius:
                 return place, None
             status = "distance"
     return None, status
@@ -171,6 +178,7 @@ def main():
     parser.add_argument("--max", type=int, default=3, help="CLIP으로 비교할 가게별 사진 수")
     parser.add_argument("--refresh", action="store_true", help="저장된 가게도 다시 검색")
     parser.add_argument("--only", default="", help="쉼표로 구분한 시장 ID")
+    parser.add_argument("--radius", type=float, default=0.4, help="시장 좌표에서 받아들일 거리(km, 항목의 radius 가 우선)")
     args = parser.parse_args()
     if not args.key.strip() or args.limit < 0 or args.max < 1:
         parser.error("키가 필요하며 --limit은 0 이상, --max는 1 이상이어야 합니다.")
@@ -189,7 +197,7 @@ def main():
     counts = Counter()
     for shop in targets:
         try:
-            place, skipped = find_place(requests, args.key, shop)
+            place, skipped = find_place(requests, args.key, shop, args.radius)
             if skipped:
                 counts[skipped] += 1
                 continue
@@ -201,7 +209,8 @@ def main():
                     judge = Judge()
                 except Exception as exc:
                     report_error("CLIP 사용 불가, 첫 사진 사용", exc)
-            photo = pick_photo(requests, args.key, photos, judge, args.max)
+            # 시장 자체 사진은 음식 판별 없이 첫 사진(대개 시장 입구·전경)
+            photo = pick_photo(requests, args.key, photos, None if shop.get("kind") == "market" else judge, 1 if shop.get("kind") == "market" else args.max)
             if photo is None:
                 counts["photo"] += 1
                 continue
