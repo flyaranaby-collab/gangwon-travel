@@ -3571,7 +3571,11 @@ document.addEventListener("submit", e=>{
 // ───────── 앱(APK) 운영자 모드 ─────────
 // 운영자가 앱에서 바꾼 장소·순서·사진은 GitHub 저장소(web/owner.json, web/photos/u-*.jpg)에 저장되고,
 // 모든 휴대폰 앱이 켤 때 owner.json 을 받아 반영한다. 토큰은 운영자 휴대폰에만 저장된다.
-let sessionGhToken = ""; const ghToken = () => sessionGhToken;
+// 운영자 로그인 유지: 로그인하면 토큰을 이 기기(localStorage)에 두고, 운영자 로그아웃·연결 끊기를 누를 때만 지운다.
+const GH_TOK_KEY = "gw_ops_tok";
+let sessionGhToken = (()=>{ try { return localStorage.getItem(GH_TOK_KEY) || ""; } catch(_) { return ""; } })();
+const ghToken = () => sessionGhToken;
+function setGhToken(t){ sessionGhToken = t || ""; try { t ? localStorage.setItem(GH_TOK_KEY, t) : localStorage.removeItem(GH_TOK_KEY); } catch(_) {} }
 async function ghApi(path, opt = {}, token){
   const r = await fetch("https://api.github.com/repos/" + GH.repo + path, { ...opt, cache:"no-store",
     headers:{ "Accept":"application/vnd.github+json", "Authorization":"Bearer " + (token || ghToken()), ...(opt.body ? { "Content-Type":"application/json" } : {}) } });
@@ -3708,7 +3712,7 @@ function loginForm(fid, S){
   const hasAuth = !!(OWNER.auth && OWNER.auth.ct), tokMode = S.tok || !hasAuth;
   return `<form id="${fid}" class="loginf">
       <b>운영자 로그인</b>
-      ${tokMode ? `<p class="meta">${hasAuth ? "GitHub 토큰은 이 탭을 닫으면 사라지는 세션 전용 정보예요. 공용 기기에서는 사용하지 마세요." : "아직 운영자 아이디·비밀번호가 없어요. 처음 한 번만 GitHub 토큰으로 로그인한 뒤 운영 탭에서 아이디·비밀번호를 만들어 주세요."}</p>
+      ${tokMode ? `<p class="meta">${hasAuth ? "로그인하면 운영자 로그아웃을 누를 때까지 이 기기에 로그인이 유지돼요. 공용 기기에서는 사용하지 마세요." : "아직 운영자 아이디·비밀번호가 없어요. 처음 한 번만 GitHub 토큰으로 로그인한 뒤 운영 탭에서 아이디·비밀번호를 만들어 주세요."}</p>
         <input id="${fid}Tok" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_ 또는 github_pat_로 시작하는 토큰" aria-label="GitHub 토큰">`
       : `<input id="${fid}Id" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="아이디" aria-label="아이디">
         <input id="${fid}Pw" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호">`}
@@ -3729,7 +3733,7 @@ async function doLogin(fid, S, done){
     else { if (!idv || !pwv) throw { code:"empty" }; tok = await openToken(idv, pwv); }
     const r = await ghApi("", {}, tok);
     if (!r || !r.permissions || !r.permissions.push) throw { status:403 };
-    sessionGhToken = tok;
+    setGhToken(tok);
     S.busy = false; S.tok = false; done(true);
   } catch(err){
     S.busy = false; err = err || {};
@@ -3798,7 +3802,7 @@ function ghLinkBox(){
 document.addEventListener("click", e=>{
   const b = e.target.closest("[data-ghl]"); if (!b) return;
   if (!confirm("이 기기에서 앱 연결을 끊을까요?")) return;
-  sessionGhToken = "";
+  setGhToken("");
   GHL.ok = "연결을 끊었어요."; renderOps();
 });
 // ───────── 운영: 수익 설정 ─────────
@@ -3901,7 +3905,7 @@ document.addEventListener("click", e=>{
   if (a==="open"){ APK.open = true; APK.msg = ""; renderApkEntry(); (document.getElementById("apkLoginId") || document.getElementById("apkLoginTok"))?.focus(); }
   if (a==="close"){ APK.open = false; renderApkEntry(); }
   if (a==="logout"){ if (!confirm("이 휴대폰에서 운영자 로그아웃할까요?")) return;
-    sessionGhToken = "";
+    setGhToken("");
     state.isOps = false; APK.open = false; document.body.classList.remove("opsmode");
     if (state.tab==="ops") document.querySelector('[data-tab="places"]')?.click();
     renderTop(); renderOps(); renderGrid(); renderApkEntry(); }
@@ -5598,7 +5602,9 @@ async function initRuntime(){
   if (RT.user){ try { RT.uid = await RT.user.id(); } catch(_){} try { state.isOps = !!(await RT.user.isOwner()); } catch(_){} }
   await syncRedeems();
   if (false) state.isOps = true; // Operator mode requires explicit session login.   // 앱(APK)은 운영자 토큰이 있을 때만 운영 탭을 연다
-  if (window.APK_BUILD && ghToken()){ state.isOps = true; document.body.classList.add("opsmode"); renderGrid(); }
+  if (window.APK_BUILD && ghToken()){ state.isOps = true; document.body.classList.add("opsmode"); renderGrid();
+    // 저장된 토큰이 만료·삭제됐으면(401) 그때만 로그아웃한다. 인터넷이 없을 때는 로그인을 그대로 둔다.
+    ghApi("", {}).catch(e=>{ if (e && e.status===401){ setGhToken(""); state.isOps = false; document.body.classList.remove("opsmode"); renderTop(); renderOps(); renderGrid(); renderApkEntry(); } }); }
   renderApkEntry();
   if (state.isOps && RT.db) subscribeOps();
   if (RT.db) subscribePhotos();
