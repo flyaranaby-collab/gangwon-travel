@@ -180,7 +180,11 @@ function rhPhoto(id){
 // (빈 값·상대 주소는 safeUrl 이 현재 페이지 주소로 풀어 버리므로, 처음부터 http(s):// 로 시작하는 것만 받는다)
 const rhHref = u => { const t = String(u == null ? "" : u).trim(); if (!/^https?:\/\//i.test(t)) return ""; const s = safeUrl(t, ""); return /^https?:/i.test(s) ? s : ""; };
 // 앱에 든 사진(…/assets/photos/파일)은 상대 경로 photos/파일 로 — APK(appassets)와 브라우저 모두에서 같은 파일을 읽는다
-const rhLocalPhoto = u => { const m = String(u||"").match(/\/(?:assets|android_asset)\/photos\/([\w.-]+)$/); return m ? "photos/" + m[1] : u; };
+const rhLocalPhoto = u => {
+  const path = String(u || "");
+  const match = path.match(/\/(?:assets|android_asset)\/photos\/([\w.-]+)$/);
+  return match ? "photos/" + match[1] : path.replace(/^\.\/photos\//, "photos/");
+};
 // 사진: 인터넷 주소(http/https)와 앱 안에 든 사진(photos/파일명.jpg)만 쓴다
 const rhImg = (u, alt, cls) => { const lp = rhLocalPhoto(u), s = /^photos\/[\w.-]+\.(jpe?g|png|webp)$/i.test(String(lp)) ? lp : rhHref(httpsUrl(lp)); return s ? `<img${cls?` class="${cls}"`:""} src="${esc(s)}" alt="${esc(alt||"")}" loading="lazy" onerror="this.remove()">` : ""; };
 
