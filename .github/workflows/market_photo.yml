@@ -1,0 +1,43 @@
+name: 시장 가게 사진 수집
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: market-photo
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 사진 판별 도구 설치
+        continue-on-error: true
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q 'transformers==4.46.3' pillow
+      - name: 시장 가게 사진 수집
+        env:
+          GOOGLE_PLACES_KEY: "${{ secrets.GOOGLE_PLACES_KEY }}"
+        run: python3 tools/market_photo.py --key "$GOOGLE_PLACES_KEY" --shops web/market_shops.json --out web/market_photos.json
+      - name: 저장소에 올리기
+        if: always()
+        run: |
+          if [ ! -f web/market_photos.json ]; then exit 0; fi
+          git config user.name "gangwon-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -- web/market_photos.json
+          git diff --cached --quiet && exit 0
+          git commit -m "시장 가게 사진 (자동) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q && git push && exit 0
+            echo "올리기 재시도 $i"
+            sleep $((i*10))
+          done
+          exit 1
