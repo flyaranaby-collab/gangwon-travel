@@ -251,13 +251,18 @@ public class MainActivity extends Activity {
                 if (!stage.renameTo(www)) { prev.renameTo(www); throw new java.io.IOException("swap2"); }
                 deleteTree(prev);
                 boolean now = System.currentTimeMillis() - startedAt < 15000;
+                // 사용자가 이미 화면을 쓰고 있으면(가게·시장 화면을 열었거나 눌러 봤으면) 다시 읽지 않는다.
+                // 다시 읽으면 보던 화면과 뒤로 가기 기록이 사라져 홈으로 돌아간다. 그때는 다음 실행에 반영한다.
                 runOnUiThread(() -> {
-                    if (now) {
-                        Toast.makeText(this, "최신 내용으로 업데이트했어요.", Toast.LENGTH_SHORT).show();
-                        web.loadUrl(pageUrl());
-                    } else {
-                        Toast.makeText(this, "새 화면이 준비됐어요. 앱을 다시 열면 반영돼요.", Toast.LENGTH_LONG).show();
-                    }
+                    if (!now) { Toast.makeText(this, "새 화면이 준비됐어요. 앱을 다시 열면 반영돼요.", Toast.LENGTH_LONG).show(); return; }
+                    web.evaluateJavascript("(function(){try{return !!(window.gwIdle&&window.gwIdle())}catch(e){return false}})()", idle -> {
+                        if ("true".equals(idle)) {
+                            Toast.makeText(this, "최신 내용으로 업데이트했어요.", Toast.LENGTH_SHORT).show();
+                            web.loadUrl(pageUrl());
+                        } else {
+                            Toast.makeText(this, "새 화면이 준비됐어요. 앱을 다시 열면 반영돼요.", Toast.LENGTH_LONG).show();
+                        }
+                    });
                 });
             } catch (Exception e) {
                 deleteTree(stage);
@@ -364,8 +369,13 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        // 화면 코드(window.gwBack)가 먼저: 가게·시장·검색 같은 화면이 열려 있으면 정확히 한 단계만 돌아간다.
+        // (WebView 의 goBack 은 일부 기록을 건너뛸 수 있어서, 열린 화면은 JS 의 history.back 으로 되돌린다)
+        web.evaluateJavascript("(function(){try{return !!(window.gwBack&&window.gwBack())}catch(e){return false}})()", handled -> {
+            if (isFinishing() || "true".equals(handled)) return;
+            if (web.canGoBack()) web.goBack();
+            else MainActivity.super.onBackPressed();
+        });
     }
 
     @Override

@@ -702,3 +702,23 @@ try {
 
 render();
 document.body.classList.add("nu-ready");   // 새 화면을 다 그린 뒤에 본문을 보여 준다(예전 화면이 잠깐 비치지 않게)
+
+// ───────── 안드로이드 뒤로 가기·자동 업데이트(새 APK 의 MainActivity 가 부른다) ─────────
+// gwBack: 가게·시장·검색·지역 고르기 같은 화면이 열려 있으면 정확히 한 단계만 돌아가고 true. 아무것도 안 열려 있으면 false(→ 앱이 탭 기록/종료 처리).
+// WebView 의 goBack 은 일부 기록을 건너뛸 수 있어서, 열린 화면은 JS 의 history.back 으로 되돌린다(popstate 가 이전 화면을 다시 연다).
+window.gwBack = function(){
+  const sub = document.getElementById("subPage"), so = document.getElementById("searchOv"), pick = document.getElementById("rhPick");
+  const pickOpen = !!(pick && pick.dataset.closable === "1");
+  if (!((sub && !sub.hidden) || (so && !so.hidden) || pickOpen)) return false;
+  const st = history.state || {};
+  if (st.gw && st.gw !== "tab"){ history.back(); return true; }
+  if (pickOpen && typeof rhClosePick === "function") rhClosePick();
+  if (so && !so.hidden && typeof closeSearch === "function") closeSearch();
+  if (sub && !sub.hidden && typeof closeSub === "function") closeSub();
+  return true;
+};
+// gwIdle: 새 화면 파일을 받았을 때 바로 다시 읽어도 되는지 — 아직 아무것도 누르지 않았고 열린 화면이 없을 때만 true
+window.gwIdle = function(){
+  const sub = document.getElementById("subPage"), so = document.getElementById("searchOv");
+  return (!sub || sub.hidden) && (!so || so.hidden) && !(typeof UX === "object" && UX && UX.touched);
+};
