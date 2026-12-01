@@ -4100,6 +4100,7 @@ function photoFor(p){
 }
 // 메인 화면 사진 줄: 고른 지역에서 사진 있는 곳을 동행 추천순으로 5장
 function renderHeroPhotos(){
+  if (document.body.classList.contains("nu")) return;   // 새 화면(new-ui.js)에서는 예전 홈·상단 사진 줄을 그리지 않는다(쓸데없는 사진 내려받기 방지)
   const el = document.getElementById("heroPhotos"); if (!el) return;
   el.hidden = true; el.style.display = "none"; el.innerHTML = ""; return;   // 상단 장소 사진 줄은 쓰지 않는다(운영자 요청)
   const key = state.region+"|"+state.who+"|"+Object.keys(state.uploads).length+"|"+Object.keys(OWNER.photos).length;
@@ -4815,6 +4816,7 @@ document.addEventListener("click", e=>{
   const y = window.scrollY; renderPlaces(); window.scrollTo({ top:y, behavior:"instant" });
 });
 function renderPlaces(){
+  if (document.body.classList.contains("nu")) return;   // 새 화면(new-ui.js)에서는 예전 홈·상단 사진 줄을 그리지 않는다(쓸데없는 사진 내려받기 방지)
   const hot = hotList();
   document.getElementById("tab-places").innerHTML = `
     ${typeof rhHomeHtml === "function" ? rhHomeHtml() : ""}

@@ -125,7 +125,14 @@ function nuPlaces(){
   if (NU.near && MYPOS){ const dk = p => p.lat ? kmLine(MYPOS, p) : 1e9; return list.sort((a,b)=>dk(a)-dk(b)); }
   return nuSorted(list);
 }
-function nuPhotoUrl(p){ const ph = photoFor(p); return ph && ph.url ? ph.url : ""; }
+// 사진 크기 줄이기: 구글 지도 사진은 주소 끝의 크기만 바꾸면 작게 보내 준다(=s4800-w800 → =w640). 다른 곳 사진은 그대로.
+window.gwImg = function(u, w){ u = String(u || ""); return /^https:\/\/lh3\.googleusercontent\.com\//.test(u) ? u.replace(/=[^\/=]*$/, "") + "=w" + (w || 640) : u; };
+// 앱 전체가 쓰는 장소 사진(photoFor)을 640px 로(상세·큰 카드). 카드가 작으면 아래 nuPhotoUrl 이 더 줄인다.
+if (typeof photoFor === "function"){
+  const _gwPhotoFor = photoFor;
+  photoFor = function(p){ const ph = _gwPhotoFor(p); if (!ph || !ph.url) return ph; const u = gwImg(ph.url, 640); return u === ph.url ? ph : Object.assign({}, ph, { url:u }); };
+}
+function nuPhotoUrl(p, w){ const ph = photoFor(p); return ph && ph.url ? (w ? gwImg(ph.url, w) : ph.url) : ""; }
 function nuOpenBadge(p){
   const s = status(p);
   if (s.cls==="closed") return `<em class="nu-badge off">오늘 휴무</em>`;
@@ -247,7 +254,7 @@ function nuColsHtml(){
 }
 
 function nuCard(p){
-  const u = nuPhotoUrl(p), fav = state.favs.includes(p.id);
+  const u = nuPhotoUrl(p, NU.cols > 1 ? 480 : 640), fav = state.favs.includes(p.id);
   const sig = (p.cat==="맛집" || p.cat==="카페") && typeof sigShort==="function" ? sigShort(p) : String(p.sig||"").split(/[,，]/)[0].trim();
   return `<article class="nu-card">
     <button type="button" class="nu-cmain" data-detail="p:${esc(p.id)}" aria-label="${esc(p.name)} 자세히 보기">
@@ -307,7 +314,7 @@ function nuMapPlaces(){
 }
 function nuSheetCard(p){
   if (!p) return `<div class="nu-empty">조건에 맞는 장소가 없어요.</div>`;
-  const u = nuPhotoUrl(p), fav = state.favs.includes(p.id), k = NU_KIND(p);
+  const u = nuPhotoUrl(p, 320), fav = state.favs.includes(p.id), k = NU_KIND(p);
   const dir = typeof kakaoDir==="function" ? safeUrl(kakaoDir(p), "") : "";
   return `<div class="nu-pc">
     <div class="nu-pcrow">

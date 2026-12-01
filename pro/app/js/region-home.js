@@ -1528,7 +1528,7 @@ function rhMkPhoto(m){
   if (byName){ const ph = ok(byName); return { url:ph.url, cr:String(ph.credit || "").replace(/\s*·\s*$/, "") }; }
   return null;
 }
-const rhMkPhotoHtml = (m, cls) => { const u = rhMkPhoto(m); return u ? `<span class="${cls}">${rhImg(u.url, m.name)}${u.cr ? `<small class="rh-phcr" data-noi18n>${esc(u.cr)}</small>` : ""}</span>` : ""; };
+const rhMkPhotoHtml = (m, cls) => { const u = rhMkPhoto(m); return u ? `<span class="${cls}">${rhImg(typeof gwImg==="function" ? gwImg(u.url, 640) : u.url, m.name)}${u.cr ? `<small class="rh-phcr" data-noi18n>${esc(u.cr)}</small>` : ""}</span>` : ""; };
 const rhShopName = x => String(x||"").replace(/\(.*?\)|\s|본점|중앙시장점/g, "");
 function rhMarketShopPlace(m, shop){
   const name = rhShopName(shop.name);
@@ -1566,7 +1566,7 @@ function rhMarketShopDetail(id, index){
   const query = `${rhShort(m.region) || "강원"} ${shop.name}`;
   const to = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/to/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : rhHref("https://map.kakao.com/link/search/" + encodeURIComponent(query));
   const map = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/map/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : rhHref("https://map.kakao.com/link/search/" + encodeURIComponent(query));
-  return `<div class="rh-mkd rh-shopd">${ph ? `<span class="rh-mkhero">${rhImg(ph.url, shop.name)}${ph.cr ? `<small class="rh-phcr" data-noi18n>${esc(ph.cr)}</small>` : ""}</span>` : `<span class="rh-shopicon" aria-hidden="true">${icon}</span>`}
+  return `<div class="rh-mkd rh-shopd">${ph ? `<span class="rh-mkhero">${rhImg(typeof gwImg==="function" ? gwImg(ph.url, 640) : ph.url, shop.name)}${ph.cr ? `<small class="rh-phcr" data-noi18n>${esc(ph.cr)}</small>` : ""}</span>` : `<span class="rh-shopicon" aria-hidden="true">${icon}</span>`}
     <div class="rh-mkh"><b>${esc(shop.name)}</b><em class="rh-badge on">${esc(shop.cat || "가게")}</em></div>
     ${shop.menu ? `<p class="rh-shopt"><b>대표 메뉴</b><br>${esc(shop.menu)}</p>` : ""}${shop.tip ? `<p class="rh-shopt"><b>한마디</b><br>${esc(shop.tip)}</p>` : ""}
     <dl class="rh-mkdl"><dt>시장</dt><dd>${esc(m.name)}</dd><dt>장날</dt><dd>${esc(day)}</dd>${m.closed ? `<dt>휴무</dt><dd>${esc(m.closed)}</dd>` : ""}</dl>
@@ -1586,7 +1586,7 @@ function rhMarketDetail(id){
     const groups = {}; shops.forEach(x=>{ (groups[x.cat] ||= []).push(x); });
     list = Object.entries(groups).map(([cat, xs])=>`<h5 class="rh-mkg">${RH_MKCAT_IC[cat] || "🏪"} ${esc(cat)}</h5><ul class="rh-mklist">${xs.map(x=>{
       const index = shops.indexOf(x), u = rhShopPhoto(m, x);
-      const inner = `<span class="rh-mkl-ph">${u ? rhImg(u.url, "") : `<i aria-hidden="true">${RH_MKCAT_IC[cat] || "🏪"}</i>`}</span>
+      const inner = `<span class="rh-mkl-ph">${u ? rhImg(typeof gwImg==="function" ? gwImg(u.url, 320) : u.url, "") : `<i aria-hidden="true">${RH_MKCAT_IC[cat] || "🏪"}</i>`}</span>
         <span class="rh-mkl-tx"><b>${esc(x.name)}</b><small>${esc(x.menu)}</small><small class="rh-mkl-tip">${esc(x.tip)}</small></span>`;
       return `<li><button type="button" data-rhshop="${esc(m.id)}|${index}">${inner}<em>›</em></button></li>`; }).join("")}</ul>`).join("");
   } else {
