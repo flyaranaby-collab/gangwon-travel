@@ -39,16 +39,27 @@ def now():
     return datetime.now(KST).strftime("%Y-%m-%d %H:%M")
 
 
-def get(url, tries=4, timeout=60):
+def get(url, tries=4, timeout=40):
     last = ""
     for t in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
-                return r.read()
-        except Exception as e:  # 네트워크 오류는 잠깐 쉬었다 다시
+                body = r.read()
+            if body.strip():
+                return body
+            last = f"빈 응답(HTTP {r.status})"
+        except Exception as e:  # 네트워크 오류·빈 응답은 잠깐 쉬었다 다시
             last = str(e)
-            time.sleep(3 * (t + 1))
+        time.sleep(3 * (t + 1))
     raise RuntimeError("응답 없음: " + last)
+
+
+def get_json(url):
+    raw = get(url)
+    try:
+        return json.loads(raw)
+    except ValueError:
+        raise RuntimeError("JSON 아님: " + raw[:200].decode("utf-8", "ignore").replace("\n", " "))
 
 
 def save(path, obj):
@@ -89,7 +100,7 @@ def w_call(key, op, **p):
     return body, (items if isinstance(items, list) else [items])
 
 
-def sync_access(key, path, budget):
+def sync_access(key, path, budget, max_min=40):
     old = {}
     if os.path.exists(path):
         try:
@@ -112,10 +123,18 @@ def sync_access(key, path, budget):
         if page * 500 >= int(body.get("totalCount") or 0) or not items:
             break
         page += 1
-    # 상세: 아직 안 받은 곳 → 오래된 곳 순서로 하루 budget 건
+    # 상세: 아직 안 받은 곳 → 오래된 곳 순서로 하루 budget 건. 100건마다 중간 저장하고, max_min 분이 지나면 멈춘다.
+    def dump():
+        ok = sum(1 for v in found.values() if v[6])
+        save(path, {"ts": now(), "src": "한국관광공사 무장애 여행 정보(KorWithService2)", "n": len(found), "done": ok, "items": found})
+        return ok
+    dump()
     todo = sorted(found, key=lambda c: found[c][6] or "")[:budget]
-    done = 0
+    done, t0 = 0, time.time()
     for cid in todo:
+        if time.time() - t0 > max_min * 60:
+            print(f"{max_min}분이 지나 멈춰요. 다음 실행에서 이어서 받아요.", file=sys.stderr)
+            break
         try:
             _, it = w_call(key, "detailWithTour2", contentId=cid)
         except Limit:
@@ -128,8 +147,9 @@ def sync_access(key, path, budget):
         found[cid][5] = {k: str(d.get(k) or "").strip() for k in A_KEEP if str(d.get(k) or "").strip()}
         found[cid][6] = datetime.now(KST).strftime("%Y-%m-%d")
         done += 1
-    ok = sum(1 for v in found.values() if v[6])
-    save(path, {"ts": now(), "src": "한국관광공사 무장애 여행 정보(KorWithService2)", "n": len(found), "done": ok, "items": found})
+        if done % 100 == 0:
+            dump()
+    ok = dump()
     print(f"무장애: {len(found)}곳, 상세 {ok}곳 (이번에 {done}건)")
 
 
@@ -145,13 +165,39 @@ def pay_cat(code, name):
 
 
 def sync_pay(key, outdir):
-    index = {}
+    index, fails = {}, []
+    old_index = {}
+    try:
+        old_index = json.load(open(os.path.join(outdir, "index.json"), encoding="utf-8")).get("sgg", {})
+    except (OSError, ValueError):
+        pass
     for sgg, (nm, reg) in SGG.items():
-        rows, seen, page = [], set(), 1
+        try:
+            rows = pay_city(key, sgg)
+        except RuntimeError as e:  # 한 시군이 실패해도 나머지는 계속, 그 시군은 지난 파일을 그대로 둔다
+            print(f"가맹점 {nm} 실패: {e}", file=sys.stderr)
+            fails.append(nm)
+            if sgg in old_index:
+                index[sgg] = old_index[sgg]
+            continue
+        save(os.path.join(outdir, sgg + ".json"), {"ts": now(), "sgg": sgg, "name": nm, "region": reg, "n": len(rows), "items": rows})
+        index[sgg] = [nm, reg, len(rows)]
+        print(f"가맹점 {nm}: {len(rows)}곳")
+    if index:
+        save(os.path.join(outdir, "index.json"), {"ts": now(), "src": "한국조폐공사 통합 가맹점 기본정보(지역사랑상품권)", "sgg": index})
+    if fails:
+        print("실패한 시군: " + ", ".join(fails), file=sys.stderr)
+        if len(fails) == len(SGG):
+            sys.exit(1)
+
+
+def pay_city(key, sgg):
+    rows, seen, page = [], set(), 1
+    if True:
         while True:
-            q = {"serviceKey": key, "page": page, "perPage": 1000, "returnType": "JSON",
+            q = {"serviceKey": key, "page": page, "perPage": 500, "returnType": "JSON",
                  "cond[usage_rgn_cd::EQ]": sgg, "cond[bzmn_stts::EQ]": "01"}
-            d = json.loads(get(P + "?" + urllib.parse.urlencode(q, safe="%")))
+            d = get_json(P + "?" + urllib.parse.urlencode(q, safe="%"))
             data = d.get("data") or []
             for x in data:
                 name = (x.get("frcs_nm") or "").strip()
@@ -165,13 +211,10 @@ def sync_pay(key, outdir):
                 addr = " ".join(s for s in [(x.get("frcs_addr") or "").strip(), (x.get("frcs_dtl_addr") or "").strip()] if s)
                 rows.append([name, cat, round(float(x["lat"]), 5), round(float(x["lot"]), 5),
                              addr.replace("강원특별자치도 ", "").replace("강원 ", ""), (x.get("frcs_rprs_telno") or "").strip()])
-            if page * 1000 >= int(d.get("matchCount") or 0) or not data:
+            if page * 500 >= int(d.get("matchCount") or 0) or not data:
                 break
             page += 1
-        save(os.path.join(outdir, sgg + ".json"), {"ts": now(), "sgg": sgg, "name": nm, "region": reg, "n": len(rows), "items": rows})
-        index[sgg] = [nm, reg, len(rows)]
-        print(f"가맹점 {nm}: {len(rows)}곳")
-    save(os.path.join(outdir, "index.json"), {"ts": now(), "src": "한국조폐공사 통합 가맹점 기본정보(지역사랑상품권)", "sgg": index})
+    return rows
 
 
 # ───────── 착한가격업소(파일) ─────────
@@ -218,13 +261,14 @@ if __name__ == "__main__":
     ap.add_argument("--key")
     ap.add_argument("--access")
     ap.add_argument("--budget", type=int, default=900)
+    ap.add_argument("--max-min", type=int, default=40)
     ap.add_argument("--pay")
     ap.add_argument("--good")
     a = ap.parse_args()
     if (a.access or a.pay) and not a.key:
         sys.exit("--key 가 필요해요")
     if a.access:
-        sync_access(a.key, a.access, a.budget)
+        sync_access(a.key, a.access, a.budget, a.max_min)
     if a.pay:
         sync_pay(a.key, a.pay)
     if a.good:
