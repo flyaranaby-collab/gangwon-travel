@@ -5,7 +5,9 @@
   "description": "강원 여행 수첩 · 앱인토스(토스 미니앱) 판. 기존 웹 수첩·안드로이드 앱과 따로 만든다.",
   "scripts": {
     "build:web": "node build.mjs",
-    "build": "node build.mjs && ait build"
+    "build": "node build.mjs && ait build",
+    "build:pro": "node build-pro.mjs && ait build",
+    "build:pro:web": "node build-pro.mjs"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "3.10.0"
