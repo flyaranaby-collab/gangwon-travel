@@ -49,7 +49,12 @@ def matches(row, place):
                                     mountain + "군립공원", mountain + "정상"}:
             return False
     radius = 1500 if row.get("cat") in {"숙소", "산", "호수·강", "호수"} else 500
-    return within(row, place, radius) and any(pa.same_name(name, shown) for name in names)
+    # 2차 단계는 낱말 하나만 겹쳐도 맞다고 보지 않는다(예: '동명항 오징어난전' ↔ '동명항대게마을' 오답).
+    # 이름 전체(공백 무시)가 서로 들어 있어야 하고, '○○ 주변 …' 같은 묶음 항목은 아예 찾지 않는다.
+    if "주변" in row["name"]:
+        return False
+    d = pa.normal(shown)
+    return within(row, place, radius) and any(len(w) >= 2 and (w in d or d in w) for w in map(pa.normal, names))
 
 
 def searches(row):
@@ -101,6 +106,10 @@ def self_test():
     for name, base in [("번영수퍼 (북평)", "번영수퍼"), ("바람부리별밤캠핑장 관광농원", "바람부리별밤캠핑장"),
                        ("(주)강릉커피농장", "강릉커피농장"), ("더스완 강릉점", "더스완"), ("굴리아케이크", "굴리아케이크")]:
         assert variants({"name": name})[-1] == base
+    near = {"name": "동명항 오징어난전", "cat": "맛집", "lat": 37, "lng": 128}
+    assert not matches(near, {"displayName": {"text": "동명항대게마을"}, "location": {"latitude": 37, "longitude": 128}})
+    assert matches(near, {"displayName": {"text": "동명항오징어난전"}, "location": {"latitude": 37, "longitude": 128}})
+    assert not matches({"name": "강릉역 주변 모텔·비즈니스호텔", "cat": "숙소", "lat": 37, "lng": 128}, {"displayName": {"text": "강릉역"}, "location": {"latitude": 37, "longitude": 128}})
     mountain = {"name": "오대산", "cat": "산", "lat": 37, "lng": 128}
     for shown, expected in [("오대산 국립공원", True), ("오대산 월정사", False), ("월정사", False)]:
         assert matches(mountain, {"displayName": {"text": shown},
@@ -126,7 +135,9 @@ def main():
     out = pathlib.Path(a.out)
     data = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
     fill = data.setdefault("fill", {}); photos = fill.setdefault("photo", {}); fill.setdefault("addr", {})
-    todo = [t for t in targets if a.force or t["id"] not in photos]
+    # 검수에서 틀린 사진으로 뺀 곳({"no": 이유})은 --force 로도 다시 찾지 않는다
+    rejected = {k for k, v in photos.items() if isinstance(v, dict) and v.get("no")}
+    todo = [t for t in targets if t["id"] not in rejected and (a.force or t["id"] not in photos)]
     stat = {"targets": len(targets), "todo": len(todo), "photo": 0, "no_photo": 0, "not_found": 0, "error": 0}
     calls = Counter(dict.fromkeys(("text1", "details", "text2", "nearby", "media"), 0))
     hits = Counter()
