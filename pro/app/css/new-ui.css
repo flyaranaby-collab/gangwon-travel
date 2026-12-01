@@ -388,3 +388,7 @@ body.nu #tab-more .mrow[data-leedit] { display: none !important; }
 [data-pc="바다"].noimg, [data-pc="호수·강"].noimg { background: linear-gradient(135deg, #c9ecff, #b7dcff); }
 [data-pc="체험"].noimg, [data-pc="소품샵"].noimg { background: linear-gradient(135deg, #ffe9b8, #ffd8e6); }
 [data-pc="관광지"].noimg, [data-pc="역사"].noimg { background: linear-gradient(135deg, #e8e1d4, #d7e6f2); }
+
+/* 시장 가게 사진 출처 */
+.rh-mkhero { position: relative; }
+.rh-phcr { position: absolute; right: 8px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,.45); color: #fff; font-size: 10.5px; }

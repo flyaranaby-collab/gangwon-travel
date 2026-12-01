@@ -1533,14 +1533,36 @@ function rhMarketShopPlace(m, shop){
     (rhShopName(p.name)===name || rhShopName(p.name).startsWith(name) || name.startsWith(rhShopName(p.name))) &&
     (!p.lat || !+m.lat || kmLine(m, p) < 0.4));
 }
+// 가게 사진: 앱 장소 사진 → 시장 가게 사진(main web/market_photos.json, tools/market_photo.py · 구글 지도, 찍은 사람 표시)
+const RH_MKPH = { data:null, busy:false };
+function rhLoadShopPhotos(){
+  if (RH_MKPH.data || RH_MKPH.busy || typeof GH!=="object") return;
+  RH_MKPH.busy = true;
+  fetch(GH.raw + "market_photos.json?t=" + Math.floor(Date.now()/36e5), { cache:"no-store" }).then(r=>r.ok ? r.json() : null).catch(()=>null).then(d=>{
+    RH_MKPH.busy = false; RH_MKPH.data = (d && d.items) || {};
+    // 시장·가게 화면이 열려 있으면 사진을 넣어 다시 그린다(스크롤 자리는 그대로)
+    const sp = document.getElementById("subPage"), st = history.state || {};
+    if (sp && !sp.hidden && (st.gw==="rhmk" || st.gw==="rhshop")){ const y = sp.scrollTop;
+      const body = document.getElementById("subBody");
+      if (st.gw==="rhmk" && st.market) body.innerHTML = `<div class="rh-card rh-insub" data-pos="S3">${rhMarketDetail(st.market)}</div>`;
+      if (st.gw==="rhshop" && st.market) body.innerHTML = `<div class="rh-card rh-insub" data-pos="S12">${rhMarketShopDetail(st.market, st.index)}</div>`;
+      sp.scrollTop = y; } });
+}
+function rhShopPhoto(m, shop){
+  const p = rhMarketShopPlace(m, shop), ph = p && photoFor(p);
+  if (ph && ph.url && !ph.example) return { url:ph.url, by:"" };
+  rhLoadShopPhotos();
+  const g = RH_MKPH.data && RH_MKPH.data[m.id + "|" + shop.name];
+  return g && /^https:\/\/lh3\.googleusercontent\.com\//.test(String(g.url || "")) ? { url:g.url, by:String(g.by || "") } : null;
+}
 function rhMarketShopDetail(id, index){
   const m = MARKETS.find(x=>x.id===id), shop = m && (MARKET_SHOPS[m.id]||[])[index]; if (!m || !shop) return "";
-  const p = rhMarketShopPlace(m, shop), ph = p && photoFor(p), icon = RH_MKCAT_IC[shop.cat] || "🏪";
+  const p = rhMarketShopPlace(m, shop), ph = rhShopPhoto(m, shop), icon = RH_MKCAT_IC[shop.cat] || "🏪";
   const day = m.days && m.days.length ? `${m.days.map(x=>x||10).sort((a,b)=>a-b).join("·")}일장` : "상설(매일)";
   const query = `${rhShort(m.region) || "강원"} ${shop.name}`;
   const to = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/to/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : rhHref("https://map.kakao.com/link/search/" + encodeURIComponent(query));
   const map = isFinite(+m.lat) && +m.lat ? rhHref(`https://map.kakao.com/link/map/${encodeURIComponent(m.name)},${+m.lat},${+m.lng}`) : rhHref("https://map.kakao.com/link/search/" + encodeURIComponent(query));
-  return `<div class="rh-mkd rh-shopd">${ph && ph.url && !ph.example ? `<span class="rh-mkhero">${rhImg(ph.url, shop.name)}</span>` : `<span class="rh-shopicon" aria-hidden="true">${icon}</span>`}
+  return `<div class="rh-mkd rh-shopd">${ph ? `<span class="rh-mkhero">${rhImg(ph.url, shop.name)}${ph.by ? `<small class="rh-phcr" data-noi18n>사진: ${esc(ph.by)} · Google 지도</small>` : ""}</span>` : `<span class="rh-shopicon" aria-hidden="true">${icon}</span>`}
     <div class="rh-mkh"><b>${esc(shop.name)}</b><em class="rh-badge on">${esc(shop.cat || "가게")}</em></div>
     ${shop.menu ? `<p class="rh-shopt"><b>대표 메뉴</b><br>${esc(shop.menu)}</p>` : ""}${shop.tip ? `<p class="rh-shopt"><b>한마디</b><br>${esc(shop.tip)}</p>` : ""}
     <dl class="rh-mkdl"><dt>시장</dt><dd>${esc(m.name)}</dd><dt>장날</dt><dd>${esc(day)}</dd>${m.closed ? `<dt>휴무</dt><dd>${esc(m.closed)}</dd>` : ""}</dl>
@@ -1559,9 +1581,8 @@ function rhMarketDetail(id){
     head = `시장 안 가게 <small>(${shops.length}곳)</small>`;
     const groups = {}; shops.forEach(x=>{ (groups[x.cat] ||= []).push(x); });
     list = Object.entries(groups).map(([cat, xs])=>`<h5 class="rh-mkg">${RH_MKCAT_IC[cat] || "🏪"} ${esc(cat)}</h5><ul class="rh-mklist">${xs.map(x=>{
-      const p = rhMarketShopPlace(m, x), index = shops.indexOf(x);
-      const ph = p ? photoFor(p) : null;
-      const inner = `<span class="rh-mkl-ph">${ph && ph.url && !ph.example ? rhImg(ph.url, "") : `<i aria-hidden="true">${RH_MKCAT_IC[cat] || "🏪"}</i>`}</span>
+      const index = shops.indexOf(x), u = rhShopPhoto(m, x);
+      const inner = `<span class="rh-mkl-ph">${u ? rhImg(u.url, "") : `<i aria-hidden="true">${RH_MKCAT_IC[cat] || "🏪"}</i>`}</span>
         <span class="rh-mkl-tx"><b>${esc(x.name)}</b><small>${esc(x.menu)}</small><small class="rh-mkl-tip">${esc(x.tip)}</small></span>`;
       return `<li><button type="button" data-rhshop="${esc(m.id)}|${index}">${inner}<em>›</em></button></li>`; }).join("")}</ul>`).join("");
   } else {
@@ -1572,7 +1593,7 @@ function rhMarketDetail(id){
         <span class="rh-mkl-tx"><b>${esc(shortName(p))}</b><small>${esc(p.cat)}${p.sig ? ` · ${esc(String(p.sig).slice(0, 28))}` : ""}</small></span><em>›</em></button></li>`; }).join("")}</ul>`
       : `<div class="rh-empty">이 시장 안 가게 정보를 준비 중이에요.</div>`;
   }
-  return `<div class="rh-mkd">${rhMkPhotoHtml(m, "rh-mkhero")}
+  return `<div class="rh-mkd">
     <div class="rh-mkh"><b>${esc(m.name)}</b>${on ? `<em class="rh-badge warn">오늘 장날</em>` : nx ? `<em class="rh-badge">다음 장 ${md(nx)}</em>` : `<em class="rh-badge on">${esc(m.type)}</em>`}</div>
     <dl class="rh-mkdl"><dt>장날</dt><dd>${esc(dayTxt)}</dd>${m.closed ? `<dt>휴무</dt><dd>${esc(m.closed)}</dd>` : ""}<dt>주소</dt><dd data-noi18n>${esc(m.addr)}</dd></dl>
     ${(m.foods||[]).length ? `<h4 class="rh-h4">대표 먹거리·품목</h4><div class="rh-mkf">${m.foods.map(f=>`<span>${esc(f)}</span>`).join("")}</div>` : ""}
@@ -1692,7 +1713,13 @@ window.addEventListener("popstate", e=>{ const ov = document.getElementById("rhP
   const st = e.state || {};
   if (st.gw==="rhshop" && st.market) openSub(st.title || "시장 가게", `<div class="rh-card rh-insub" data-pos="S12">${rhMarketShopDetail(st.market, st.index)}</div>`, null);
   else if (st.gw==="rhmk" && st.market){ const m = MARKETS.find(x=>x.id===st.market); if (m) openSub(m.name, `<div class="rh-card rh-insub" data-pos="S3">${rhMarketDetail(m.id)}</div>`, null); }
-  else if (st.gw==="rhsub" && st.kind) rhOpenSub(st.kind, true); });
+  else if (st.gw==="rhsub" && st.kind) rhOpenSub(st.kind, true);
+  if (/^rh(shop|mk|sub)$/.test(st.gw || "") && st.y) rhRestoreY(st.y); });
+// 가게·시장을 누르기 전 스크롤 자리를 방문 기록에 적어 두고, 뒤로 오면 그 자리로 돌려놓는다(사진이 늦게 떠도 한 번 더 맞춘다)
+function rhSaveY(){ const sp = document.getElementById("subPage"); if (!sp || sp.hidden) return;
+  try { history.replaceState(Object.assign({}, history.state || {}, { y:sp.scrollTop }), "", location.hash); } catch(_) {} }
+function rhRestoreY(y){ const sp = document.getElementById("subPage"); if (!sp) return;
+  const go = () => { sp.scrollTop = y; }; go(); requestAnimationFrame(go); setTimeout(go, 200); setTimeout(go, 600); }
 function rhClosePick(){ const ov = document.getElementById("rhPick"); if (ov) ov.remove(); document.body.classList.remove("rh-picking"); }
 function rhEnter(id){
   if (id!=="all" && !REG[id]) return;
@@ -1712,9 +1739,11 @@ document.addEventListener("click", e=>{
   if (t.dataset.rhopen){ state.openNow = true; state.cat = "전체"; renderPlaces(); }
   if (t.hasAttribute("data-rhcond")){ const o = document.body.classList.toggle("rh-cond-open"); t.setAttribute("aria-expanded", o); return; }
   if (t.dataset.rhshop){ const [market, raw] = t.dataset.rhshop.split("|"), index = +raw, m = MARKETS.find(x=>x.id===market), shop = m && (MARKET_SHOPS[market]||[])[index]; if (!shop) return;
+    rhSaveY();
     openSub(shop.name, `<div class="rh-card rh-insub" data-pos="S12">${rhMarketShopDetail(market, index)}</div>`, null);
     try { history.pushState({ gw:"rhshop", market, index, title:shop.name, tab:state.tab }, "", "#" + state.tab); } catch(_) {} return; }
   if (t.dataset.rhmk){ const m = MARKETS.find(x=>x.id===t.dataset.rhmk); if (!m) return;
+    rhSaveY();
     openSub(m.name, `<div class="rh-card rh-insub" data-pos="S3">${rhMarketDetail(m.id)}</div>`, null);
     try { history.pushState({ gw:"rhmk", market:m.id, tab:state.tab }, "", "#" + state.tab); } catch(_) {} return; }
   if (t.dataset.rhsub){ const dock = document.getElementById("sideDock"); if (dock){ dock.classList.remove("open"); document.getElementById("sdHandle")?.setAttribute("aria-expanded", false); } rhOpenSub(t.dataset.rhsub); return; }
