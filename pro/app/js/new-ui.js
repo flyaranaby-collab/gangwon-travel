@@ -701,3 +701,4 @@ try {
 } catch(_) {}
 
 render();
+document.body.classList.add("nu-ready");   // 새 화면을 다 그린 뒤에 본문을 보여 준다(예전 화면이 잠깐 비치지 않게)
