@@ -395,3 +395,4 @@ body.nu #tab-more .mrow[data-leedit] { display: none !important; }
 
 /* 앱을 켤 때 예전 화면이 잠깐 비치지 않게: 새 화면을 다 그릴 때까지 본문을 숨긴다(index.html 에 3초 안전장치) */
 body.nu:not(.nu-ready) main.inner, body.nu:not(.nu-ready) .bnav, body.nu:not(.nu-ready) .pagebar { visibility: hidden; }
+.rh-mkth { position: relative; }

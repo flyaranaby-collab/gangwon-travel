@@ -1516,16 +1516,19 @@ function rhMkInside(m){
 // 시장 대표 사진: 시장 이름이 같은 장소 → 300m 안 시장 장소 → 300m 안 볼거리 순으로 사진을 찾는다
 function rhMkNear(m, r){ if (!isFinite(+m.lat) || !+m.lat) return []; const at = { lat:+m.lat, lng:+m.lng };
   return PLACES.filter(p=>p.lat && p.region===m.region).map(p=>({ p, d:kmLine(at, p) })).filter(x=>x.d <= r).sort((a,b)=>a.d-b.d); }
+// 시장 대표 사진: ① 구글 지도에서 그 시장 이름으로 찾은 사진(market_photos.json '<시장id>|@시장') ② 앱 장소 중 그 시장 이름인 곳.
+// 근처 아무 가게 사진은 빌려 쓰지 않는다(다른 곳 사진이 시장 사진처럼 보이지 않게). 없으면 사진 없이 보여 준다.
 function rhMkPhoto(m){
+  rhLoadShopPhotos();
+  const g = RH_MKPH.data && RH_MKPH.data[m.id + "|@시장"];
+  if (g && /^https:\/\/lh3\.googleusercontent\.com\//.test(String(g.url || ""))) return { url:g.url, cr:`사진: ${String(g.by || "Google 지도 사용자")} · Google 지도` };
   const core = m.name.replace(/\(.*?\)/g, "").replace(/전통|민속/g, "").replace(/\s/g, "");
-  const ok = p => { const ph = photoFor(p); return ph && ph.url && !ph.example ? ph.url : null; };
-  const byName = PLACES.find(p=>p.region===m.region && p.name.replace(/\s/g,"").includes(core) && ok(p));
-  if (byName) return ok(byName);
-  const near = rhMkNear(m, 0.3);
-  const x = near.find(({p})=>/시장|장터/.test(p.name) && ok(p)) || near.find(({p})=>p.cat!=="숙소" && ok(p));
-  return x ? ok(x.p) : null;
+  const ok = p => { const ph = photoFor(p); return ph && ph.url && !ph.example ? ph : null; };
+  const byName = PLACES.find(p=>p.region===m.region && /시장|장터|오일장|5일장/.test(p.name) && p.name.replace(/\s/g,"").includes(core) && ok(p));
+  if (byName){ const ph = ok(byName); return { url:ph.url, cr:String(ph.credit || "").replace(/\s*·\s*$/, "") }; }
+  return null;
 }
-const rhMkPhotoHtml = (m, cls) => { const u = rhMkPhoto(m); return u ? `<span class="${cls}">${rhImg(u, m.name)}</span>` : ""; };
+const rhMkPhotoHtml = (m, cls) => { const u = rhMkPhoto(m); return u ? `<span class="${cls}">${rhImg(u.url, m.name)}${u.cr ? `<small class="rh-phcr" data-noi18n>${esc(u.cr)}</small>` : ""}</span>` : ""; };
 const rhShopName = x => String(x||"").replace(/\(.*?\)|\s|본점|중앙시장점/g, "");
 function rhMarketShopPlace(m, shop){
   const name = rhShopName(shop.name);
@@ -1542,6 +1545,7 @@ function rhLoadShopPhotos(){
     RH_MKPH.busy = false; RH_MKPH.data = (d && d.items) || {};
     // 시장·가게 화면이 열려 있으면 사진을 넣어 다시 그린다(스크롤 자리는 그대로)
     const sp = document.getElementById("subPage"), st = history.state || {};
+    if (sp && !sp.hidden && st.gw==="rhsub" && st.kind==="market"){ const y = sp.scrollTop; rhOpenSub("market", true); sp.scrollTop = y; }
     if (sp && !sp.hidden && (st.gw==="rhmk" || st.gw==="rhshop")){ const y = sp.scrollTop;
       const body = document.getElementById("subBody");
       if (st.gw==="rhmk" && st.market) body.innerHTML = `<div class="rh-card rh-insub" data-pos="S3">${rhMarketDetail(st.market)}</div>`;
