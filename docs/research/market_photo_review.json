@@ -1,0 +1,518 @@
+{
+  "checked": "2026-12-02",
+  "counts": {
+    "ok": 101,
+    "weak": 16,
+    "wrong": 10
+  },
+  "items": {
+    "gn-jungang|배니닭강정": {
+      "v": "weak",
+      "why": "회·꼬막 등 타음식 위주"
+    },
+    "gn-jungang|명성 닭강정 본점": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|강릉만복래닭강정": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|중앙닭강정": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|강릉수제어묵고로케": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|월화김치말이삼겹살": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|강릉사임당오징어순대": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|모자호떡": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|놀랄호떡 군만두": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|강릉중화짬뽕빵": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|팡파미유 중앙시장점": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|광덕식당 중앙시장점": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|성남칼국수": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|불개미식당": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|원조소문난무침회": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|칼언니횟집": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|고고횟집": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|대게특별시": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jumunjin|해송횟집": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jumunjin|대영유통": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jumunjin|실비생선구이 본점": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jumunjin|명품건어물": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jumunjin-jonghap|중앙순대집": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jumunjin-jonghap|사랑왕순대집": {
+      "v": "weak",
+      "why": "순대국 없이 반찬만 찍힘"
+    },
+    "gn-jumunjin-jonghap|대동면옥 본점": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jumunjin-jonghap|미가곰치국": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-susan|만석닭강정": {
+      "v": "wrong",
+      "why": "닭강정 아닌 비빔국수"
+    },
+    "sc-susan|중앙닭강정": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-susan|강원도막걸리술빵": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-susan|황부자튀김": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-susan|속초아저씨튀김맛집": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-susan|코끼리만두분식": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-susan|남포동찹쌀씨앗호떡": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-susan|속초붉은대게수산": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-susan|감나무집": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-susan|티각태각": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-daepo|왕대박튀김": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-daepo|팔팔회센타": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-ganseong|고성칡소곰탕": {
+      "v": "weak",
+      "why": "곰탕 없이 반찬만 찍힘"
+    },
+    "sc-ganseong|간성부흥막국수": {
+      "v": "ok",
+      "why": ""
+    },
+    "yy-jeontong|공가네감자옹심이": {
+      "v": "ok",
+      "why": ""
+    },
+    "yy-jeontong|단양면옥": {
+      "v": "ok",
+      "why": ""
+    },
+    "yy-jeontong|장가네칼국수": {
+      "v": "ok",
+      "why": ""
+    },
+    "yy-jeontong|양양토종순대": {
+      "v": "ok",
+      "why": ""
+    },
+    "yy-jeontong|또와김밥": {
+      "v": "ok",
+      "why": ""
+    },
+    "yy-jeontong|송이닭강정": {
+      "v": "ok",
+      "why": ""
+    },
+    "dh-bukpyeong|대성집": {
+      "v": "ok",
+      "why": ""
+    },
+    "dh-bukpyeong|풍년": {
+      "v": "weak",
+      "why": "천장·메뉴판 위주 내부"
+    },
+    "dh-bukpyeong|친구끼리분식": {
+      "v": "ok",
+      "why": ""
+    },
+    "dh-mukho|동남회집": {
+      "v": "ok",
+      "why": ""
+    },
+    "dh-mukho|동북횟집": {
+      "v": "weak",
+      "why": "회 없이 반찬만 찍힘"
+    },
+    "dh-samcheok|이층칼국수": {
+      "v": "ok",
+      "why": ""
+    },
+    "dh-samcheok|부영닭강정": {
+      "v": "ok",
+      "why": ""
+    },
+    "dh-samcheok|신다리": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-bongpyeong|현대막국수": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-bongpyeong|봉평메밀 미가연": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-bongpyeong|오셨뜨래요 메밀여행": {
+      "v": "wrong",
+      "why": "메밀요리 아닌 송어회"
+    },
+    "pc-bongpyeong|월이메밀닭강정": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-bongpyeong|봉메찐빵": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-jinbu|메밀하우스": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-jinbu|국일관": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-jinbu|부일식당": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-olympic|메밀나라": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-olympic|메밀이야기": {
+      "v": "ok",
+      "why": ""
+    },
+    "js-arirang|회동집": {
+      "v": "ok",
+      "why": ""
+    },
+    "js-arirang|대박집": {
+      "v": "ok",
+      "why": ""
+    },
+    "js-arirang|성원식당": {
+      "v": "ok",
+      "why": ""
+    },
+    "yw-seobu|일미닭강정": {
+      "v": "wrong",
+      "why": "닭강정 아닌 올챙이국수"
+    },
+    "yw-seobu|미탄집": {
+      "v": "ok",
+      "why": ""
+    },
+    "yw-seobu|서부순대": {
+      "v": "ok",
+      "why": ""
+    },
+    "cc-pungmul|북산집": {
+      "v": "ok",
+      "why": ""
+    },
+    "cc-pungmul|풍물생고기": {
+      "v": "ok",
+      "why": ""
+    },
+    "cc-pungmul|박가네칼국수": {
+      "v": "weak",
+      "why": "메뉴판만 찍힘"
+    },
+    "cc-pungmul|엄마네집칼국수": {
+      "v": "weak",
+      "why": "메뉴판만 찍힘"
+    },
+    "cc-pungmul|수정족발": {
+      "v": "ok",
+      "why": ""
+    },
+    "cc-pungmul|옛날호떡": {
+      "v": "weak",
+      "why": "호떡 없이 식혜병만 찍힘"
+    },
+    "cc-jungang|팬더하우스": {
+      "v": "ok",
+      "why": ""
+    },
+    "cc-jungang|또또아스낵": {
+      "v": "ok",
+      "why": ""
+    },
+    "cc-jungang|별미당": {
+      "v": "ok",
+      "why": ""
+    },
+    "cc-jungang|낭만국시": {
+      "v": "ok",
+      "why": ""
+    },
+    "cc-jungang|오팔국숫집": {
+      "v": "ok",
+      "why": ""
+    },
+    "wj-jungang|일호집": {
+      "v": "ok",
+      "why": ""
+    },
+    "wj-jungang|고기마루": {
+      "v": "weak",
+      "why": "고기 없이 반찬만 찍힘"
+    },
+    "wj-jungang|소영한우": {
+      "v": "ok",
+      "why": ""
+    },
+    "wj-jungang|어머니손칼국수": {
+      "v": "ok",
+      "why": ""
+    },
+    "wj-jungang|이모네만두": {
+      "v": "weak",
+      "why": "만두 없이 김치·고추만 찍힘"
+    },
+    "wj-jungang|무용담예술상점": {
+      "v": "ok",
+      "why": ""
+    },
+    "wj-jayu|신혼부부": {
+      "v": "ok",
+      "why": ""
+    },
+    "wj-jayu|아무리찾아도찾기힘든집": {
+      "v": "ok",
+      "why": ""
+    },
+    "wj-jayu|똘이떡볶이": {
+      "v": "ok",
+      "why": ""
+    },
+    "wj-jayu|친절떡볶이": {
+      "v": "ok",
+      "why": ""
+    },
+    "wj-jayu|고향칼국수": {
+      "v": "ok",
+      "why": ""
+    },
+    "ij-wontong|수아네식당": {
+      "v": "ok",
+      "why": ""
+    },
+    "ij-inje|삼호숯불갈비": {
+      "v": "ok",
+      "why": ""
+    },
+    "ij-inje|인제닭갈비막국수": {
+      "v": "ok",
+      "why": ""
+    },
+    "ij-inje|인제재래식손두부": {
+      "v": "ok",
+      "why": ""
+    },
+    "ij-inje|인제순대국": {
+      "v": "weak",
+      "why": "순대국 없이 반찬만 찍힘"
+    },
+    "hc-jungang|대운올챙이": {
+      "v": "ok",
+      "why": ""
+    },
+    "hc-jungang|손칼국수": {
+      "v": "weak",
+      "why": "칼국수 없이 깍두기만 찍힘"
+    },
+    "hw-hwacheon|장터국밥": {
+      "v": "ok",
+      "why": ""
+    },
+    "hw-hwacheon|혜지네": {
+      "v": "ok",
+      "why": ""
+    },
+    "hw-hwacheon|화천 교동짬뽕": {
+      "v": "ok",
+      "why": ""
+    },
+    "hw-hwacheon|화천식당": {
+      "v": "weak",
+      "why": "국밥 없이 김치만 찍힘"
+    },
+    "dh-mukho|옥이네분식": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jungang|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jumunjin|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "gn-jumunjin-jonghap|@시장": {
+      "v": "wrong",
+      "why": "다른 시장(어민수산시장) 간판"
+    },
+    "sc-susan|@시장": {
+      "v": "weak",
+      "why": "특정 횟집 간판이 너무 큼"
+    },
+    "sc-daepo|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "sc-ganseong|@시장": {
+      "v": "wrong",
+      "why": "시장 아닌 단일 정육점 간판"
+    },
+    "yy-jeontong|@시장": {
+      "v": "wrong",
+      "why": "시장 아닌 단일 호떡카페"
+    },
+    "dh-bukpyeong|@시장": {
+      "v": "wrong",
+      "why": "시장 아닌 개인 카페 외관"
+    },
+    "dh-samcheok|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-bongpyeong|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-jinbu|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "pc-olympic|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "js-arirang|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "yw-seobu|@시장": {
+      "v": "weak",
+      "why": "특정 닭강정 점포만 찍힘"
+    },
+    "cc-pungmul|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "cc-jungang|@시장": {
+      "v": "wrong",
+      "why": "시장 아닌 명동거리 상점"
+    },
+    "wj-jungang|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "wj-jayu|@시장": {
+      "v": "weak",
+      "why": "하늘 비중 크고 청과간판 위주"
+    },
+    "ij-inje|@시장": {
+      "v": "wrong",
+      "why": "시장 아닌 닭강정 단독 매장"
+    },
+    "hc-jungang|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "hw-hwacheon|@시장": {
+      "v": "ok",
+      "why": ""
+    },
+    "yw-5il|@시장": {
+      "v": "wrong",
+      "why": "시장 아닌 영월역 야경"
+    },
+    "wj-pungmul|@시장": {
+      "v": "ok",
+      "why": ""
+    }
+  }
+}

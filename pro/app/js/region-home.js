@@ -1520,7 +1520,7 @@ function rhMkNear(m, r){ if (!isFinite(+m.lat) || !+m.lat) return []; const at =
 // 근처 아무 가게 사진은 빌려 쓰지 않는다(다른 곳 사진이 시장 사진처럼 보이지 않게). 없으면 사진 없이 보여 준다.
 function rhMkPhoto(m){
   rhLoadShopPhotos();
-  const g = RH_MKPH.data && RH_MKPH.data[m.id + "|@시장"];
+  const g0 = RH_MKPH.data && RH_MKPH.data[m.id + "|@시장"], g = g0 && !g0.blocked ? g0 : null;   // 검수에서 뺀 사진(blocked)은 쓰지 않는다
   if (g && /^https:\/\/lh3\.googleusercontent\.com\//.test(String(g.url || ""))) return { url:g.url, cr:`사진: ${String(g.by || "Google 지도 사용자")} · Google 지도` };
   const core = m.name.replace(/\(.*?\)/g, "").replace(/전통|민속/g, "").replace(/\s/g, "");
   const ok = p => { const ph = photoFor(p); return ph && ph.url && !ph.example ? ph : null; };
@@ -1556,7 +1556,7 @@ function rhShopPhoto(m, shop){
   const p = rhMarketShopPlace(m, shop), ph = p && photoFor(p);
   if (ph && ph.url && !ph.example) return { url:ph.url, cr:String(ph.credit || "").replace(/\s*·\s*$/, "") };
   rhLoadShopPhotos();
-  const g = RH_MKPH.data && RH_MKPH.data[m.id + "|" + shop.name];
+  const g0 = RH_MKPH.data && RH_MKPH.data[m.id + "|" + shop.name], g = g0 && !g0.blocked ? g0 : null;
   return g && /^https:\/\/lh3\.googleusercontent\.com\//.test(String(g.url || "")) ? { url:g.url, cr:`사진: ${String(g.by || "Google 지도 사용자")} · Google 지도` } : null;
 }
 function rhMarketShopDetail(id, index){
