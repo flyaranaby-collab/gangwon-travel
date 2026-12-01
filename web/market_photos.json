@@ -1,7 +1,7 @@
 {
   "ts": "2026-12-01 23:54",
   "src": "Google 지도",
-  "n": 127,
+  "n": 117,
   "items": {
     "gn-jungang|배니닭강정": {
       "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLf6E-Jq-3f8SQOJTL_IS-zQq9PW_FmuTdJ98TehZUKUiJyZhnCPwYNBWg23T_Abxcbxtdbk2v010aagi8dRZ8oYrlSNQlzeCTEcg-JkwDf0XYng_cDML-t3TwDaIy-OFfAhFJg=s4800-w800",
@@ -190,7 +190,9 @@
       "by": "김진호",
       "food": 1.0,
       "gid": "ChIJBwrwGXe82F8RPodaLIFTqsQ",
-      "name": "만석닭강정 중앙시장점"
+      "name": "만석닭강정 중앙시장점",
+      "blocked": true,
+      "why": "검수 제외: 닭강정 아닌 비빔국수"
     },
     "sc-susan|중앙닭강정": {
       "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdOx60bE297fdVWa2nxR4_l9Jt2QROQEwDXEb_VpKdE-9ezudpgVCxUEmt5EVbZNxtoMYEs2hXYaqztiR2hMwgHp9p5rTueYmiPWszBzTL_m4qblC6s09znFc4WUceOWq8CzmBDusk_iTHq=s4800-w800",
@@ -400,7 +402,9 @@
       "by": "김대균",
       "food": 1.0,
       "gid": "ChIJ4bcxGOc2YjURgIY2VTKt3cE",
-      "name": "오셨뜨래요메밀여행"
+      "name": "오셨뜨래요메밀여행",
+      "blocked": true,
+      "why": "검수 제외: 메밀요리 아닌 송어회"
     },
     "pc-bongpyeong|월이메밀닭강정": {
       "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLe9GOhd6GyyjzaiXZbs63TRscajCi8GNPUv3yznGJ7YP2QKoP0aOYGydhg8bboNZGKAJ3tJT185Lg6Jms7L4MCfyhCnq82gozdk5IHVcEKctxpY_Bc73NPaN1vgQG3GFOH-FLSk0Osg-ZEs=s4800-w800",
@@ -477,7 +481,9 @@
       "by": "윤지현",
       "food": 1.0,
       "gid": "ChIJaVPtl8TpYzURt7Ctlk6PJn4",
-      "name": "일미닭강정"
+      "name": "일미닭강정",
+      "blocked": true,
+      "why": "검수 제외: 닭강정 아닌 올챙이국수"
     },
     "yw-seobu|미탄집": {
       "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdqpOTUCuEuh7Tamt9c0kPV44f1AvMyZHrfeNpFFGy1c06dRwPneJ70kS-9K5iqRc4N5OD_RApJBU_zADyt3NgPJUAapqeak1dTNsVtlWfHwqpXMQ9xYDTd7cqst3HBD0nIsUkomFYPmeN9=s4800-w800",
@@ -750,7 +756,9 @@
       "by": "Moon Koon",
       "food": null,
       "gid": "ChIJz6Wmby3jYTURMVVsFt6dTpQ",
-      "name": "주문진 종합시장"
+      "name": "주문진 종합시장",
+      "blocked": true,
+      "why": "검수 제외: 다른 시장(어민수산시장) 간판"
     },
     "sc-susan|@시장": {
       "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcYNxKL9jIFyVR1BsGUG7ksVKsYKQm7fLkN6v5gP5NU1xbdYPvTAX2oM3NA74hEXv_v8IAlhdq65WtZN-eC-VBT4zm_VoCm-lemEOdB1sQwW6jeU3kyU8ZH2fOXeiiQUEiw1qz4lg=s4800-w800",
@@ -771,21 +779,27 @@
       "by": "강병모",
       "food": null,
       "gid": "ChIJG39cnn3t2F8RxYf9g6AJbbs",
-      "name": "고성간성전통시장"
+      "name": "고성간성전통시장",
+      "blocked": true,
+      "why": "검수 제외: 시장 아닌 단일 정육점 간판"
     },
     "yy-jeontong|@시장": {
       "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLdfYlJb6lqEZ3fh4rFOfqvJFRR8UxfPpsiEXxfkBdAHsb2_xPzGTnKV2chLbHenkD5ceMLDlQcnPd2Nb69sZuJOUAfyl6sFhmEkzqaIyHmPpzzqOoYYrNDKIeetLK9nk6tlEHA=s4800-w800",
       "by": "JEEBOK지복",
       "food": null,
       "gid": "ChIJVVPjcsqu2F8RtKWjj1Roxy4",
-      "name": "양양전통시장"
+      "name": "양양전통시장",
+      "blocked": true,
+      "why": "검수 제외: 시장 아닌 단일 호떡카페"
     },
     "dh-bukpyeong|@시장": {
       "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLegY8b0FncETfg35mbDK33xOR2im3-p6G6PsewCWpWjNs4HmXOX0HUFedNEK-n6vTIY5sUWAfSyHzd5z0aObdRDHHDx2brdDOscNpvufcZSCTW2RVc5gb1snlhASNwSUIA2OkOY=s4800-w800",
       "by": "Geunoh Ryu",
       "food": null,
       "gid": "ChIJT0ZoJQq5YTURlgRw849TM8Q",
-      "name": "북평5일장(Bukpyeong Folk Market)"
+      "name": "북평5일장(Bukpyeong Folk Market)",
+      "blocked": true,
+      "why": "검수 제외: 시장 아닌 개인 카페 외관"
     },
     "dh-samcheok|@시장": {
       "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLeF4rNT3sXwmSJ9gFaLR-D_7HFsTX_QAoAnWf8wUgKoJ09lgydAXHFxBV-XDQCyq8H_A-9NDJocxuwEBMJqGLmvGY0kn1n6Xhyuhl9mPBS7DGSe0cBDbL7gB8ZKtb6LaKZ18NXmgA=s4800-w800",
@@ -841,7 +855,9 @@
       "by": "謝佩君",
       "food": null,
       "gid": "ChIJ2wGui9flYjURgHXgk50rsek",
-      "name": "춘천중앙시장"
+      "name": "춘천중앙시장",
+      "blocked": true,
+      "why": "검수 제외: 시장 아닌 명동거리 상점"
     },
     "wj-jungang|@시장": {
       "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLctlYzNtbzreLa1LuGGNJDW5R-_yAA8ge_GzS3EuGP-Iot3ScEvEdVOXSxdKISLa6J0u7oQ_3w8mU1GmvU5RttSu46av-W8jN4G861h4v6rSu1SRlLDWiNl97ZzJYOqnHf6vr1fCg=s4800-w800",
@@ -862,7 +878,9 @@
       "by": "Matthew",
       "food": null,
       "gid": "ChIJT2wW6lRwYjURDvpS_yfiOaM",
-      "name": "인제전통시장"
+      "name": "인제전통시장",
+      "blocked": true,
+      "why": "검수 제외: 시장 아닌 닭강정 단독 매장"
     },
     "hc-jungang|@시장": {
       "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcVh6vqIQ7RhUVD4wNfEgnky-Me3RZPUWa-d9xVHgBsR0WfAEOF0NY3xP3zudtU84l1abcoKTJUAvZKD1MJG45mfxsWSiha2rxWYQ6n1elBxxduzES5Yii39s7hoDuV9duBL6Cu=s4800-w800",
@@ -883,7 +901,9 @@
       "by": "룬룬",
       "food": null,
       "gid": "ChIJE0OZNKrCYzUR21UTuPk7Q7g",
-      "name": "영월"
+      "name": "영월",
+      "blocked": true,
+      "why": "검수 제외: 시장 아닌 영월역 야경"
     },
     "wj-pungmul|@시장": {
       "url": "https://lh3.googleusercontent.com/grass-cs/AABkmLcwZQpX5KtdGDbWvinrlUcS9Abm_5nXXJgw8UH3t6XIqebqmP40m6C3OgOXi9dnzaamW6RsLoqpY_h3EBf9fzDFYbbl-RUfha3ezr8L1OoOpqmsQ_rmAtqBoj30z_cbajrqdQ2r=s4800-w800",

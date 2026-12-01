@@ -187,7 +187,8 @@ def main():
     items = json.loads(args.out.read_text(encoding="utf-8"))["items"] if args.out.exists() else {}
     markets = {market.strip() for market in args.only.split(",") if market.strip()}
     selected = [shop for shop in shops if not markets or shop["market"] in markets]
-    targets = [shop for shop in selected if args.refresh or shop["key"] not in items]
+    # 검수에서 뺀 사진(blocked)은 --refresh 때도 다시 찾지 않는다(같은 엉뚱한 사진이 다시 붙지 않게)
+    targets = [shop for shop in selected if (args.refresh or shop["key"] not in items) and not (items.get(shop["key"]) or {}).get("blocked")]
     if args.limit:
         targets = targets[:args.limit]
 
