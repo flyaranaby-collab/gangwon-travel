@@ -31,7 +31,7 @@ function llGet(name){
   if (LL_DATA[name] !== undefined) return Promise.resolve(LL_DATA[name]);
   if (LL_BUSY[name]) return LL_BUSY[name];
   return LL_BUSY[name] = fetch(GH.raw + name + "?t=" + Math.floor(Date.now()/36e5), { cache:"no-store" })
-    .then(r=>r.ok ? r.json() : null).catch(()=>null).then(d=>{ LL_DATA[name] = d; delete LL_BUSY[name]; return d; });
+    .then(r=>r.ok ? r.json() : null).catch(()=>null).then(d=>{ if (d) LL_DATA[name] = d; delete LL_BUSY[name]; return d; });   // 실패는 기억하지 않아 다음에 다시 시도한다
 }
 // 지금 지역(강원 전체면 내 위치에서 가장 가까운 지역)
 function llRegion(pos){
@@ -63,7 +63,8 @@ async function lpRender(){
     <div class="ll-cats">${LP_CATS.map(c=>`<button type="button" class="chipbtn" data-lpcat="${esc(c)}" aria-pressed="${c===LP.cat}">${esc(c)}</button>`).join("")}</div>`;
   if (!LP.pos){ box.innerHTML = head + `<p class="meta">위치를 찾는 중이에요…</p>`; return; }
   box.innerHTML = head + `<p class="meta">자료를 받는 중…</p>`;
-  const R = await lpRows(); if (!document.getElementById("lpBox")) return;
+  if (!LP.pos) return;
+  const R = await lpRows(); if (!document.getElementById("lpBox") || !LP.pos) return;   // 화면을 닫았거나 다시 여는 중이면 그리지 않는다
   if (R.err){ box.innerHTML = head + `<p class="errline">자료를 아직 받지 못했어요. 잠시 뒤 다시 열어 주세요.</p>`; return; }
   box.innerHTML = head + (R.L.length ? `<p class="meta"><span data-noi18n>${R.L.length}</span>${LANG==="ko" ? "곳" : ""} · <span>가까운 순</span></p><div class="medlist">${R.L.slice(0, 60).map(({x,d})=>`<div class="medrow">
       <div class="medtop"><b data-noi18n>${esc(x[0])}</b><span class="medst unk">${esc(x[1])} · ${medKm(d)}</span></div>
@@ -114,8 +115,7 @@ function openGood(){
 // ───────── ♿ 무장애(대여) — 여행 정보 안 ─────────
 function accHtml(){
   const d = LL_DATA["access.json"];
-  if (d === undefined){ llGet("access.json").then(()=>{ if (typeof rhLiveRefresh==="function") rhLiveRefresh(); }); return ""; }
-  if (!d) return "";
+  if (d === undefined){ if (!LL_BUSY["access.json"]) llGet("access.json").then(x=>{ if (x && typeof rhLiveRefresh==="function") rhLiveRefresh(); }); return ""; }
   const reg = state.region, rent = s => /대여/.test(String(s || ""));
   const L = Object.values(d.items || {}).filter(x=>(reg==="all" || x[1]===reg) && x[5] && (rent(x[5].wheelchair) || rent(x[5].stroller)));
   if (!L.length) return "";
