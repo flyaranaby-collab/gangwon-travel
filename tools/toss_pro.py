@@ -35,7 +35,8 @@ def patch(path, pairs):
     s = p.read_text(encoding="utf-8")
     for old, new, need in pairs:
         if isinstance(old, re.Pattern):
-            s, n = old.subn(new, s, count=1)
+            # 바꿀 글을 그대로 넣는다(문자열로 주면 '\n' 이 진짜 줄바꿈이 되어 토스 공유 스크립트가 깨진다)
+            s, n = old.subn(lambda _m, _new=new: _new, s, count=1)
         else:
             n = s.count(old)
             s = s.replace(old, new, 1)
