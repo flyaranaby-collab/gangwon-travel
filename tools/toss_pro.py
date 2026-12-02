@@ -5,14 +5,14 @@
 - 카카오 지도 바깥 스크립트 불러오지 않기(약도로 표시, 장소 검색은 '지도 앱에서 찾기'로)
 - 위치는 토스 위치 기능, 앱을 열자마자 위치 권한을 묻지 않기(이미 허용한 경우만 자동)
 - 공유는 토스 공유 링크(intoss://), 외부 링크는 토스 방식으로 열기(glue-pro.js)
-- 광고 자리 2곳(홈 목록 아래, 상세 화면 아래)
+- 광고 없음(2026-12-02 토스에 올린 v2 부터)
+- 오른쪽에 떠 있는 세로 빠른 메뉴(정보·주변·병원)는 홈 본문 안 칩 줄로(토스 검수: 항목을 가리지 않게)
 사용: python3 tools/toss_pro.py <pro/app 폴더> <출력 폴더(dist)> <glue-pro.js>
 """
 import re, sys, time, shutil, pathlib
 
 src, dst, glue = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])
 APP_NAME = "gangwon-note"             # 앱인토스 콘솔에 등록한 앱 이름과 같아야 해요(toss/apps-in-toss.config.ts 의 appName)
-AD_BANNER = "ait-ad-test-banner-id"   # ← 콘솔에서 받은 배너 광고 그룹 ID로 바꾸면 실제 광고가 나와요
 fails = []
 
 # 1) 복사(자동 업데이트 목록·시험 파일 제외). ait-bridge.js 는 build-pro.mjs 가 먼저 만들어 두므로 지우지 않는다.
@@ -65,7 +65,7 @@ patch("js/main.js", [
 
 # 4) index.html: 밝은 화면·확대 막기·바깥 글꼴 빼기·토스 기능 연결·광고 자리·연결 코드
 VER = time.strftime("%Y%m%d%H%M%S")
-pre = ('<script>window.TOSS_BUILD=true;window.TOSS_VER="' + VER + '";window.TOSS_AD_BANNER="' + AD_BANNER + '";'
+pre = ('<script>window.TOSS_BUILD=true;window.TOSS_VER="' + VER + '";'
        'document.documentElement.setAttribute("data-theme","light");</script>\n'
        '<script src="./ait-bridge.js"></script>\n'
        '<script>(function(){var A=window.AIT;if(!A)return;'
@@ -73,7 +73,21 @@ pre = ('<script>window.TOSS_BUILD=true;window.TOSS_VER="' + VER + '";window.TOSS
        'window.AIT_POS_OK=function(){try{return A.Device.getLocation.getPermission().then(function(p){return p==="allowed";}).catch(function(){return false;});}catch(e){return Promise.resolve(false);}};'
        'window.AIT_SHARE=function(id){var p=(typeof byId==="function"&&byId(id))||{};return A.Share.createLink({path:"intoss://' + APP_NAME + '?place="+encodeURIComponent(id)}).then(function(link){return A.Share.sendMessage({message:"강원, do! · "+(p.name||"")+"\\n"+link});}).catch(function(){});};'
        '})();</script>\n'
-       '<style>#apkEntry,[data-apkops],[data-tab="ops"],#tab-ops{display:none!important}.tossad{width:100%;margin:24px 0 8px}.tossad.empty{display:none}</style>\n')
+       # 화면 정리(2026-12-02 토스에 올린 v2 와 같음): 운영자 메뉴·자체 뒤로 가기·로고 숨김, 상단 바는 고정하지 않음(토스 상단 바와 겹치지 않게)
+       '<style>#apkEntry,[data-apkops],[data-tab="ops"],#tab-ops{display:none!important}#subBack,.pagebar .pbhome,.nu-logo,.rh-pick-top .rh-kick,.rh-pick-top .rh-x{display:none!important}.nu-top{position:static!important;background:transparent!important;border-bottom:0!important;backdrop-filter:none!important;padding:10px 16px 4px!important}body.compact .pagebar{position:static!important;background:transparent!important;border-bottom:0!important;backdrop-filter:none!important;padding:14px 16px 2px!important}body.compact .pagebar b{font-size:20px;font-weight:800}.subbar{position:static!important;background:transparent!important;border-bottom:0!important;backdrop-filter:none!important;padding:14px 16px 2px!important;max-width:960px;margin:0 auto}.subbar b{font-size:20px;font-weight:800}.rh-pick-in{padding-top:14px!important}.rh-pick-top{justify-content:flex-end}'
+       # 토스 검수(2026-12): 오른쪽 가장자리에 떠 있는 세로 빠른 메뉴(정보·주변·병원)가 카테고리·추천 카드와 찜 버튼을 가린다 →
+       # 떠 있지 않게 홈의 날씨 아래·테마 위에 가로 한 줄 칩으로 바꾼다(옆으로 밀어 보기). 옮기는 일은 glue-pro.js 가 한다.
+       '#sideDock{position:static!important;transform:none!important;top:auto!important;bottom:auto!important;right:auto!important;display:block!important;margin:2px 0 10px;touch-action:auto;z-index:auto}'
+       '#sideDock[hidden]{display:none!important}'
+       '#sideDock .sdhandle{display:none!important}'
+       '#sideDock .sdpanel{min-width:0;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;border:0;border-radius:0;box-shadow:none;background:transparent;padding:2px 0 6px}'
+       '#sideDock .sdpanel::-webkit-scrollbar{display:none}'
+       '#sideDock .sdpanel b{flex:0 0 auto;font-size:13px;white-space:nowrap}'
+       '#sideDock .sdpanel .sdrow{display:flex;gap:5px;flex:0 0 auto}'
+       '#sideDock .sdpanel .chipbtn{flex:0 0 auto;padding:6px 10px;white-space:nowrap}'
+       '</style>\n'
+       # 새 화면 준비 표시(nu-ready)가 늦어도 3초 뒤에는 본문을 보여 준다(빈 화면 방지, v2 와 같음)
+       '<script>setTimeout(function(){document.body.classList.add("nu-ready")},3000)</script>\n')
 patch("index.html", [
     (re.compile(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">'), '', False),
     (re.compile(r'<link rel="preconnect" href="https://fonts\.gstatic\.com" crossorigin>'), '', False),
@@ -81,8 +95,6 @@ patch("index.html", [
     (re.compile(r'<html lang="ko">'), '<html lang="ko" data-theme="light">', True),
     (re.compile(r'<meta name="viewport" content="[^"]*">'), '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="color-scheme" content="light">', True),
     (re.compile(r'<body class="nu">'), '<body class="nu">\n' + pre, True),
-    ('  <section class="panel" id="tab-more" hidden></section>', '  <section class="panel" id="tab-more" hidden></section>\n  <div class="tossad" id="tossAdMain" aria-label="광고"></div>', True),
-    ('<div class="subbody inner" id="subBody"></div>', '<div class="subbody inner" id="subBody"></div>\n  <div class="tossad" id="tossAdSub" aria-label="광고"></div>', True),
     ('</body></html>', '<script src="./glue-pro.js"></script>\n</body></html>', True),
 ])
 shutil.copy2(glue, dst / "glue-pro.js")
@@ -96,4 +108,4 @@ if fails:
     print("바꾸지 못한 곳:", *fails, sep="\n  ")
     sys.exit(1)
 size = sum(f.stat().st_size for f in dst.rglob("*") if f.is_file())
-print(f"토스판(Pro) 저장: {dst} · 파일 {sum(1 for f in dst.rglob('*') if f.is_file())}개 · {size/1048576:.1f}MB · 버전 {VER} · 광고 ID {AD_BANNER}")
+print(f"토스판(Pro) 저장: {dst} · 파일 {sum(1 for f in dst.rglob('*') if f.is_file())}개 · {size/1048576:.1f}MB · 버전 {VER}")
