@@ -75,6 +75,15 @@ css = ('<style>\n'
        '.tossad{width:100%;margin:24px 0 8px}\n'
        '.tossad.empty{display:none}\n'
        '#apkEntry,[data-apkops],[data-tab="ops"],#tab-ops{display:none!important}\n'
+       # 토스 검수(2026-12): 오른쪽 가장자리에 붙은 세로 빠른 메뉴(주변·병원)가 카테고리·추천 항목을 가린다 →
+       # 화면에 떠 있지 않게 본문 안(가볼 곳 맨 위) 칩 줄로 바꾼다. 옮기는 일은 glue.js 가 한다.
+       '#sideDock{position:static!important;transform:none!important;top:auto!important;display:block!important;margin:0;touch-action:auto}\n'
+       '#sideDock[hidden]{display:none!important}\n'
+       '#sideDock .sdhandle{display:none!important}\n'
+       '#sideDock .sdpanel{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid var(--line,rgba(0,0,0,.1));border-radius:14px;box-shadow:none;padding:8px 10px}\n'
+       '#sideDock .sdpanel b{flex:0 0 auto;margin-right:2px}\n'
+       '#sideDock .sdpanel .sdrow{display:flex;gap:5px}\n'
+       '#sideDock .sdpanel .chipbtn{flex:0 0 auto;padding:6px 10px}\n'
        '</style>\n')
 head = ('<!doctype html><html lang="ko" data-theme="light"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
