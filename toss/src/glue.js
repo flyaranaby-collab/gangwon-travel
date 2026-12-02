@@ -4,6 +4,17 @@
 (function () {
   var A = window.AIT;
   document.documentElement.setAttribute("data-theme", "light");
+
+  // ── 오른쪽 세로 빠른 메뉴(주변·병원·화장실)를 본문 안으로: 떠 있는 메뉴가 카테고리·추천 항목을 가리지 않게(토스 검수)
+  //    가볼 곳 화면 맨 위에만 보이고 다른 탭에서는 숨긴다. 토스 기능이 없는 일반 브라우저에서도 똑같이 동작한다.
+  (function () {
+    var dock = document.getElementById("sideDock"), places = document.getElementById("tab-places");
+    if (!dock || !places || !places.parentNode) return;
+    places.parentNode.insertBefore(dock, places);
+    var sync = function () { dock.hidden = places.hidden; };
+    sync();
+    try { new MutationObserver(sync).observe(places, { attributes: true, attributeFilter: ["hidden"] }); } catch (_) {}
+  })();
   if (!A) return; // 일반 브라우저(검사용)에서는 토스 기능 없이 그대로 동작
 
   // ── 뒤로 가기: 수첩이 쌓은 방문 기록이 있으면 한 단계 뒤로, 없으면 미니앱 종료
