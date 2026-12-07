@@ -674,19 +674,29 @@ document.addEventListener("click", e=>{
     if (NU.kmap && window.kakao){ NU.kmap.setCenter(new kakao.maps.LatLng(p.lat, p.lng)); NU.kmap.setLevel(5); } nuDrawMap(); })(); return; }
 });
 
-// ───────── 장소 상세: 사진 바로 아래 평점 줄(D5) — Google 별점·리뷰 수 + Google/네이버 리뷰 바로가기 ─────────
+// ───────── 장소 상세: 사진 바로 아래 '자세히 보기'(D5) — 네이버 가게 페이지(메뉴·주소·영업시간·리뷰) ─────────
+// 네이버 플레이스 번호(data/naver_place.json, tools/naver_place_ids.py 가 이름·좌표를 맞춰 미리 찾아 둠): { ids:{ 앱id: 네이버번호 } }
+// 번호가 있으면 가게 페이지를 바로, 없으면 네이버 모바일 검색(맨 위 가게 정보 카드)을 연다. 운영자가 OWNER.nplace 로 번호를 고칠 수 있다.
+let NU_NPLACE = {};
+(async ()=>{ try { const r = await fetch("data/naver_place.json", { cache:"no-cache" }); if (r.ok) NU_NPLACE = (await r.json()).ids || {}; } catch(_) {} })();
+function nuNaverPlaceUrl(p, q){
+  const own = typeof OWNER==="object" && OWNER.nplace && OWNER.nplace[p.id];
+  const nid = String(own || NU_NPLACE[p.id] || "");
+  return /^\d{5,12}$/.test(nid) ? "https://m.place.naver.com/place/" + nid + "/home"
+    : "https://m.search.naver.com/search.naver?query=" + encodeURIComponent(q);
+}
 if (typeof detailHtml==="function"){
   const _nuDetail = detailHtml;
   detailHtml = function(k, id){
     const d = _nuDetail(k, id); if (k!=="p" || !d || !d.html) return d;
     const p = byId(id); if (!p) return d;
-    // 2026-12-08 사용자 요청: 구글 평점·리뷰 줄 대신 '자세히 보기' 하나 → 네이버 지도에서 이 장소를 찾아 장소 페이지(영업시간·메뉴·리뷰)를 연다.
-    // 지역+이름(장소별 검색어 DEALMAP.q 가 있으면 그것)으로 찾으면 대개 한 곳만 나와 그 장소 페이지가 바로 열린다(예: '강릉 최일순 짬뽕순두부').
+    // 2026-12-08 사용자 요청: 구글 평점·리뷰 줄 대신 '자세히 보기' 하나 → 지도 말고 네이버 가게 페이지(메뉴·주소가 나오는 화면)를 연다.
+    // 예: 최일순 짬뽕순두부 → m.place.naver.com/place/1161455816/home. 검색어는 DEALMAP.q 또는 '지역 이름'.
     // 운영자가 네이버 플레이스에서 확인해 넣은 네이버 평점(OWNER.nrate)이 있으면 그것만 옆에 보여 준다.
     const nv = nuNaverRating(p), reg = REG[p.region] ? REG[p.region].name.split("·")[0] : "";
     const dq = typeof DEALMAP!=="undefined" && DEALMAP[p.id] && DEALMAP[p.id].q;
     const q = dq || ((reg && !String(p.name).includes(reg) ? reg + " " : "") + String(p.name).split(" · ")[0]);
-    const naver = safeUrl("https://map.naver.com/p/search/" + encodeURIComponent(q), "");
+    const naver = safeUrl(nuNaverPlaceUrl(p, q), "");
     const big = r => `<span class="nu-rate big nv" data-noi18n><i aria-hidden="true">★</i><b>${nuStars(r[0], r[3])}</b><small>${r[1] ? `(${r[1].toLocaleString("en-US")})` : ""}</small><em>N 네이버</em></span>`;
     const bar = `<div class="nu-drate" data-pos="D5">
       <span class="nu-drs">${nv && nv[3]==="네이버" ? big(nv) + (nv[4] ? `<small class="nu-rdate" data-noi18n>${esc(nv[4])}</small>` : "") : ""}</span>
