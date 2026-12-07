@@ -4504,7 +4504,7 @@ function weatherAltHtml(p){
 function linksFor(p){
   const D = DEALMAP[p.id] || {}, base = D.q || (REG[p.region].q + " " + p.name.split(" · ")[0]), out = [];
   if (D.paid) affLinks("ticket", base, p.id, "place_detail").forEach(l=>out.push({ label:l.label + " 예매", href:l.href, primary:l.primary, aff:l.aff, badge:l.badge }));
-  if (p.gid) out.push({ label:"구글 평점·영업시간", href:"https://www.google.com/maps/place/?q=place_id:" + encodeURIComponent(p.gid) });
+  // 2026-12-08: 예전 '구글 평점·영업시간' 링크는 뺐다. 대신 상세 화면 사진 아래 '자세히 보기'(new-ui.js D5)가 네이버 장소 페이지를 연다.
   if (D.site) out.push({ label:"공식 홈페이지", href:D.site });
   if (D.deal) out.push({ label:"할인 정보", href:naver(base+" 할인") });
   out.push({ label:"후기·꿀팁", href:naverBlog(base+" 꿀팁") });

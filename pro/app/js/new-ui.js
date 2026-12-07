@@ -680,16 +680,17 @@ if (typeof detailHtml==="function"){
   detailHtml = function(k, id){
     const d = _nuDetail(k, id); if (k!=="p" || !d || !d.html) return d;
     const p = byId(id); if (!p) return d;
-    const nv = nuNaverRating(p), gg = nuGoogleRating(p), reg = REG[p.region] ? REG[p.region].name.split("·")[0] : "";
-    const q = (reg && !String(p.name).includes(reg) ? reg + " " : "") + p.name;
+    // 2026-12-08 사용자 요청: 구글 평점·리뷰 줄 대신 '자세히 보기' 하나 → 네이버 지도에서 이 장소를 찾아 장소 페이지(영업시간·메뉴·리뷰)를 연다.
+    // 지역+이름(장소별 검색어 DEALMAP.q 가 있으면 그것)으로 찾으면 대개 한 곳만 나와 그 장소 페이지가 바로 열린다(예: '강릉 최일순 짬뽕순두부').
+    // 운영자가 네이버 플레이스에서 확인해 넣은 네이버 평점(OWNER.nrate)이 있으면 그것만 옆에 보여 준다.
+    const nv = nuNaverRating(p), reg = REG[p.region] ? REG[p.region].name.split("·")[0] : "";
+    const dq = typeof DEALMAP!=="undefined" && DEALMAP[p.id] && DEALMAP[p.id].q;
+    const q = dq || ((reg && !String(p.name).includes(reg) ? reg + " " : "") + String(p.name).split(" · ")[0]);
     const naver = safeUrl("https://map.naver.com/p/search/" + encodeURIComponent(q), "");
-    const goog = safeUrl(gg && gg[2] ? gg[2] : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q), "");
-    const big = r => `<span class="nu-rate big${r[3]==="네이버" ? " nv" : ""}" data-noi18n><i aria-hidden="true">★</i><b>${nuStars(r[0], r[3])}</b><small>${r[1] ? `(${r[1].toLocaleString("en-US")})` : ""}</small><em>${r[3]==="네이버" ? "N 네이버" : "Google"}</em></span>`;
-    // 네이버 평점이 있으면 크게, Google 은 옆에 작게. 네이버가 없으면 Google 을 크게
+    const big = r => `<span class="nu-rate big nv" data-noi18n><i aria-hidden="true">★</i><b>${nuStars(r[0], r[3])}</b><small>${r[1] ? `(${r[1].toLocaleString("en-US")})` : ""}</small><em>N 네이버</em></span>`;
     const bar = `<div class="nu-drate" data-pos="D5">
-      <span class="nu-drs">${nv ? big(nv) + (gg ? `<span class="nu-rate sub" data-noi18n>Google ${gg[0].toFixed(1)}</span>` : "") : gg ? big(gg) : `<span class="nu-rate none">평점 정보 없음</span>`}
-        ${nv && nv[4] ? `<small class="nu-rdate" data-noi18n>${esc(nv[4])}</small>` : ""}</span>
-      <span class="nu-dlinks">${goog ? `<a href="${esc(goog)}" target="_blank" rel="noopener">Google 리뷰</a>` : ""}${naver ? `<a class="nv" href="${esc(naver)}" target="_blank" rel="noopener">N 네이버 리뷰 보기</a>` : ""}</span></div>`;
+      <span class="nu-drs">${nv && nv[3]==="네이버" ? big(nv) + (nv[4] ? `<small class="nu-rdate" data-noi18n>${esc(nv[4])}</small>` : "") : ""}</span>
+      <span class="nu-dlinks">${naver ? `<a class="nv" href="${esc(naver)}" target="_blank" rel="noopener">자세히 보기<span aria-hidden="true"> ›</span></a>` : ""}</span></div>`;
     const html = d.html.startsWith('<div class="dphoto">') ? d.html.replace(/^(<div class="dphoto">[\s\S]*?<\/div>)/, "$1" + bar) : bar + d.html;
     return { ...d, html };
   };
@@ -699,13 +700,8 @@ if (typeof detailHtml==="function"){
 // 지역을 새로 고르면 홈 테마·지도 범위를 처음부터
 const _nuRhEnter = rhEnter;
 rhEnter = function(id){ Object.assign(NU, { theme:"all", indoor:false, n:nuPage(), fsub:"전체", ftime:"", sel:null, kregion:null, mapKind:"all", sheetOpen:false }); try { sessionStorage.removeItem("gw_nu_theme"); } catch(_) {} _nuRhEnter(id); };
-// 앱을 새로 켤 때마다 첫 화면에서 지역을 고른다(지난번 지역이 미리 골라져 있어 '다음'만 누르면 된다)
-try {
-  if (!sessionStorage.getItem("gw_nu_pick")){
-    sessionStorage.setItem("gw_nu_pick", "1");
-    if (rhPicked() && !/^#d-p-/.test(location.hash)) rhOpenPick(false);
-  }
-} catch(_) {}
+// 지역 고르기 첫 화면은 처음 한 번만(2026-12-08 사용자 요청). 다시 켜면 마지막으로 고른 지역 홈으로 바로 시작한다.
+// 아직 한 번도 고르지 않았으면 region-home.js rhTop() 이 고르기 화면을 연다. 바꾸고 싶으면 홈의 '📍 지역 변경'.
 
 // 뒤에 읽는 기능 파일(버스·여행 정보·생활 정보)이 각자 render() 하지 않고 다음 화면 한 번에 묶어 그리게 한다(앱 켤 때 속도)
 let GW_RS = 0;

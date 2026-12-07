@@ -264,6 +264,10 @@ html:not([lang="ko"]) .nu-lht b + span { margin-left: .3em; }
 .nu-dlinks { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .nu-dlinks a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line, #e6ebf2); color: inherit; font-size: 13px; font-weight: 700; text-decoration: none; }
 .nu-dlinks a.nv { background: #03c75a; border-color: #03c75a; color: #fff; }
+/* 2026-12-08: 네이버 평점이 없으면 평점 칸을 숨기고 '자세히 보기'(네이버 장소 페이지)를 줄 전체 너비 단추로 */
+.nu-drs:empty { display: none; }
+.nu-drs:empty + .nu-dlinks { flex: 1; }
+.nu-drs:empty + .nu-dlinks a { flex: 1; justify-content: center; min-height: 44px; font-size: 15px; }
 .nu-rate.st { margin-top: 4px; font-size: 14px; }
 /* ── 더보기: 관리자 입구(R3) · 새 화면에서 쓰지 않는 '상단 배치 편집' 숨김 ── */
 .nu-admin { width: 100%; margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; border: 1px dashed var(--nu-line); background: var(--nu-card); color: var(--nu-ink); font: inherit; text-align: left; cursor: pointer; }
