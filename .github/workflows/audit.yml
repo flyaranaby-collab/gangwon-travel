@@ -39,7 +39,7 @@ jobs:
           if [ -z "$GOOGLE_PLACES_KEY" ]; then echo "::error::GOOGLE_PLACES_KEY가 없습니다"; exit 1; fi
           FORCE=""
           if [ "${{ github.event.inputs.force }}" = "true" ]; then FORCE="--force"; fi
-          python3 tools/place_audit.py --key "$GOOGLE_PLACES_KEY" --src /tmp/main.js --kto web/kto.json --owner web/owner.json --out web/audit.json --max-requests 250 $FORCE
+          python3 tools/place_audit.py --key "$GOOGLE_PLACES_KEY" --src /tmp/main.js --kto web/kto.json --owner web/owner.json --out web/audit.json --max-requests 250 --region gangneung $FORCE
       - name: 변경 내용 저장
         run: |
           git config user.name "gangwon-bot"

@@ -220,6 +220,7 @@ def main():
     parser.add_argument("--key", required=True); parser.add_argument("--src", required=True)
     parser.add_argument("--kto", default="web/kto.json"); parser.add_argument("--owner", default="web/owner.json")
     parser.add_argument("--out", required=True); parser.add_argument("--max-requests", type=int, default=400)
+    parser.add_argument("--region", default="", help="이 지역만 점검한다(예: gangneung). 다른 지역 결과는 그대로 둔다")
     parser.add_argument("--force", action="store_true"); parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -233,6 +234,9 @@ def main():
     owner = json.loads(pathlib.Path(args.owner).read_text(encoding="utf-8")) if pathlib.Path(args.owner).exists() else {}
     hidden_deleted = ids(owner.get("hidden")) | ids(owner.get("deleted"))
     rows = [row for row in rows if row["id"] not in hidden_deleted]
+    all_rows = rows
+    if args.region:
+        rows = [row for row in rows if (row["region"] or "gangneung") == args.region]   # region 을 안 적은 장소는 앱에서 강릉
     now = int(time.time() * 1000)
     checked = dict(previous.get("checked", {}))
     targets = [row for row in rows if args.force or now - int(checked.get(row["id"], 0)) >= DAY_MS]
@@ -272,7 +276,7 @@ def main():
         address = place.get("formattedAddress", "")
         if not row.get("addr") and "강원" in address:
             fill_addr[row["id"]] = re.sub(r"^대한민국\s+", "", address)
-    live_ids = {row["id"] for row in rows}
+    live_ids = {row["id"] for row in all_rows}
     data = {"rev": now, "src": "Google Places", "checked": checked,
             "closed": merge_entries(previous.get("closed", []), closed_updates, operational, live_ids),
             "review": merge_entries(previous.get("review", []), review_updates, operational, live_ids, 300),

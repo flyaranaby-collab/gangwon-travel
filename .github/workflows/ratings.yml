@@ -37,7 +37,7 @@ jobs:
           if [ -z "$GOOGLE_PLACES_KEY" ]; then echo "::error::GOOGLE_PLACES_KEY가 없습니다"; exit 1; fi
           FORCE=""
           if [ "${{ github.event.inputs.force }}" = "true" ]; then FORCE="--force"; fi
-          python3 tools/ratings_sync.py --key "$GOOGLE_PLACES_KEY" --src /tmp/main.js --out web/ratings.json --max-requests 1600 $FORCE
+          python3 tools/ratings_sync.py --key "$GOOGLE_PLACES_KEY" --src /tmp/main.js --out web/ratings.json --max-requests 700 --region gangneung $FORCE
       - name: 변경 내용 저장
         run: |
           git config user.name "gangwon-bot"

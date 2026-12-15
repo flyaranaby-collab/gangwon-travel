@@ -116,6 +116,7 @@ def same_name(k, disp):
     return False
 
 
+KEPT = {"items": [], "stays": [], "missed": []}   # --city 로 좁혔을 때 손대지 않는 다른 시·군 자료
 MISSED = {"names": []}   # 못 찾은 직접 고른 곳: 새로 받기(refresh) 때는 다시 검색하지 않고, 한 달에 한 번 전체 검색 때만 다시 찾아본다
 DETAIL_MASK = "id,location,businessStatus,photos"   # 위치·영업 여부·사진 목록만(평점 등은 받지 않음 → 가벼운 요금 등급)
 
@@ -173,6 +174,7 @@ def main():
     ap.add_argument("--mode", choices=["full", "refresh"], default="refresh", help="full: 새 장소까지 다시 검색(한 달에 한 번) / refresh: 아는 곳만 번호로 새로 받기")
     ap.add_argument("--stays", action="store_true", help="숙소는 items와 분리한 stays 배열에 수집")
     ap.add_argument("--max-requests", type=int, default=600, help="full 모드 Text Search 요청 상한(기본 600)")
+    ap.add_argument("--city", default="", help="이 시·군만 새로 받는다(예: 강릉). 다른 시·군 자료는 지우지 않고 그대로 둔다")
     ap.add_argument("--self-test", action="store_true", help="API 없이 새 필터 기준 점검")
     a = ap.parse_args()
     if a.self_test:
@@ -184,6 +186,12 @@ def main():
     outp = pathlib.Path(a.out)
     prev = json.loads(outp.read_text(encoding="utf-8")) if outp.exists() else {}
     old, old_stays = prev.get("items", []), prev.get("stays", [])
+    if a.city:   # 강릉 전용(2026-12-15): 무료 한도 안에서 돌게 한 시·군만. 나머지는 저장할 때 그대로 되돌려 붙인다
+        if a.city not in CITY: ap.error("--city 는 수집하는 시·군 이름이어야 합니다")
+        KEPT["items"] = [x for x in old if x.get("city") != a.city]; KEPT["stays"] = [x for x in old_stays if x.get("city") != a.city]
+        old, old_stays = [x for x in old if x.get("city") == a.city], [x for x in old_stays if x.get("city") == a.city]
+        KEPT["missed"] = prev.get("missed", [])
+        for c in [c for c in CITY if c != a.city]: CITY.pop(c)
     a.prev_missed = set(prev.get("missed", [])) if a.mode == "refresh" else set()
     old_by = {x["id"]: x for x in old}
     if a.mode == "refresh" and len(old) >= 50:
@@ -276,6 +284,7 @@ def main():
 def pick_new(a, out, old_by=None):
     """운영자가 조사해 꼭 넣을 곳(gmap_picks.json). 이미 찾은 곳(같은 이름의 pick)은 장소 번호로 새로 받고, 처음 보는 곳만 검색한다."""
     picks = json.loads(PICKS.read_text(encoding="utf-8")).get("picks", []) if PICKS.exists() else []
+    if getattr(a, "city", ""): picks = [k for k in picks if k.get("city") == a.city]
     idx = {x["id"]: x for x in out}
     known = {x["name"]: x for x in out if x.get("pick")}
     if old_by: known.update({x["name"]: x for x in old_by.values() if x.get("pick") and x["name"] not in known})
@@ -316,7 +325,13 @@ def save(a, out, stays=None):
     if len(out) < 50:
         print(f"고른 곳이 {len(out)}곳뿐이라 저장하지 않습니다", file=sys.stderr); sys.exit(1)
     rev = int(time.time() * 1000)
-    data = {"rev": rev, "src": "Google Maps", "missed": MISSED["names"], "items": out}
+    missed = MISSED["names"]
+    if getattr(a, "city", ""):   # 다른 시·군 자료는 예전 값 그대로
+        mine = {k.get("name") for k in json.loads(PICKS.read_text(encoding="utf-8")).get("picks", []) if k.get("city") == a.city} if PICKS.exists() else set()
+        missed = sorted(set(missed) | {n for n in KEPT["missed"] if n not in mine})
+        out = out + KEPT["items"]
+        if stays is not None: stays = stays + KEPT["stays"]
+    data = {"rev": rev, "src": "Google Maps", "missed": missed, "items": out}
     if stays is not None: data["stays"] = stays
     pathlib.Path(a.out).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(out)}곳 저장: {by} · 사진 있는 곳 {sum(1 for x in out if x.get('photo'))} · 숙소 {len(stays or [])}곳")

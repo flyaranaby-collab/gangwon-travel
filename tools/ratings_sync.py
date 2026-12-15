@@ -99,6 +99,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--key", required=True); parser.add_argument("--src", required=True); parser.add_argument("--out", required=True)
     parser.add_argument("--max-requests", type=int, default=1600); parser.add_argument("--force", action="store_true")
+    parser.add_argument("--region", default="", help="이 지역만 새로 받는다(예: gangneung). 다른 지역 값은 그대로 둔다")
     parser.add_argument("--workers", type=int, default=5); parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -106,6 +107,7 @@ def main():
         assert distance_m(37.0, 128.0, 37.0, 128.0) == 0
         print("offline self-test: ok"); return
     rows, parse_skipped = parse_places(args.src)
+    if args.region: rows = [r for r in rows if (r["region"] or "gangneung") == args.region]   # region 을 안 적은 장소는 앱에서 강릉
     output = pathlib.Path(args.out); data = json.loads(output.read_text(encoding="utf-8")) if output.exists() else {}
     items, checked, now = dict(data.get("items", {})), dict(data.get("checked", {})), int(time.time() * 1000)
     targets, fresh_skipped = [], 0
