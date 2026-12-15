@@ -42,7 +42,7 @@ import java.security.MessageDigest;
 import org.json.JSONObject;
 
 /**
- * 강원, do! 앱.
+ * 강릉, do! 앱.
  * 앱 안에 든 수첩(assets/index.html)을 보여 주고, 켤 때마다 GitHub의 최신 수첩이 있는지 확인해
  * 새 버전이면 내려받아 바꿔 보여 준다.
  *

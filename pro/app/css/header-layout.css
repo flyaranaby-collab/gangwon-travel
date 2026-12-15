@@ -1,5 +1,5 @@
 /* 상단 A1~A5 기본 배치 — 3줄로 여유 있게
- *   1줄: 강원, do! (앱 이름) ············ A1 언어
+ *   1줄: 강릉, do! (앱 이름) ············ A1 언어
  *   2줄: A3 지역 이름(크게) ·········· A4 지역 변경 · A5 일정
  *   3줄: A2 날씨 — 가로 전체 폭, 오늘·내일·모레 같은 간격
  * A1~A5 에는 transform 을 쓰지 않는다(js/layout-edit.js 가 끌어 옮길 때 translate 를 쓴다).
@@ -11,7 +11,7 @@ body.rh-on .hero .hero-art {
 }
 /* 1줄 왼쪽: 앱 이름 */
 body.rh-on .hero .hero-art::before {
-  content: "강원, do!"; grid-column: 1; grid-row: 1; align-self: center;
+  content: "강릉, do!"; grid-column: 1; grid-row: 1; align-self: center;
   font-family: var(--font-hand, inherit); font-weight: 700; font-size: 17px; letter-spacing: .01em; color: #e07a2e;
 }
 

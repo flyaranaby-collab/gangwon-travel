@@ -321,7 +321,7 @@ function nuList(){
 function nuHomeHtml(){
   return `<div class="nu-home">
     <div class="nu-top" data-pos="N1">
-      <div class="nu-bar"><h1 class="nu-logo" data-noi18n>강원,<span>do!</span></h1>
+      <div class="nu-bar"><h1 class="nu-logo" data-noi18n>강릉,<span>do!</span></h1>
         <button type="button" class="nu-search" data-nusearch data-pos="N2">${nuSearchIco}<span>어디로 떠나볼까요? (강릉, 오션뷰…)</span></button>
         <button type="button" class="nu-lang" data-nulang aria-label="Language" data-noi18n data-pos="A1">${({ko:"KO",en:"EN",zh:"中",ja:"日"})[LANG] || "KO"}</button></div>
     </div>

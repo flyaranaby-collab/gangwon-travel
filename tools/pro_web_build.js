@@ -13,14 +13,14 @@ fs.mkdirSync(path.join(out, "icons"), { recursive: true });
 for (const n of ["icon-192.png", "icon-512.png"]) fs.copyFileSync(path.join(icons, n), path.join(out, "icons", n));
 
 fs.writeFileSync(path.join(out, "app.webmanifest"), JSON.stringify({
-  name: "강원, do!", short_name: "강원, do!", description: "강원도 여행 장소·코스·시장·맛집 안내", lang: "ko",
+  name: "강릉, do!", short_name: "강릉, do!", description: "강릉 여행 장소·코스·시장·맛집 안내", lang: "ko",
   start_url: "./", scope: "./", display: "standalone", orientation: "portrait",
   background_color: "#ffffff", theme_color: "#1D3150",
   icons: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" }, { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }]
 }, null, 2));
 
 // 서비스 워커: 설치 가능 조건만 채운다. 어떤 파일도 저장하지 않고 그대로 인터넷에서 받아 오므로 예전 화면이 남지 않는다.
-fs.writeFileSync(path.join(out, "sw.js"), `// 강원, do! 웹 앱: 저장하지 않는 통과형 서비스 워커
+fs.writeFileSync(path.join(out, "sw.js"), `// 강릉, do! 웹 앱: 저장하지 않는 통과형 서비스 워커
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", () => {});
@@ -28,7 +28,7 @@ self.addEventListener("fetch", () => {});
 
 const p = path.join(out, "index.html");
 let html = fs.readFileSync(p, "utf8");
-const head = `<meta name="robots" content="noindex"><meta name="theme-color" content="#1D3150"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="강원, do!">`;
+const head = `<meta name="robots" content="noindex"><meta name="theme-color" content="#1D3150"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="강릉, do!">`;
 if (!html.includes("</head>")) throw new Error("index.html 에 </head> 가 없습니다");
 html = html.replace("</head>", head + "</head>");
 const reg = `<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });</script>`;

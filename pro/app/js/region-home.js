@@ -47,7 +47,7 @@ const NATIONAL_TEL = ["1330 관광통역안내(24시간·외국어)", "1330"];
     "지역 변경":["Change region","切换地区","地域を変更"],
     "지역 선택":["Choose region","选择地区","地域選択"],
     "닫기":["Close","关闭","閉じる"],
-    "강원, do!":["Gangwon Travel Note","江原, do!","江原旅行手帳"],
+    "강릉, do!":["Gangneung, do!","江陵, do!","江陵, do!"],
     "지금 열리는 축제·행사":["Festivals & events now","正在举办的节庆·活动","開催中・予定の祭り・イベント"],
     "소식":["News","资讯","ニュース"],
     "테마 코스":["Themed routes","主题路线","テーマコース"],
@@ -1690,7 +1690,7 @@ let RH_SEL = null;
 function rhPickHtml(closable){
   const sel = RH_SEL;
   return `<div class="rh-pick-in">
-    <div class="rh-pick-top"><span class="rh-kick">강원, do!</span>
+    <div class="rh-pick-top"><span class="rh-kick">강릉, do!</span>
       <div class="seg rh-lang" role="group" aria-label="Language" data-noi18n>${Object.entries({ ko:"한국어", en:"EN", zh:"中文", ja:"日本語" }).map(([k,v])=>`<button type="button" data-lang="${k}" aria-pressed="${k===LANG}">${v}</button>`).join("")}</div>
       ${closable ? `<button type="button" class="rh-x" data-rhclose aria-label="닫기">×</button>` : ""}</div>
     <h2 id="rhPickT">어디로 떠나세요?</h2>

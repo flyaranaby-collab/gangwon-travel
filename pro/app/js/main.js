@@ -3778,7 +3778,7 @@ document.addEventListener("click", async e=>{
   const url = placeUrl(b.dataset.sharelink), t0 = b.textContent;
   const done = msg => { b.textContent = msg; setTimeout(()=>{ b.textContent = t0; }, 2200); };
   try {
-    if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent) && !window.APK_BUILD){ await navigator.share({ title:"강원, do!", url }); return; }
+    if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent) && !window.APK_BUILD){ await navigator.share({ title:"강릉, do!", url }); return; }
     await navigator.clipboard.writeText(url); done("복사했어요 ✓");
   } catch(_) { try { const ta = document.createElement("textarea"); ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done("복사했어요 ✓"); } catch(__) { prompt("이 주소를 복사하세요", url); } }
 });
@@ -4398,7 +4398,7 @@ function contactBtns(topic){
   const c = OWNER.biz.contact, out = [];
   if (/^https:\/\//.test(c.kakao||"")) out.push(`<a class="btn" href="${esc(c.kakao)}" target="_blank" rel="noopener" data-rev="contact:kakao">카카오톡 문의</a>`);
   if (c.phone) out.push(`<a class="btn ghost" href="tel:${esc(String(c.phone).replace(/[^0-9+]/g,""))}" data-rev="contact:phone">전화 문의</a>`);
-  if (c.email) out.push(`<a class="btn ghost" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("[강원, do!] "+topic)}" data-rev="contact:email">이메일 문의</a>`);
+  if (c.email) out.push(`<a class="btn ghost" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("[강릉, do!] "+topic)}" data-rev="contact:email">이메일 문의</a>`);
   return out.length ? `<div class="contactrow">${out.join("")}</div>` : "";
 }
 // 자사 홍보 배너(예: 아라나비). 운영자가 켜야 보인다.
@@ -5997,7 +5997,7 @@ function renderOps(){
     ["숙소 제휴 예약 링크", "제휴 수수료", affStatus("stay"), `클릭 ${sum("stay:")}`],
     ["티켓·체험 예매 링크", "제휴 수수료", affStatus("ticket"), `클릭 ${sum("ticket:")}`],
     ["렌터카·교통 패스 링크", "제휴 수수료", affStatus("car"), `클릭 ${sum("car:") + sum("pass:")}`],
-    ["강원, do! Pro", "프리미엄 구독", "테스트 모드(실결제 미연동)", ""],
+    ["강릉, do! Pro", "프리미엄 구독", "테스트 모드(실결제 미연동)", ""],
     ["추천 가게(광고) 노출", "광고비", `${SPONSORED.length}곳 노출 중`, `클릭 ${sum("ad:")}`],
     ["제휴 쿠폰", "가게 제휴비", `${PARTNER_COUPONS.length}개 운영`, `받기 ${sum("coupon:")} · 사용 ${redeemItems.length}${redeemTxt}`],
     ["입점·광고·제휴 문의", "영업 창구", "문의 폼 운영 중", `문의 ${inq.filter(x=>REV_TYPES.has(x.type)).length}`],
@@ -6469,7 +6469,7 @@ function renderMore(){
       <button class="mrow" data-tab="transit"><span class="mico">🚄</span><span class="mtx"><b>교통</b><small>KTX·버스터미널·택시</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-tab="deals"><span class="mico">🏷️</span><span class="mtx"><b>할인 방법</b><small>${ONLY_REGION ? "여행 할인 제도 · 쿠폰" : "강원 여행 할인 제도 · 반값여행 계산기"}</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-inquire="" data-inqtype="광고·추천 노출"><span class="mico">🤝</span><span class="mtx"><b>사장님 입점·광고·쿠폰 문의</b><small>가게 소개·앱 전용 쿠폰·제휴 문의 남기기</small></span><span class="mgo">›</span></button>
-      <button class="mrow" data-paywall="guide"><span class="mico">⭐</span><span class="mtx"><b>강원, do! Pro</b><small>무제한 스마트 코스 · 엑셀 리포트 · 광고 숨김</small></span><span class="mgo">›</span></button>
+      <button class="mrow" data-paywall="guide"><span class="mico">⭐</span><span class="mtx"><b>강릉, do! Pro</b><small>무제한 스마트 코스 · 엑셀 리포트 · 광고 숨김</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-opensearch="1"><span class="mico">🔍</span><span class="mtx"><b>검색</b><small>장소·음식·동네로 찾기</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-showpos="1"><span class="mico">🔢</span><span class="mtx"><b>화면 위치 번호 ${document.body.classList.contains("showpos")?"끄기":"보기"}</b><small>수정 요청할 때 A1·C6 같은 번호로 위치를 말할 수 있어요</small></span><span class="mgo">›</span></button>
       ${state.isOps ? `<button class="mrow" data-tab="ops"><span class="mico">🛠️</span><span class="mtx"><b>운영</b><small>장소·사진·수익 설정</small></span><span class="mgo">›</span></button>` : ""}
@@ -6541,7 +6541,7 @@ document.addEventListener("click", async e=>{
   if (a==="del"){ if (!confirm("이 경비를 지울까요?")) return; const x = EXP.list.find(y=>y.id===id); if (x && x.receipt) rcDel(x.receipt).catch(()=>{}); EXP.list = EXP.list.filter(y=>y.id!==id); saveExp(); renderMore(); renderMy(); return; }
   if (a==="clear"){ if (!confirm("경비 기록을 모두 지울까요? 영수증 사진도 지워져요.")) return; EXP.list.forEach(x=>x.receipt && rcDel(x.receipt).catch(()=>{})); EXP.list = []; saveExp(); renderMore(); renderMy(); return; }
   if (a==="csv"){ const rows = expRows(); const csv = "﻿" + rows.map(r=>r.map(c=>/[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g,'""')}"` : c).join(",")).join("\r\n");
-    EXP.msg = await saveFile(`강원여행_경비_${isoLocal(new Date())}.csv`, "text/csv", csv); renderMore(); return; }
+    EXP.msg = await saveFile(`강릉여행_경비_${isoLocal(new Date())}.csv`, "text/csv", csv); renderMore(); return; }
   if (a==="xlsx" || a==="tpl"){
     EXP.busy = true; renderMore();
     try { const X = await loadXLSX(); const wb = X.utils.book_new();
@@ -6550,7 +6550,7 @@ document.addEventListener("click", async e=>{
       if (a==="xlsx"){ const sum = [["분류","금액"], ...EXP_CATS.map(c=>[c, EXP.list.filter(x=>x.cat===c).reduce((s,x)=>s+(+x.amount||0),0)]), ["합계", EXP.list.reduce((s,x)=>s+(+x.amount||0),0)], [`1인 (${Math.max(1,state.people||1)}명)`, Math.round(EXP.list.reduce((s,x)=>s+(+x.amount||0),0)/Math.max(1,state.people||1))]];
         X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(sum), "분류별 합계"); }
       const out = X.write(wb, { bookType:"xlsx", type:"array" });
-      EXP.msg = await saveFile(a==="tpl" ? "강원여행_경비_양식.xlsx" : `강원여행_경비_${isoLocal(new Date())}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", new Uint8Array(out));
+      EXP.msg = await saveFile(a==="tpl" ? "강릉여행_경비_양식.xlsx" : `강릉여행_경비_${isoLocal(new Date())}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", new Uint8Array(out));
     } catch(_) { EXP.err = "엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인하거나 CSV로 저장하세요."; }
     EXP.busy = false; renderMore(); return;
   }
@@ -6936,7 +6936,7 @@ function nearDetail(){
   const fmtKm = d => d < 1 ? Math.round(d*1000)+"m" : d.toFixed(1)+"km";
   const cnt = { rec:rec.length, food:all.filter(([,p])=>nearFood(p)).length, spot:all.filter(([,p])=>!nearFood(p)).length };
   return { title:`내 주변 ${NEAR.r}km`, html:`<div class="nearhead"><span class="meta">기준: ${esc(NEAR.src)} · 거리는 직선거리 <button class="linkbtn" data-nearre="1">📍 위치 다시 찾기</button></span>
-      ${NEAR.pos.acc > 300 ? `<p class="errline">위치 오차가 약 ${NEAR.pos.acc >= 1000 ? (NEAR.pos.acc/1000).toFixed(1)+"km" : NEAR.pos.acc+"m"}로 커요. 휴대폰 설정 → 애플리케이션 → 강원, do! → 권한 → 위치에서 ‘정확한 위치 사용’을 켜고, 휴대폰 위치(GPS)도 켜 주세요.</p>` : ""}
+      ${NEAR.pos.acc > 300 ? `<p class="errline">위치 오차가 약 ${NEAR.pos.acc >= 1000 ? (NEAR.pos.acc/1000).toFixed(1)+"km" : NEAR.pos.acc+"m"}로 커요. 휴대폰 설정 → 애플리케이션 → 강릉, do! → 권한 → 위치에서 ‘정확한 위치 사용’을 켜고, 휴대폰 위치(GPS)도 켜 주세요.</p>` : ""}
       <div class="seg" role="group" aria-label="거리">${[1,4,10].map(r=>`<button data-nearr="${r}" aria-pressed="${r===NEAR.r}">${r}km</button>`).join("")}</div>
       <div class="seg" role="group" aria-label="종류">${[["rec","추천지"],["food","맛집"],["spot","가볼 곳"]].map(([k,t])=>`<button data-neart="${k}" aria-pressed="${k===NEAR.tab}">${t} ${cnt[k]}</button>`).join("")}</div></div>
     ${L.length ? `<div class="mlist">${L.slice(0,80).map(([d,p])=>`<div class="mline">${miniRow(p)}<span class="neard">${fmtKm(d)}</span></div>`).join("")}</div>${L.length>80?`<p class="meta">가까운 80곳만 보여요.</p>`:""}`
