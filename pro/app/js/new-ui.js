@@ -9,6 +9,7 @@
 (function(){
   const D = {
     "어디로 떠나볼까요? (강릉, 오션뷰…)":["Where to? (Gangneung, ocean view…)","去哪里？（江陵、海景…）","どこへ行く？（江陵、オーシャンビュー…）"],
+    "장소, 태그 검색…":["Search places, tags…","搜索景点、标签…","スポット・タグ検索…"],
     "강원 장소, 태그 검색…":["Search places, tags…","搜索景点、标签…","スポット・タグ検索…"],
     "전체":["All","全部","すべて"], "오션뷰·카페":["Ocean view·Cafés","海景·咖啡","海景・カフェ"], "로컬맛집":["Local eats","本地美食","地元グルメ"],
     "힐링자연":["Nature","自然疗愈","癒しの自然"], "액티비티":["Activities","体验活动","アクティビティ"], "실내":["Indoor","室内","屋内"],
@@ -133,6 +134,14 @@ const nuIsGoogle = u => /^https?:\/\/[^\/]*\.(googleusercontent|ggpht)\.com\//.t
 const nuPhKey = u => String(u || "").replace(/=[^\/=]*$/, "");
 const NU_DEAD = new Set();   // 이번에 켠 동안 열리지 않은 구글 사진(다시 받지 않고 그림을 보여 준다)
 function nuFreePhoto(){ return null; }
+// 새로 받은 구글 사진(web/gphotos.json, 매일 도는 tools/photo_refresh.py): 주소가 약 30일 뒤 만료되기 전에 강릉 장소만 새로 받아 둔다.
+// 장소·숙소는 id, 시장 가게는 '<시장id>|<가게>' 가 열쇠. 마지막으로 받은 목록을 저장해 두고 켜자마자 쓴다.
+const GP = { rev:0, items:{} };
+function gpTake(d){ if (!d || typeof d.items!=="object" || !d.items || !(+d.rev > GP.rev)) return false; GP.rev = +d.rev; GP.items = d.items; return true; }
+try { gpTake(JSON.parse(localStorage.getItem("gw_gphotos") || "null")); } catch(_) {}
+function gpGet(id){ const g = Object.prototype.hasOwnProperty.call(GP.items, id) ? GP.items[id] : null;
+  return g && /^https:\/\/lh3\.googleusercontent\.com\//.test(String(g.url || "")) ? { url:g.url, by:String(g.by || "Google 지도 사용자").slice(0, 60) } : null; }
+function gpStays(){ if (typeof STAY_PH==="object") for (const id of Object.keys(STAY_PH)){ const g = gpGet(id); if (g) STAY_PH[id] = g; } }
 if (typeof photoFor === "function"){
   const _gwPhotoFor0 = photoFor;
   nuFreePhoto = function(p){
@@ -144,7 +153,9 @@ if (typeof photoFor === "function"){
   const _gwPhotoFor = photoFor;
   photoFor = function(p){ let ph = _gwPhotoFor(p);
     // 구글 사진 주소는 만료되므로(403), 만료되지 않는 자유 이용 사진(위키미디어·관광공사)이 있으면 그것을 먼저 쓴다
-    if (ph && nuIsGoogle(ph.url)){ const free = nuFreePhoto(p); if (free) return free; if (NU_DEAD.has(nuPhKey(ph.url))) return null; }
+    if (ph && nuIsGoogle(ph.url)){ const free = nuFreePhoto(p); if (free) return free;
+      const g = gpGet(p.id); if (g) ph = { url:g.url, credit:`사진: ${g.by} · Google 지도`, artist:g.by };
+      if (NU_DEAD.has(nuPhKey(ph.url))) return null; }
     if (!ph || !ph.url) return ph; const u = gwImg(ph.url, 640); return u === ph.url ? ph : Object.assign({}, ph, { url:u }); };
 }
 // 사진이 열리지 않으면(만료·삭제) 그 자리에 그림을 넣는다. 인터넷이 끊긴 때는 만료로 기억하지 않는다.
@@ -176,7 +187,7 @@ function nuWxHtml(){ return typeof rhWxHtml==="function" ? rhWxHtml() : ""; }
 function nuRegHtml(){
   const nm = state.region==="all" ? "강원 전체" : (typeof rhName==="function" ? rhName(state.region) : nuRegShort());
   return `<div class="nu-reg" data-pos="A3"><h2 class="nu-regname" data-noi18n>${esc(LANG==="ko" ? nm : trStr(nm))}</h2>
-    <button type="button" class="nu-regbtn" data-rhpick="1" data-pos="A4"><span aria-hidden="true">📍</span><span>지역 변경</span></button></div>`;
+    ${ONLY_REGION ? "" : `<button type="button" class="nu-regbtn" data-rhpick="1" data-pos="A4"><span aria-hidden="true">📍</span><span>지역 변경</span></button>`}</div>`;
 }
 function nuThemesHtml(){
   // 시장투어 칸은 목록 거르기가 아니라 시장투어 화면을 연다(예전 빠른 메뉴 Q3 자리에서 옮겨 옴). 장날이면 배지
@@ -227,14 +238,14 @@ function nuMergeStays(list){
   const nz = s => String(s||"").replace(/\s|\(.*?\)|호텔|리조트|펜션|게스트하우스|강릉|속초|양양|점$/g, "");
   let n = 0;
   list.forEach(it=>{
-    if (!it || !it.id || !it.name || !REG[it.region] || !(+it.lat) || LODGING.some(l=>l.id===it.id)) return;
+    if (!it || !it.id || !it.name || !REG[it.region] || !inApp(it) || !(+it.lat) || LODGING.some(l=>l.id===it.id)) return;
     if (typeof DELETED!=="undefined" && DELETED.has(it.id)) return;
     const k = nz(it.name);
     if (LODGING.some(l=>nz(l.name)===k || (k.length >= 2 && l.lat && kmLine(l, it) < 0.2 && (nz(l.name).includes(k) || k.includes(nz(l.name)))))) return;
     const type = NU_STAY_KIND[it.type] ? it.type : "호텔";
     LODGING.push({ id:it.id, region:it.region, name:String(it.name), type, area:String(it.area || it.city || ""), lat:+it.lat, lng:+it.lng,
       price:"예약 앱에서 확인", why:"구글 지도에서 평점이 좋은 숙소예요.", tip:"요금·객실 구성은 날짜마다 달라요. 예약 앱에서 비교해 보세요.", q:String(it.name), source:"gmap" });
-    if (it.photo && it.photo.url && typeof STAY_PH==="object" && !STAY_PH[it.id]) STAY_PH[it.id] = { url:it.photo.url, by:it.photo.by || "" };
+    if (it.photo && it.photo.url && typeof STAY_PH==="object" && !STAY_PH[it.id]) STAY_PH[it.id] = gpGet(it.id) || { url:it.photo.url, by:it.photo.by || "" };
     n++;
   });
   return n;
@@ -367,7 +378,7 @@ function nuMapShell(){
   NU.kmap = null;
   el.innerHTML = `<div class="nu-map" id="nuMap" data-pos="M4"></div>
     <div class="nu-mtop">
-      <div class="nu-mbar"><button type="button" class="nu-search" data-nusearch data-pos="M1">${nuSearchIco}<span>강원 장소, 태그 검색…</span></button>
+      <div class="nu-mbar"><button type="button" class="nu-search" data-nusearch data-pos="M1">${nuSearchIco}<span>${ONLY_REGION ? "장소, 태그 검색…" : "강원 장소, 태그 검색…"}</span></button>
         <button type="button" class="nu-mwx" data-detail="wx:1" data-noi18n aria-label="weather" data-pos="M2">${d ? `${wxSym(d.s)[0]} ${wxDeg(d.hi)}` : "🧭"}</button></div>
       <nav class="nu-mkinds" aria-label="분류" data-pos="M3">${NU_KINDS.map(([k,l,i])=>`<button type="button" data-nukind="${k}" aria-pressed="${k===NU.mapKind}"><span aria-hidden="true">${i}</span><span>${l}</span></button>`).join("")}</nav>
     </div>
@@ -624,6 +635,12 @@ function auRows(list){
     if (n) { try { nuList(); } catch(_) {} }
   } catch(_) {}
 })();
+(async function gpInit(){
+  gpStays();
+  try { const r = await fetch(GH.raw + "gphotos.json?t=" + Math.floor(Date.now() / 36e5), { cache:"no-store" }); if (!r.ok) return; const t = await r.text();
+    if (!gpTake(JSON.parse(t))) return; try { localStorage.setItem("gw_gphotos", t); } catch(_) {}
+    gpStays(); nuList(); } catch(_) {}
+})();
 (async function auInit(){
   try { const r = await fetch(GH.raw + "audit.json?t=" + Math.floor(Date.now() / 36e5), { cache:"no-store" }); if (!r.ok) return; AU.data = await r.json(); } catch(_) { return; }
   if (auApply()) { try { nuList(); } catch(_) {} }
@@ -745,6 +762,8 @@ rhEnter = function(id){ Object.assign(NU, { theme:"all", indoor:false, n:nuPage(
 // 뒤에 읽는 기능 파일(버스·여행 정보·생활 정보)이 각자 render() 하지 않고 다음 화면 한 번에 묶어 그리게 한다(앱 켤 때 속도)
 let GW_RS = 0;
 window.gwRenderSoon = function(){ if (GW_RS) return; GW_RS = requestAnimationFrame(()=>{ GW_RS = 0; try { render(); } catch(_) {} }); };
+// 한 지역 전용이면 어디서 지역을 바꿔도(장소 바로가기 등) 그 지역으로 되돌린 뒤 그린다
+if (ONLY_REGION){ const _rd = render; render = function(){ state.region = ONLY_REGION; return _rd.apply(this, arguments); }; }
 render();
 document.body.classList.add("nu-ready");   // 새 화면을 다 그린 뒤에 본문을 보여 준다(예전 화면이 잠깐 비치지 않게)
 

@@ -42,7 +42,7 @@ const LI_TYPE = { staffed:"짐 보관", delivery:"짐 배송", locker:"보관함
 const liRegTag = it => state.region!=="all" && liOtherReg(it) ? `<small>${esc(liRegOf(it))}</small>` : (state.region==="all" ? `<small>${esc(liRegOf(it))}</small>` : "");
 // 고른 지역 → 나머지 지역(접힘)
 function liGroup(list, row, emptyMsg){
-  const here = list.filter(liHere), rest = list.filter(x=>!liHere(x));
+  const here = list.filter(liHere), rest = ONLY_REGION ? [] : list.filter(x=>!liHere(x));
   const body = here.length ? `<ul class="li-list">${here.map(row).join("")}</ul>` : `<p class="li-empty">${emptyMsg}</p>`;
   return body + (rest.length && state.region!=="all" ? `<details class="li-more"><summary><span>다른 지역 보기</span> <span data-noi18n>(${rest.length})</span></summary><ul class="li-list">${rest.map(row).join("")}</ul></details>` : "");
 }

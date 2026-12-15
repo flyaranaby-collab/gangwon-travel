@@ -5,6 +5,9 @@ window.APK_BUILD=true;window.NOTE_VER="20261127130835";window.GW_CONFIG={KAKAO_K
  * - affId 가 비어 있거나 "YOUR_" 로 시작하면 placeholder 로 보고, 제휴 파라미터를 뺀 일반 검색 링크(affiliate_mode: "fallback")로 연결한다.
  * - 운영 탭 '수익 설정'에서 바꾼 파트너 값(OWNER.biz.partner)이 있으면 그 값이 여기 기본값보다 우선한다.
  */
+// 강릉 전용(2026-12-15 사용자 요청): 여기 적은 지역의 장소·축제·교통만 앱에 나온다.
+// 다른 지역 자료는 지우지 않았다. 빈 글자("")로 바꾸면 예전처럼 강원 전체와 지역 고르기가 다시 나온다.
+window.GW_CONFIG.ONLY_REGION = "gangneung";
 window.GW_CONFIG.BIZ = {
   // P0-1 멀티 제휴 링크. tpl 의 {q}=검색어, {affId}=제휴 ID. {affId}가 든 쿼리 파라미터는 제휴 ID가 없으면 통째로 빠진다.
   AFFILIATE: {

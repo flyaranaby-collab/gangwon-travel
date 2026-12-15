@@ -157,7 +157,7 @@ const RH_PHOTO_PREF = {
   chuncheon:["nami","samak-cable"], wonju:["museumsan"], inje:["baekdamsa"], hongcheon:[], hwacheon:["sancheoneo"]
 };
 const RH_PICKED_KEY = "regionPicked";   // localStorage gn_regionPicked
-const rhPicked = () => !!store.get(RH_PICKED_KEY, false) && (state.region==="all" || !!REG[state.region]);
+const rhPicked = () => !!ONLY_REGION || !!store.get(RH_PICKED_KEY, false) && (state.region==="all" || !!REG[state.region]);
 const rhName = id => id==="all" ? "강원 전체" : (REG[id] ? REG[id].name : "강원");
 const rhCount = id => id==="all" ? PLACES.length : PLACES.filter(p=>p.region===id).length;
 const RH_PHCACHE = {};
@@ -1543,6 +1543,7 @@ function rhLoadShopPhotos(){
   RH_MKPH.busy = true;
   fetch(GH.raw + "market_photos.json?t=" + Math.floor(Date.now()/36e5), { cache:"no-store" }).then(r=>r.ok ? r.json() : null).catch(()=>null).then(d=>{
     RH_MKPH.busy = false; RH_MKPH.data = (d && d.items) || {};
+    if (typeof gpGet==="function") for (const k of Object.keys(RH_MKPH.data)){ const g = !RH_MKPH.data[k].blocked && gpGet(k); if (g) Object.assign(RH_MKPH.data[k], g); }   // 새로 받은 사진 주소
     // 시장·가게 화면이 열려 있으면 사진을 넣어 다시 그린다(스크롤 자리는 그대로)
     const sp = document.getElementById("subPage"), st = history.state || {};
     if (sp && !sp.hidden && st.gw==="rhsub" && st.kind==="market"){ const y = sp.scrollTop; rhOpenSub("market", true); sp.scrollTop = y; }
@@ -1654,7 +1655,7 @@ function rhTop(){
   [[".tabbar .inner", ".searchbtn"], ["#pageBar", null]].forEach(([sel, before])=>{
     const host = document.querySelector(sel); if (!host) return;
     let b = host.querySelector(":scope > .rh-pill");
-    if (!on){ if (b) b.remove(); return; }
+    if (!on || ONLY_REGION){ if (b) b.remove(); return; }
     if (!b){ b = document.createElement("button"); b.type = "button"; b.className = "rh-pill"; b.setAttribute("data-rhpick", "1");
       const ref = before && host.querySelector(before); ref ? host.insertBefore(b, ref) : host.appendChild(b); }
     if (b.dataset.k !== state.region){ b.dataset.k = state.region; b.innerHTML = pillHtml; b.setAttribute("aria-label", rhName(state.region) + " · 지역 변경"); }
@@ -1676,7 +1677,7 @@ function rhTop(){
   const k = state.region + "|" + LANG;
   if (a.dataset.k !== k){ a.dataset.k = k; const open = document.body.classList.contains("rh-cond-open");
     a.innerHTML = `<h2 class="rh-title">${esc(rhName(state.region))}</h2>
-      <div class="rh-headbtns"><button type="button" class="rh-change" data-pos="A4" data-rhpick="1">📍 <span>지역 변경</span></button><button type="button" class="rh-date" data-pos="A5" data-rhcond aria-expanded="${open}">📅 <span>일정</span></button></div>`; }
+      <div class="rh-headbtns">${ONLY_REGION ? "" : `<button type="button" class="rh-change" data-pos="A4" data-rhpick="1">📍 <span>지역 변경</span></button>`}<button type="button" class="rh-date" data-pos="A5" data-rhcond aria-expanded="${open}">📅 <span>일정</span></button></div>`; }
 }
 // 날씨가 새로 도착하거나 언어가 바뀌면(setLang → wxRefresh) 지역 화면도 다시 그린다
 if (typeof wxRefresh==="function"){
@@ -1703,6 +1704,7 @@ function rhPickHtml(closable){
   <div class="rh-foot"><button type="button" class="rh-next" data-rhnext ${sel ? "" : "disabled"}>${sel ? `<span>${esc(rhName(sel))}</span> · <span>다음</span> →` : `<span>지역을 골라 주세요</span>`}</button></div>`;
 }
 function rhOpenPick(closable){
+  if (ONLY_REGION) return;   // 한 지역 전용: 고를 지역이 없다
   RH_SEL = state.region!=="all" && REG[state.region] ? state.region : null;   // 기존 사용자는 쓰던 지역이 미리 골라져 있게
   let ov = document.getElementById("rhPick");
   if (!ov){ ov = document.createElement("div"); ov.id = "rhPick"; ov.className = "rh-pick"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-labelledby","rhPickT"); document.body.appendChild(ov); }
@@ -1727,6 +1729,7 @@ function rhRestoreY(y){ const sp = document.getElementById("subPage"); if (!sp) 
 function rhClosePick(){ const ov = document.getElementById("rhPick"); if (ov) ov.remove(); document.body.classList.remove("rh-picking"); }
 function rhEnter(id){
   if (id!=="all" && !REG[id]) return;
+  if (ONLY_REGION) id = ONLY_REGION;
   state.region = id;
   const s0 = STARTS.find(s=>s.region===id);   // main.js 의 지역 칩과 같은 규칙: 코스가 비어 있으면 출발지를 그 지역으로
   if (id!=="all" && s0 && startPt().region!==id && !state.course.length) state.start = s0.id;
@@ -1773,7 +1776,7 @@ document.addEventListener("keydown", e=>{ if (e.key==="Escape" && document.getEl
 const NM = { msg:"", err:"", mpRegion:null, mpMonth:null };
 function noticeManager(){
   const today = rhToday(), plus7 = isoLocal(new Date(Date.now() + 7*864e5));
-  const regOpt = (cur, withAll) => [...(withAll ? [["all","강원 전체"]] : []), ...REGIONS.map(r=>[r.id, r.name])].map(([v,t])=>`<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(t)}</option>`).join("");
+  const regOpt = (cur, withAll) => [...(withAll ? [["all",ONLY_REGION ? REG[ONLY_REGION].name + " 전체" : "강원 전체"]] : []), ...REGIONS.map(r=>[r.id, r.name])].map(([v,t])=>`<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(t)}</option>`).join("");
   const lvOpt = [["info","안내"],["event","이벤트"],["warn","통제·안전"]].map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
   const list = (OWNER.notices||[]).slice().sort((a,b)=>String(b.start||"").localeCompare(String(a.start||"")));
   const state0 = n => { const live = (!n.start || n.start<=today) && (!n.end || n.end>=today); return live ? "게시 중" : (n.end && n.end<today ? "종료" : "예정"); };

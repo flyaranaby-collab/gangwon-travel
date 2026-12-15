@@ -3115,6 +3115,11 @@ const REGIONS = [
   { id:"hwacheon", name:"화천", q:"화천", lat:38.11, lng:127.71 },
 ];
 const REG = Object.fromEntries(REGIONS.map(r=>[r.id,r]));
+// 한 지역 전용(config.js 의 ONLY_REGION): 고를 수 있는 지역과 화면에 쓰는 목록만 좁힌다. REG 는 이름·좌표를 찾는 표라 그대로 둔다.
+const ONLY_REGION = REG[(window.GW_CONFIG||{}).ONLY_REGION] ? window.GW_CONFIG.ONLY_REGION : "";
+const inApp = x => !ONLY_REGION || !x || !x.region || x.region===ONLY_REGION || (Array.isArray(x.also) && x.also.includes(ONLY_REGION));
+function onlyApp(...lists){ if (ONLY_REGION) lists.forEach(a=>{ for (let i=a.length-1;i>=0;i--) if (!inApp(a[i])) a.splice(i,1); }); }
+if (ONLY_REGION) REGIONS.splice(0, REGIONS.length, REG[ONLY_REGION]);
 const STARTS = [
   { id:"station", region:"gangneung", name:"강릉역(KTX)", lat:37.7637, lng:128.8995 },
   { id:"bus", region:"gangneung", name:"강릉시외·고속버스터미널", lat:37.7650, lng:128.8810 },
@@ -3496,6 +3501,7 @@ function applyOwner(){
   PLACES.length = 0;
   ALL_PLACES.forEach(p=>{ if (!HIDDEN.has(p.id) && !DELETED.has(p.id)) PLACES.push(p); });
   keep.forEach(p=>{ if (!DELETED.has(p.id)) PLACES.push(p); });
+  onlyApp(PLACES);   // ALL_PLACES(운영자 저장용 원본)에는 다른 지역도 남겨 둔다
   if (typeof LODGING !== "undefined") for (let i=LODGING.length-1;i>=0;i--) if (DELETED.has(LODGING[i].id)) LODGING.splice(i,1);
   if (typeof enrichWeatherPlaces === "function") enrichWeatherPlaces();
 }
@@ -4340,6 +4346,7 @@ function mergeKto(items){
     const sameSpot = twin && (km(twin, x) < 3 || (twin.region===x.region && !["맛집","카페","숙소"].includes(twin.cat) && km(twin, x) < 20));
     if (!x || names.has(normName(x.name)) || sameSpot || ids.has(x.id)) return;
     names.add(normName(x.name)); ids.add(x.id); n++;
+    if (!inApp(x)) return;
     if (x.type) LODGING.push(x); else { PLACES.push(x); META[x.id] = { o:null, c:null, stay:60, cost:0 }; }
   });
   return n;
@@ -4627,7 +4634,7 @@ function mergeGmap(items){
     for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++){ const g = grid.get((a+da) + ":" + (b+db)); if (g) out.push(...g); }
     return out.sort((p, q)=>p.i - q.i); };
   (items||[]).forEach(it=>{
-    const x = gmapToPlace(it); if (!x || DELETED.has(x.id)) return;
+    const x = gmapToPlace(it); if (!x || !inApp(x) || DELETED.has(x.id)) return;
     let twin = all.get(normName(x.name)) || all.get(baseName(x.name));
     // 이름이 조금 달라도(‘노인봉’과 ‘오대산 노인봉’) 아주 가까이 있고 한쪽 이름이 다른 쪽에 들어 있으면 같은 곳으로 본다
     if (!twin){ const shop = x.cat==="맛집"||x.cat==="카페"||x.cat==="소품샵", near = shop ? 0.15 : 1.5;
@@ -4699,6 +4706,8 @@ function applyEdits(){
   });
 }
 applyEdits();
+onlyApp(PLACES, STARTS, LODGING, FESTIVALS, TEMPLATES);
+if (ONLY_REGION) state.region = ONLY_REGION;
 if (state.region!=="all" && !REG[state.region]) state.region = "all";
 // 여행 기간: 일차별 코스를 courses[일차]에 따로 보관하고, state.course는 지금 고른 일차의 코스
 if (!state.dateEnd) state.dateEnd = isoLocal(new Date(new Date(state.date+"T00:00:00").getTime()+864e5));
@@ -5429,9 +5438,9 @@ function renderCourse(){
 // ───────── 렌더: 할인 ─────────
 function renderDeals(){
   document.getElementById("tab-deals").innerHTML = `
-    ${hpCardHtml()}
+    ${ONLY_REGION && !HP_CFG.regions.some(r=>r.app===ONLY_REGION) ? "" : hpCardHtml()}
     <p class="notice">할인율·한도·행사 기간은 수시로 바뀌어요. 아래는 강원 여행에서 쓸 수 있는 할인 방법이고, 정확한 조건은 각 앱이나 매표소에서 확인하세요.</p>
-    <div class="deals">${DEALS.map(d=>`<article class="deal"><span class="kind">${ICON_TAG}${esc(d.kind)}</span><h3>${esc(d.name)}</h3><p>${esc(d.desc)}</p><p class="how">${esc(d.how)}</p><a class="more" href="${esc(safeUrl(naver(d.name+" "+(state.region==="all"?"강원":REG[state.region].q))))}" target="_blank" rel="noopener">자세히 찾아보기 ↗</a></article>`).join("")}</div>
+    <div class="deals">${DEALS.filter(d=>!ONLY_REGION || d.kind!=="환급").map(d=>`<article class="deal"><span class="kind">${ICON_TAG}${esc(d.kind)}</span><h3>${esc(d.name)}</h3><p>${esc(d.desc)}</p><p class="how">${esc(d.how)}</p><a class="more" href="${esc(safeUrl(naver(d.name+" "+(state.region==="all"?"강원":REG[state.region].q))))}" target="_blank" rel="noopener">자세히 찾아보기 ↗</a></article>`).join("")}</div>
     ${lbDealsCouponsHtml()}
     <div class="wallet"><h2>내 쿠폰 메모</h2><span class="meta">받은 쿠폰이나 할인 코드를 적어 두세요. 이 기기 브라우저에만 저장돼요.</span>
       <form id="cpForm"><input id="cpTitle" placeholder="쿠폰 이름 (예: 아르떼 10% 예매 쿠폰)" required><input id="cpNote" placeholder="조건·유효기간·코드"><button class="btn">추가</button></form>
@@ -5470,7 +5479,7 @@ function renderJournal(){
   const cur = state.reviews[state.revPick] || {};
   document.getElementById("tab-journal").innerHTML = `
     <div class="sec-title"><h2>${regionLabel()} 스탬프 투어</h2><span class="en">${hn} of ${here.length} stamped</span></div>
-    <div class="progress">${hn===here.length?`${regionLabel()} ${here.length}곳을 모두 다녀왔어요!`:`${here.length-hn}곳 남았어요. 다녀온 곳을 눌러 스탬프를 찍으세요. 다시 누르면 지워져요.`}${state.region!=="all"?` <span class="meta">(강원 전체 ${n}/${PLACES.length})</span>`:""}<div class="bar"><i style="width:${here.length?hn/here.length*100:0}%"></i></div></div>
+    <div class="progress">${hn===here.length?`${regionLabel()} ${here.length}곳을 모두 다녀왔어요!`:`${here.length-hn}곳 남았어요. 다녀온 곳을 눌러 스탬프를 찍으세요. 다시 누르면 지워져요.`}${state.region!=="all" && !ONLY_REGION?` <span class="meta">(강원 전체 ${n}/${PLACES.length})</span>`:""}<div class="bar"><i style="width:${here.length?hn/here.length*100:0}%"></i></div></div>
     ${here.length ? (hn >= Math.min(5, here.length)
       ? `<div class="revbox"><h3>${REV}${regionLabel()} 스탬프 완주 인증 <span class="adpill" style="margin-left:8px">예시 이벤트</span></h3>
           <p>${hn}곳을 찍었어요. 지자체와 제휴하면 완주 인증으로 경품·기념품을 받을 수 있는 기능이에요.</p>
@@ -5676,7 +5685,7 @@ function cityTourHtml(){
   return `<div class="sec-title" data-pos="D4"><h2>${regionLabel()} 시티투어 버스</h2><span class="en">City tour</span></div>
     <p class="meta" style="margin:-6px 0 4px">관광지를 도는 버스예요. 운행 요일·시간·요금은 해마다 바뀌니 출발 전 '최신 시간표'로 꼭 확인하세요.</p>
     ${list.length ? `<div class="grid ctgrid">${list.map(card).join("")}</div>`
-      : `<div class="empty">${esc(town)}에는 운영 중인 시티투어 버스가 없어요. 위 시내·농어촌버스나 택시를 이용하세요. 지역을 '강원 전체'로 바꾸면 다른 지역 투어를 볼 수 있어요.</div>`}`;
+      : `<div class="empty">${esc(town)}에는 운영 중인 시티투어 버스가 없어요. 위 시내·농어촌버스나 택시를 이용하세요.${ONLY_REGION ? "" : " 지역을 '강원 전체'로 바꾸면 다른 지역 투어를 볼 수 있어요."}</div>`}`;
 }
 function renderTransitList(){
   const g = document.getElementById("transitGrid"); if (!g) return;
@@ -5688,7 +5697,7 @@ function renderTransitList(){
       <dl class="kv"><dt>노선</dt><dd>${esc(t.line)}</dd>${t.tip?`<dt>팁</dt><dd>${esc(t.tip)}</dd>`:""}</dl>
       <div class="links">${(BOOK[t.type]||[]).map(([n,u])=>`<a class="primary" href="${u}" target="_blank" rel="noopener" data-rev="book:${t.type}">${n} <span>↗</span></a>`).join("")}
         ${mapLinks([{ map:"naver", href:nmap(t.name), label:"네이버지도" }])}</div>
-    </article>`).join("") : `<div class="empty">${regionLabel()}엔 조건에 맞는 역·터미널이 없어요. 검색어를 지우거나 지역을 '강원 전체'로 바꿔 보세요.</div>`;
+    </article>`).join("") : `<div class="empty">${regionLabel()}엔 조건에 맞는 역·터미널이 없어요. ${ONLY_REGION ? "검색어를 지워 보세요." : "검색어를 지우거나 지역을 '강원 전체'로 바꿔 보세요."}</div>`;
 }
 // 혼자 여행이면 직접 고른 평 좋은 게스트하우스 → 그 밖의 게스트하우스·호스텔 → 나머지 순
 const isGuesthouse = l => l.type==="게스트하우스" || /게스트\s*하우스|호스텔|hostel/i.test(l.name||"");
@@ -6458,7 +6467,7 @@ function renderMore(){
       <button class="mrow" data-openmed="1"><span class="mico">🌙</span><span class="mtx"><b>야간 병원·약국</b><small>지금 문 연 약국·병원 · 응급실 · 상비약 편의점</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-detail="wx:1"><span class="mico">🌤️</span><span class="mtx"><b>주간 날씨</b><small>WHERE 에서 고른 지역의 7일 날씨</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-tab="transit"><span class="mico">🚄</span><span class="mtx"><b>교통</b><small>KTX·버스터미널·택시</small></span><span class="mgo">›</span></button>
-      <button class="mrow" data-tab="deals"><span class="mico">🏷️</span><span class="mtx"><b>할인 방법</b><small>강원 여행 할인 제도 · 반값여행 계산기</small></span><span class="mgo">›</span></button>
+      <button class="mrow" data-tab="deals"><span class="mico">🏷️</span><span class="mtx"><b>할인 방법</b><small>${ONLY_REGION ? "여행 할인 제도 · 쿠폰" : "강원 여행 할인 제도 · 반값여행 계산기"}</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-inquire="" data-inqtype="광고·추천 노출"><span class="mico">🤝</span><span class="mtx"><b>사장님 입점·광고·쿠폰 문의</b><small>가게 소개·앱 전용 쿠폰·제휴 문의 남기기</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-paywall="guide"><span class="mico">⭐</span><span class="mtx"><b>강원, do! Pro</b><small>무제한 스마트 코스 · 엑셀 리포트 · 광고 숨김</small></span><span class="mgo">›</span></button>
       <button class="mrow" data-opensearch="1"><span class="mico">🔍</span><span class="mtx"><b>검색</b><small>장소·음식·동네로 찾기</small></span><span class="mgo">›</span></button>
@@ -6650,7 +6659,7 @@ function souvStrip(){
   const L = souvList(); if (!L.length) return "";
   return `<div class="stripwrap"><div class="sec-title"><h2>${regionLabel()} 특산품 · 기념 선물</h2><span class="en">Local gifts</span></div>
     <div class="strip">${L.map(s=>`<button class="sitemc" data-detail="s:${s.id}"><span class="ic"><i>${s.icon}</i></span><em>${esc(s.kind)}</em><b>${esc(s.name)}</b></button>`).join("")}
-      <button class="sitemc" data-detail="slist:all"><span class="ic"><i>🗺️</i></span><em>전체</em><b>강원 특산품 모두 보기</b></button></div></div>`;
+      <button class="sitemc" data-detail="slist:all"><span class="ic"><i>🗺️</i></span><em>전체</em><b>${ONLY_REGION ? REG[ONLY_REGION].name : "강원"} 특산품 모두 보기</b></button></div></div>`;
 }
 function souvDetail(id){
   const s = SOUVENIRS.find(x=>x.id===id); if (!s) return null;
@@ -6664,7 +6673,7 @@ function souvDetail(id){
     <p class="meta" style="margin-top:14px">가게 사장님이신가요? 판매처로 등록하려면 마이페이지·더보기의 문의 연락처로 알려 주세요.</p>` };
 }
 function souvAll(){
-  return { title:"강원 특산품 · 기념 선물", html: REGIONS.map(r=>{ const L = SOUVENIRS.filter(s=>s.region===r.id); if (!L.length) return "";
+  return { title:(ONLY_REGION ? REG[ONLY_REGION].name : "강원") + " 특산품 · 기념 선물", html: REGIONS.map(r=>{ const L = SOUVENIRS.filter(s=>s.region===r.id); if (!L.length) return "";
     return `<h3 class="dh">${esc(r.name)}</h3><div class="strip">${L.map(s=>`<button class="sitemc" data-detail="s:${s.id}"><span class="ic"><i>${s.icon}</i></span><em>${esc(s.kind)}</em><b>${esc(s.name)}</b></button>`).join("")}</div>`; }).join("") };
 }
 // ═════════ 내 주변 1km · 4km · 10km ═════════
@@ -7445,7 +7454,7 @@ document.addEventListener("click", async e=>{
   UPD.busy = false; renderOps();
 });
 // ───────── 검색 ─────────
-const SEARCH_CHIPS = ["칼국수","순두부","커피","물회","막국수","해변","일출","아이와","비 오는 날","주문진","속초","양양"];
+const SEARCH_CHIPS = ["칼국수","순두부","커피","물회","막국수","해변","일출","아이와","비 오는 날","주문진", ...(ONLY_REGION ? [] : ["속초","양양"])];
 function searchPlaces(q){
   const terms = q.toLowerCase().replace(/\s+/g," ").trim().split(" ").filter(Boolean); if (!terms.length) return [];
   const pool = [...new Map([...PLACES, ...LODGING.map(l=>({ ...l, cat:"숙소", sig:l.why||"", tags:[] }))].map(x=>[x.id,x])).values()];

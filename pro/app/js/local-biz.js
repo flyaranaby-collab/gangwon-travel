@@ -40,8 +40,8 @@ function lbFilterHtml(){
   var regs = []; PARTNER_COUPONS.forEach(function(c){ var r = lbCouponRegion(c); if (r && regs.indexOf(r) < 0) regs.push(r); });
   var chip = function(v, label){ return `<button type="button" class="chipbtn" data-cpf="${esc(v)}" aria-pressed="${LB.region === v}">${esc(label)}</button>`; };
   return `<div class="filters cpfilters" role="group" aria-label="쿠폰 지역">
-    ${chip("here", state.region === "all" ? "강원 전체" : regionLabel() + " (지금 지역)")}${chip("all", "모든 지역")}
-    ${regs.filter(function(r){ return r !== state.region && REG[r]; }).map(function(r){ return chip(r, REG[r].name); }).join("")}
+    ${chip("here", state.region === "all" ? "강원 전체" : regionLabel() + " (지금 지역)")}${ONLY_REGION ? "" : chip("all", "모든 지역")}
+    ${regs.filter(function(r){ return !ONLY_REGION && r !== state.region && REG[r]; }).map(function(r){ return chip(r, REG[r].name); }).join("")}
     <span class="sep"></span><button type="button" class="chipbtn" data-cpnear="1" aria-pressed="${!!LB.near}">📍 내 코스와 가까운 순</button></div>`;
 }
 function lbCouponCard(c, surface){
@@ -56,8 +56,8 @@ function lbDealsCouponsHtml(){
   return `<div class="revbox revapp" style="margin-top:22px" id="dealCoupons"><h2>${REV}제휴 쿠폰</h2>
     <p class="meta">제휴 가게가 이 앱 사용자에게만 주는 쿠폰이에요. 받으면 쿠폰북에 담기고 매장에서 한 번 쓸 수 있어요.</p>
     ${sample ? `<p class="notice">지금 보이는 쿠폰은 화면 확인용 예시예요. 실제 제휴 쿠폰이 등록되면 바로 바뀌어요.</p>` : ""}
-    ${PARTNER_COUPONS.length ? lbFilterHtml() : `<p class="notice">강원 가게와 첫 쿠폰을 준비하고 있어요. 가게 사장님이시면 아래 문의 양식으로 연락 주세요.</p>`}
-    <div class="sponsors">${list.map(function(c){ return lbCouponCard(c, "deals"); }).join("") || (PARTNER_COUPONS.length ? `<div class="empty">이 지역 쿠폰이 없어요. ‘모든 지역’을 눌러 보세요.</div>` : "")}</div>
+    ${PARTNER_COUPONS.length ? lbFilterHtml() : `<p class="notice">${ONLY_REGION ? REG[ONLY_REGION].name : "강원"} 가게와 첫 쿠폰을 준비하고 있어요. 가게 사장님이시면 아래 문의 양식으로 연락 주세요.</p>`}
+    <div class="sponsors">${list.map(function(c){ return lbCouponCard(c, "deals"); }).join("") || (PARTNER_COUPONS.length ? `<div class="empty">이 지역 쿠폰이 없어요.${ONLY_REGION ? "" : " ‘모든 지역’을 눌러 보세요."}</div>` : "")}</div>
     <p class="meta"><button class="linkbtn" data-tab="coupons">쿠폰북에서 받은 쿠폰 쓰기 ›</button></p>
   </div>`;
 }
