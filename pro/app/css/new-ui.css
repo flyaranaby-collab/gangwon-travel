@@ -191,7 +191,7 @@ body.nu:not([data-nutab="places"]) .nu-mapbtn { display: none; }
 
 /* ── 하단 메뉴 ── */
 body.nu .bnav { background: var(--nu-card); border-top: 1px solid var(--nu-line); box-shadow: 0 -2px 14px rgba(15,23,42,.06); }
-body.nu .bnav button { font-family: var(--nu-font); font-size: 11.5px; font-weight: 700; color: #94a3b8; min-height: 64px; }
+body.nu .bnav button { font-family: var(--nu-font); font-size: 11.5px; font-weight: 700; color: #64748b; min-height: 64px; }
 body.nu .bnav button.on { color: var(--nu-blue); }
 body.nu .bnav button.on::before { display: none; }
 body.nu .bnav .bcount { background: var(--nu-orange); font-weight: 800; }
@@ -400,3 +400,9 @@ body.nu #tab-more .mrow[data-leedit] { display: none !important; }
 /* 앱을 켤 때 예전 화면이 잠깐 비치지 않게: 새 화면을 다 그릴 때까지 본문을 숨긴다(index.html 에 3초 안전장치) */
 body.nu:not(.nu-ready) main.inner, body.nu:not(.nu-ready) .bnav, body.nu:not(.nu-ready) .pagebar { visibility: hidden; }
 .rh-mkth { position: relative; }
+
+/* 2026-12-15: 사진 대신 쓰는 그림(js/photo-art.js). 카드에서는 사진 밑에 깔려 있다가 사진이 없거나 만료되면 보인다 */
+.nu-art { display: block; width: 100%; height: 100%; }
+.nu-cph > .nu-art, .nu-pcph > .nu-art { position: absolute; inset: 0; }
+.nu-artbox { position: relative; height: 220px; border-radius: 16px; overflow: hidden; }
+.nu-artbox small { position: absolute; right: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(15,23,42,.72); color: #fff; font-size: 11px; }

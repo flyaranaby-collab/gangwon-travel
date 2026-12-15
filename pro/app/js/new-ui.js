@@ -32,6 +32,7 @@
     "빵지순례":["Bakery tour","面包巡礼","パン巡り"], "포토존":["Photo spots","拍照点","フォトスポット"], "숙소":["Stays","住宿","宿泊"], "일출·야경":["Sunrise·Night views","日出·夜景","日の出・夜景"],
     "지역 변경":["Change area","切换地区","エリア変更"], "지금 뭐 먹지?":["What to eat now?","现在吃什么？","今なに食べる？"],
     "스탬프":["Stamps","印章","スタンプ"], "화면 위치 번호":["Screen position numbers","画面位置编号","画面位置番号"],
+    "그림":["Illustration","插图","イラスト"], "그림 · 실제 사진이 아니에요":["Illustration · not an actual photo","插图 · 非实景照片","イラスト・実際の写真ではありません"],
     "평점 정보 없음":["No rating yet","暂无评分","評価情報なし"],
     "예약 앱에서 확인":["Check booking apps","请在预订App查看","予約アプリで確認"], "구글 지도에서 평점이 좋은 숙소예요.":["A well-rated stay on Google Maps.","在谷歌地图上评分很高的住宿。","Googleマップで評価の高い宿です。"],
     "요금·객실 구성은 날짜마다 달라요. 예약 앱에서 비교해 보세요.":["Rates and rooms vary by date — compare on booking apps.","价格和房型因日期而异，请在预订App比较。","料金や客室は日によって異なります。予約アプリで比較してください。"], "Google 리뷰":["Google reviews","Google评价","Googleレビュー"], "N 네이버 리뷰 보기":["N Naver reviews","N Naver评价","N Naverレビュー"],
@@ -128,10 +129,36 @@ function nuPlaces(){
 // 사진 크기 줄이기: 구글 지도 사진은 주소 끝의 크기만 바꾸면 작게 보내 준다(=s4800-w800 → =w640). 다른 곳 사진은 그대로.
 window.gwImg = function(u, w){ u = String(u || ""); return /^https:\/\/lh3\.googleusercontent\.com\//.test(u) ? u.replace(/=[^\/=]*$/, "") + "=w" + (w || 640) : u; };
 // 앱 전체가 쓰는 장소 사진(photoFor)을 640px 로(상세·큰 카드). 카드가 작으면 아래 nuPhotoUrl 이 더 줄인다.
+const nuIsGoogle = u => /^https?:\/\/[^\/]*\.(googleusercontent|ggpht)\.com\//.test(String(u || ""));
+const nuPhKey = u => String(u || "").replace(/=[^\/=]*$/, "");
+const NU_DEAD = new Set();   // 이번에 켠 동안 열리지 않은 구글 사진(다시 받지 않고 그림을 보여 준다)
+function nuFreePhoto(){ return null; }
 if (typeof photoFor === "function"){
+  const _gwPhotoFor0 = photoFor;
+  nuFreePhoto = function(p){
+    const ph = _gwPhotoFor0(Object.assign({}, p, { cat:"", gphoto:null }));
+    if (ph && ph.url && !nuIsGoogle(ph.url)) return ph;
+    if (p.img && !nuIsGoogle(p.img)) return { url:httpsUrl(p.img), tag:"", example:false, credit:"사진: 한국관광공사 · 공공누리 제1유형(출처 표시)", artist:"한국관광공사" };
+    return (COMMONS_GALLERY[p.id] || [])[0] || null;
+  };
   const _gwPhotoFor = photoFor;
-  photoFor = function(p){ const ph = _gwPhotoFor(p); if (!ph || !ph.url) return ph; const u = gwImg(ph.url, 640); return u === ph.url ? ph : Object.assign({}, ph, { url:u }); };
+  photoFor = function(p){ let ph = _gwPhotoFor(p);
+    // 구글 사진 주소는 만료되므로(403), 만료되지 않는 자유 이용 사진(위키미디어·관광공사)이 있으면 그것을 먼저 쓴다
+    if (ph && nuIsGoogle(ph.url)){ const free = nuFreePhoto(p); if (free) return free; if (NU_DEAD.has(nuPhKey(ph.url))) return null; }
+    if (!ph || !ph.url) return ph; const u = gwImg(ph.url, 640); return u === ph.url ? ph : Object.assign({}, ph, { url:u }); };
 }
+// 사진이 열리지 않으면(만료·삭제) 그 자리에 그림을 넣는다. 인터넷이 끊긴 때는 만료로 기억하지 않는다.
+// 각 <img> 의 onerror(사진 칸 지우기)보다 먼저 받으려고 window 에서 capture 로 듣는다.
+const nuArt = p => typeof nuArtSvg === "function" ? nuArtSvg(p) : "";
+const nuArtBox = p => { const a = nuArt(p); return a ? `<div class="nu-artbox" role="img" aria-label="그림">${a}<small>그림 · 실제 사진이 아니에요</small></div>` : ""; };
+window.addEventListener("error", e=>{
+  const im = e.target; if (!im || im.tagName !== "IMG") return;
+  if (nuIsGoogle(im.src) && navigator.onLine !== false) NU_DEAD.add(nuPhKey(im.src));
+  const box = im.closest("#subPage .dphoto"), m = location.hash.match(/^#d-p-(.+)$/);
+  if (!box || !m || typeof byId !== "function") return;
+  let id = m[1]; try { id = decodeURIComponent(id); } catch(_) {}
+  const p = byId(id), html = p && nuArtBox(p); if (html) box.insertAdjacentHTML("beforebegin", html);   // 이어서 onerror 가 사진 칸을 지운다
+}, true);
 function nuPhotoUrl(p, w){ const ph = photoFor(p); return ph && ph.url ? (w ? gwImg(ph.url, w) : ph.url) : ""; }
 function nuOpenBadge(p){
   const s = status(p);
@@ -258,7 +285,7 @@ function nuCard(p){
   const sig = (p.cat==="맛집" || p.cat==="카페") && typeof sigShort==="function" ? sigShort(p) : String(p.sig||"").split(/[,，]/)[0].trim();
   return `<article class="nu-card">
     <button type="button" class="nu-cmain" data-detail="p:${esc(p.id)}" aria-label="${esc(p.name)} 자세히 보기">
-      <span class="nu-cph${u ? "" : " noimg"}" data-pc="${esc(p.cat||"")}"><i class="nu-cemo" aria-hidden="true">${catEmoji(p.cat)}</i>${u ? rhImg(u, "") : ""}
+      <span class="nu-cph${u ? "" : " noimg"}" data-pc="${esc(p.cat||"")}">${nuArt(p) || `<i class="nu-cemo" aria-hidden="true">${catEmoji(p.cat)}</i>`}${u ? rhImg(u, "") : ""}
         <span class="nu-ctop"><em class="nu-tag">#${esc(nuTag(p))}</em>${nuOpenBadge(p)}</span>${nuRateHtml(p, "ph")}</span>
       <span class="nu-cbody"><b class="nu-cname">${esc(p.name)}</b>
         <small class="nu-cmeta"><span>${esc(nuRegOf(p))}</span> · <span>${esc(p.cat)}</span>${p.area ? ` · <span>${esc(p.area)}</span>` : ""}${(MYPOS && p.lat) ? ` · <span data-noi18n>${esc(medKm(kmLine(MYPOS, p)))}</span>` : ""}</small>
@@ -318,7 +345,7 @@ function nuSheetCard(p){
   const dir = typeof kakaoDir==="function" ? safeUrl(kakaoDir(p), "") : "";
   return `<div class="nu-pc">
     <div class="nu-pcrow">
-      <button type="button" class="nu-pcph${u ? "" : " noimg"}" data-pc="${esc(p.cat||"")}" data-detail="p:${esc(p.id)}" aria-label="${esc(p.name)} 자세히 보기"><i aria-hidden="true">${catEmoji(p.cat)}</i>${u ? rhImg(u, "") : ""}</button>
+      <button type="button" class="nu-pcph${u ? "" : " noimg"}" data-pc="${esc(p.cat||"")}" data-detail="p:${esc(p.id)}" aria-label="${esc(p.name)} 자세히 보기">${nuArt(p) || `<i aria-hidden="true">${catEmoji(p.cat)}</i>`}${u ? rhImg(u, "") : ""}</button>
       <div class="nu-pctx"><small style="color:${NU_KCOLOR[k]}"><span>${esc(nuRegOf(p))}</span> · <span>${esc(p.cat)}</span></small>
         <b>${esc(p.name)}</b>
         <span class="nu-pctags">${(p.tags||[]).slice(0, 2).map(t=>`<em>#${esc(t)}</em>`).join("")}${nuOpenBadge(p)}</span></div></div>
@@ -591,7 +618,8 @@ function auRows(list){
 (async function nuPhotoExtra(){
   try { const r = await fetch("data/photos-extra.json", { cache:"no-cache" }); if (!r.ok) return; const x = await r.json(); let n = 0;
     for (const [id, v] of Object.entries(x || {})){ const p = typeof byId==="function" && byId(id);
-      if (!p || !v || typeof v.url!=="string" || !/^https:\/\/upload\.wikimedia\.org\//.test(v.url) || photoFor(p)) continue;
+      if (!p || !v || typeof v.url!=="string" || !/^https:\/\/upload\.wikimedia\.org\//.test(v.url)) continue;
+      const cur = photoFor(p); if (cur && !nuIsGoogle(cur.url)) continue;   // 구글 사진(만료됨)보다 자유 이용 사진을 먼저
       PHOTOS[id] = { url:v.url, artist:String(v.artist||"작가 미상").slice(0, 80), license:String(v.license||"").slice(0, 40), page:/^https:\/\/commons\.wikimedia\.org\//.test(v.page||"") ? v.page : "" }; n++; }
     if (n) { try { nuList(); } catch(_) {} }
   } catch(_) {}
@@ -701,7 +729,8 @@ if (typeof detailHtml==="function"){
     const bar = `<div class="nu-drate" data-pos="D5">
       <span class="nu-drs">${nv && nv[3]==="네이버" ? big(nv) + (nv[4] ? `<small class="nu-rdate" data-noi18n>${esc(nv[4])}</small>` : "") : ""}</span>
       <span class="nu-dlinks">${naver ? `<a class="nv" href="${esc(naver)}" target="_blank" rel="noopener">자세히 보기<span aria-hidden="true"> ›</span></a>` : ""}</span></div>`;
-    const html = d.html.startsWith('<div class="dphoto">') ? d.html.replace(/^(<div class="dphoto">[\s\S]*?<\/div>)/, "$1" + bar) : bar + d.html;
+    if (!photoFor(p)) d.html = nuArtBox(p) + bar + d.html;   // 사진이 없는 곳은 그림
+    const html = d.html.startsWith('<div class="nu-artbox"') ? d.html : d.html.startsWith('<div class="dphoto">') ? d.html.replace(/^(<div class="dphoto">[\s\S]*?<\/div>)/, "$1" + bar) : bar + d.html;
     return { ...d, html };
   };
 }
