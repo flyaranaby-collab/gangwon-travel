@@ -132,7 +132,11 @@ window.gwImg = function(u, w){ u = String(u || ""); return /^https:\/\/lh3\.goog
 // 앱 전체가 쓰는 장소 사진(photoFor)을 640px 로(상세·큰 카드). 카드가 작으면 아래 nuPhotoUrl 이 더 줄인다.
 const nuIsGoogle = u => /^https?:\/\/[^\/]*\.(googleusercontent|ggpht)\.com\//.test(String(u || ""));
 const nuPhKey = u => String(u || "").replace(/=[^\/=]*$/, "");
-const NU_DEAD = new Set();   // 이번에 켠 동안 열리지 않은 구글 사진(다시 받지 않고 그림을 보여 준다)
+const NU_DEAD = new Set();   // 이번에 켠 동안 열리지 않은 사진(다시 받지 않고 다음 사진이나 그림을 보여 준다)
+// 관광공사가 지운 사진 주소(633241 은 여러 가게가 함께 쓰던 빈 사진). 새 주소가 있으면 NU_KTOX 가 대신한다
+const nuKtoGone = u => /^https?:\/\/tong\.visitkorea\.or\.kr\/.*\/(633241|2792094)\.jpe?g$/i.test(String(u || ""));
+const nuIsDead = u => nuKtoGone(u) || NU_DEAD.has(nuPhKey(u));
+const NU_KTOX = Object.create(null);   // data/photos-extra.json 의 관광공사 사진(만료되지 않음): id → {url, credit, artist}
 function nuFreePhoto(){ return null; }
 // 새로 받은 구글 사진(web/gphotos.json, 매일 도는 tools/photo_refresh.py): 주소가 약 30일 뒤 만료되기 전에 강릉 장소만 새로 받아 둔다.
 // 장소·숙소는 id, 시장 가게는 '<시장id>|<가게>' 가 열쇠. 마지막으로 받은 목록을 저장해 두고 켜자마자 쓴다.
@@ -141,21 +145,24 @@ function gpTake(d){ if (!d || typeof d.items!=="object" || !d.items || !(+d.rev 
 try { gpTake(JSON.parse(localStorage.getItem("gw_gphotos") || "null")); } catch(_) {}
 function gpGet(id){ const g = Object.prototype.hasOwnProperty.call(GP.items, id) ? GP.items[id] : null;
   return g && /^https:\/\/lh3\.googleusercontent\.com\//.test(String(g.url || "")) ? { url:g.url, by:String(g.by || "Google 지도 사용자").slice(0, 60) } : null; }
-function gpStays(){ if (typeof STAY_PH==="object") for (const id of Object.keys(STAY_PH)){ const g = gpGet(id); if (g) STAY_PH[id] = g; } }
+// 처음부터 사진이 없던 숙소도 새로 받은 사진이 있으면 채운다('<시장>|<가게>' 열쇠는 숙소가 아니다)
+function gpStays(){ if (typeof STAY_PH==="object") for (const id of Object.keys(GP.items)){ const g = id.includes("|") ? null : gpGet(id); if (g) STAY_PH[id] = g; } }
 if (typeof photoFor === "function"){
   const _gwPhotoFor0 = photoFor;
   nuFreePhoto = function(p){
     const ph = _gwPhotoFor0(Object.assign({}, p, { cat:"", gphoto:null }));
-    if (ph && ph.url && !nuIsGoogle(ph.url)) return ph;
-    if (p.img && !nuIsGoogle(p.img)) return { url:httpsUrl(p.img), tag:"", example:false, credit:"사진: 한국관광공사 · 공공누리 제1유형(출처 표시)", artist:"한국관광공사" };
+    if (ph && ph.url && !nuIsGoogle(ph.url) && !nuIsDead(ph.url)) return ph;
+    const x = NU_KTOX[p.id]; if (x && !nuIsDead(x.url)) return Object.assign({ tag:"", example:false }, x);
+    if (p.img && !nuIsGoogle(p.img) && !nuIsDead(p.img)) return { url:httpsUrl(p.img), tag:"", example:false, credit:"사진: 한국관광공사 · 공공누리 제1유형(출처 표시)", artist:"한국관광공사" };
     return (COMMONS_GALLERY[p.id] || [])[0] || null;
   };
   const _gwPhotoFor = photoFor;
   photoFor = function(p){ let ph = _gwPhotoFor(p);
     // 구글 사진 주소는 만료되므로(403), 만료되지 않는 자유 이용 사진(위키미디어·관광공사)이 있으면 그것을 먼저 쓴다
-    if (ph && nuIsGoogle(ph.url)){ const free = nuFreePhoto(p); if (free) return free;
+    // 사진이 아예 없거나 지워진 곳도 같은 순서로 찾는다: 자유 이용 사진 → 새로 받은 구글 사진 → 없음(그림)
+    if (!ph || !ph.url || nuIsGoogle(ph.url) || nuIsDead(ph.url)){ const free = nuFreePhoto(p); if (free) return free;
       const g = gpGet(p.id); if (g) ph = { url:g.url, credit:`사진: ${g.by} · Google 지도`, artist:g.by };
-      if (NU_DEAD.has(nuPhKey(ph.url))) return null; }
+      if (!ph || !ph.url || nuIsDead(ph.url)) return null; }
     if (!ph || !ph.url) return ph; const u = gwImg(ph.url, 640); return u === ph.url ? ph : Object.assign({}, ph, { url:u }); };
 }
 // 사진이 열리지 않으면(만료·삭제) 그 자리에 그림을 넣는다. 인터넷이 끊긴 때는 만료로 기억하지 않는다.
@@ -164,7 +171,7 @@ const nuArt = p => typeof nuArtSvg === "function" ? nuArtSvg(p) : "";
 const nuArtBox = p => { const a = nuArt(p); return a ? `<div class="nu-artbox" role="img" aria-label="그림">${a}<small>그림 · 실제 사진이 아니에요</small></div>` : ""; };
 window.addEventListener("error", e=>{
   const im = e.target; if (!im || im.tagName !== "IMG") return;
-  if (nuIsGoogle(im.src) && navigator.onLine !== false) NU_DEAD.add(nuPhKey(im.src));
+  if ((nuIsGoogle(im.src) || /^https:\/\/tong\.visitkorea\.or\.kr\//.test(im.src)) && navigator.onLine !== false) NU_DEAD.add(nuPhKey(im.src));
   const box = im.closest("#subPage .dphoto"), m = location.hash.match(/^#d-p-(.+)$/);
   if (!box || !m || typeof byId !== "function") return;
   let id = m[1]; try { id = decodeURIComponent(id); } catch(_) {}
@@ -625,12 +632,16 @@ function auApply(){
 function auRows(list){
   return (Array.isArray(list) ? list : []).filter(x=>x && x.id && auItem(x.id) && !(typeof DELETED!=="undefined" && DELETED.has(x.id)) && !(OWNER.auditok && OWNER.auditok[x.id]));
 }
-// 위키미디어 공용 자유 이용 사진(data/photos-extra.json): 사진이 하나도 없는 명소에만 쓴다. 출처·라이선스는 photoFor 가 그대로 표시한다
+// 만료되지 않는 자유 이용 사진(data/photos-extra.json: 위키미디어 공용, 관광공사 공공누리 1·3유형): 사진이 없거나 구글 사진뿐인 곳에 쓴다. 출처·라이선스를 그대로 표시한다
 (async function nuPhotoExtra(){
   try { const r = await fetch("data/photos-extra.json", { cache:"no-cache" }); if (!r.ok) return; const x = await r.json(); let n = 0;
-    for (const [id, v] of Object.entries(x || {})){ const p = typeof byId==="function" && byId(id);
-      if (!p || !v || typeof v.url!=="string" || !/^https:\/\/upload\.wikimedia\.org\//.test(v.url)) continue;
-      const cur = photoFor(p); if (cur && !nuIsGoogle(cur.url)) continue;   // 구글 사진(만료됨)보다 자유 이용 사진을 먼저
+    for (const [id, v] of Object.entries(x || {})){
+      const kl = v && /^KOGL-([13])$/.exec(v.license || "");
+      if (kl && /^https:\/\/tong\.visitkorea\.or\.kr\//.test(v.url || "")){
+        NU_KTOX[id] = { url:v.url, artist:"한국관광공사", credit:"사진: 한국관광공사 · 공공누리 " + (kl[1]==="1" ? "제1유형(출처 표시)" : "제3유형(출처 표시·변경 금지)") }; n++; continue; }
+      const p = typeof byId==="function" && byId(id);
+      if ((!p && !id.startsWith("g-")) || !v || typeof v.url!=="string" || !/^https:\/\/upload\.wikimedia\.org\//.test(v.url)) continue;
+      const cur = p && photoFor(p); if (cur && !nuIsGoogle(cur.url)) continue;   // 구글 사진(만료됨)보다 자유 이용 사진을 먼저. 구글 지도 장소(g-)는 나중에 불러오므로 먼저 적어 둔다
       PHOTOS[id] = { url:v.url, artist:String(v.artist||"작가 미상").slice(0, 80), license:String(v.license||"").slice(0, 40), page:/^https:\/\/commons\.wikimedia\.org\//.test(v.page||"") ? v.page : "" }; n++; }
     if (n) { try { nuList(); } catch(_) {} }
   } catch(_) {}
