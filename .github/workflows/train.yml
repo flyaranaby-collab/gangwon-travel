@@ -1,10 +1,11 @@
 name: 열차 시간표 업데이트
-# 국토교통부(TAGO) 열차정보로 강원 주요 역 시간표·요금 7일치를 받아 web/train.json 에 저장한다.
+# 국토교통부(TAGO) 열차정보로 강원 주요 역 시간표·요금 3일치를 받아 web/train.json 에 저장한다.
 # 저장소 비밀값 KTO_KEY(공공데이터포털 일반 인증키)를 쓴다. 포털에서 '국토교통부_(TAGO)_열차정보' 활용신청이 필요하다.
 on:
   workflow_dispatch:
   schedule:
     - cron: '41 18 * * *'   # 매일 새벽 3시 41분(한국 시간)
+    - cron: '41 6 * * *'    # 오후 3시 41분(한국 시간)에 한 번 더 - 새벽에 포털이 느려 못 받은 날 대비
 permissions:
   contents: write
 concurrency:
@@ -13,14 +14,14 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: 열차 시간표 받기
         env: { KTO_KEY: "${{ secrets.KTO_KEY }}" }
-        run: python3 tools/train_sync.py --key "$KTO_KEY" --out web/train.json
+        run: python3 tools/train_sync.py --key "$KTO_KEY" --out web/train.json --budget 900
       - name: 저장소에 올리기
         run: |
           git config user.name "gangwon-bot"
